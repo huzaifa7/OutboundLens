@@ -470,7 +470,7 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - No `*.csproj` or `Directory.Packages.props` references `Microsoft.CodeAnalysis`.
   - The analyzer's dispatcher method allow-list is exactly `["health"]`.
   - No file under `src/extension/src` or `src/webview/src` uses `workspace.fs`, `workspace.findFiles` or `node:fs` (FR-032, US4-AS5, quickstart.md §6).
-- [ ] T079 [US4] Remove the remaining extension and Webview skips from the T044 aggregates. Run `npm run build && npm run check && npm test` locally on Windows. Then open **PR #2, "F0: walking skeleton"**, confirm that `ci-required` passes on both OSes along with `codeql-required` and `dependency-review`, and merge it.
+- [X] T079 [US4] Remove the remaining extension and Webview skips from the T044 aggregates. Run `npm run build && npm run check && npm test` locally on Windows. Then open **PR #2, "F0: walking skeleton"**, confirm that `ci-required` passes on both OSes along with `codeql-required` and `dependency-review`, and merge it.
 
 **Checkpoint**: The walking skeleton works end to end across every boundary, gated by CI on both OSes (SC-006, SC-007, SC-011).
 

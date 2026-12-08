@@ -1,9 +1,11 @@
-# Ship only the bundled extension, the Webview assets and the published analyzer.
+# Ship only the bundled extension, the Webview assets and the published analyzer: no sources,
+# tests or source maps (FR-030; checked by npm run package:verify).
 **
 !package.json
 !README.md
 !LICENSE
 !dist/extension.js
-!dist/webview/**
+!dist/webview/*.js
+!dist/webview/*.css
+!dist/webview/*.LEGAL.txt
 !dist/analyzer/**
-dist/**/*.map

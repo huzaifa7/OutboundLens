@@ -273,6 +273,7 @@ describe('ci.yml (FR-013 to FR-015b, research R10)', () => {
   it('uploads the VSIX as an artifact', () => {
     const upload = stepUsing(job('build-test'), 'actions/upload-artifact');
     expect(asRecord(upload?.['with'])['path']).toBe('artifacts/*.vsix');
+    expect(asRecord(upload?.['with'])['if-no-files-found']).toBe('error');
   });
 
   it('ends in the ci-required aggregator over lint and build-test (RequiredCheck.name)', () => {

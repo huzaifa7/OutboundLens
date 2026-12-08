@@ -526,8 +526,8 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - Line-ending notes (FR-018b).
   - Troubleshooting for each prerequisite failure message.
 - [X] T087 [US5] Update `README.md` with quick-start commands and links to `docs/development.md`, `docs/repository-governance.md`, `docs/adr/` and `docs/governance/`.
-- [ ] T088 [US5] Run the clean-checkout validation from quickstart.md §3, timed, in a fresh clone on Windows and on Linux (SC-005 conditions). Record the wall-clock times and the outputs in `specs/001-repo-extension-foundation/evidence/clean-checkout.md`.
-- [ ] T089 [US5] Open **PR #3, "F0: fixtures, packaging and developer docs"**. All three required checks must pass. Merge it.
+- [X] T088 [US5] Run the clean-checkout validation from quickstart.md §3, timed, in a fresh clone on Windows and on Linux (SC-005 conditions). Record the wall-clock times and the outputs in `specs/001-repo-extension-foundation/evidence/clean-checkout.md`.
+- [X] T089 [US5] Open **PR #3, "F0: fixtures, packaging and developer docs"**. All three required checks must pass. Merge it.
 
 **Checkpoint**: Every user story is complete and independently verified.
 

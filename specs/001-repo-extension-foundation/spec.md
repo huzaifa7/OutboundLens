@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-08
 
-**Status**: Draft
+**Status**: Delivered 2026-12-08 (main at `f25e7bf`; evidence in [`evidence/`](evidence/))
 
 **Input**: User description: "Feature 0 — Repository and extension foundation" (OutboundLens Product Requirements, Notion: https://app.notion.com/p/Feature-0-Repository-and-extension-foundation-4308326088c2812bad5dc9ee77af9fdd)
 

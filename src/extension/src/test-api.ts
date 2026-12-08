@@ -16,4 +16,9 @@ export interface OutboundLensTestApi {
   injectRawWebviewMessage(raw: unknown): RouteOutcome;
   /** Every line written to the OutboundLens log channel in this session (test runs only). */
   logOutput(): readonly string[];
+  /**
+   * Milliseconds from the bundle's first statement until `activate()` returned (SC-011): module
+   * evaluation plus activation, without the editor's own scheduling. Undefined outside the bundle.
+   */
+  activationMs(): number | undefined;
 }

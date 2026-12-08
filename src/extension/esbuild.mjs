@@ -12,5 +12,8 @@ await build({
   external: ['vscode'],
   sourcemap: 'linked',
   legalComments: 'linked',
+  // The bundle's first statement, so the activation time (SC-011) covers evaluating the whole bundle.
+  // "use strict" comes first so the directive still applies to the whole file.
+  banner: { js: '"use strict";\nvar __outboundLensBundleStart = performance.now();' },
   logLevel: 'warning',
 });

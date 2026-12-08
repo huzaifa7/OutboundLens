@@ -15,6 +15,16 @@ export type { OutboundLensTestApi } from './test-api.ts';
 
 const MAX_CAPTURED_LINES = 5000;
 
+/** Set by the esbuild banner as the bundle's first statement (esbuild.mjs); absent outside the bundle. */
+declare const __outboundLensBundleStart: number | undefined;
+
+/** Milliseconds from the bundle starting to evaluate until now: VS Code's notion of activation time. */
+function sinceBundleStart(): number | undefined {
+  return typeof __outboundLensBundleStart === 'number'
+    ? performance.now() - __outboundLensBundleStart
+    : undefined;
+}
+
 /** Writes to the channel and, outside production, keeps a copy for the test harnesses. */
 function captureSink(channel: LogSink, lines: string[]): LogSink {
   const tee =
@@ -87,7 +97,11 @@ export function activate(context: vscode.ExtensionContext): OutboundLensTestApi 
       OutboundLensPanel.show(context.extensionUri, session, router, logger);
     }),
   );
-  logger.info('extension.activated', { mode: vscode.ExtensionMode[context.extensionMode] });
+  const activationMs = sinceBundleStart();
+  logger.info('extension.activated', {
+    mode: vscode.ExtensionMode[context.extensionMode],
+    activationMs: activationMs === undefined ? null : Math.round(activationMs),
+  });
 
   return {
     whenPanelReady: () => session.whenReady(),
@@ -95,6 +109,7 @@ export function activate(context: vscode.ExtensionContext): OutboundLensTestApi 
     lastAnalyzerHealth: () => session.lastAnalyzerHealth(),
     injectRawWebviewMessage: (raw) => router.route(raw),
     logOutput: () => [...captured],
+    activationMs: () => activationMs,
   };
 }
 

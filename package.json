@@ -18,7 +18,12 @@
     "typecheck": "tsc -b",
     "test:scripts-unit": "vitest run --project scripts-unit",
     "verify:github": "node scripts/check-node.mjs && node scripts/verify-github.ts",
-    "provision:github": "node scripts/check-node.mjs && node scripts/provision-github.ts"
+    "provision:github": "node scripts/check-node.mjs && node scripts/provision-github.ts",
+    "build": "node scripts/aggregate.ts build",
+    "check": "node scripts/aggregate.ts check",
+    "test": "node scripts/aggregate.ts test",
+    "package": "node scripts/aggregate.ts package",
+    "package:verify": "node scripts/aggregate.ts package:verify"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",

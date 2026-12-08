@@ -1,0 +1,32 @@
+# Dependabot version updates (FR-010, research R12). Alerts and security updates are enabled
+# by provisioning. Dependabot pull requests pass the same required checks as any other and
+# are merged by a maintainer; there is no auto-merge (FR-010a).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    exclude-paths:
+      - tests/fixtures/**
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    exclude-paths:
+      - tests/fixtures/**
+    groups:
+      nuget-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]

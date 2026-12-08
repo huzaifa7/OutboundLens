@@ -2,6 +2,54 @@
 
 This document is the policy for how changes reach `main` in the OutboundLens repository, and how the repository is provisioned and verified. The single source of truth for the settings is [`scripts/lib/governance-spec.ts`](../scripts/lib/governance-spec.ts); the contract is [specs/001-repo-extension-foundation/contracts/repository-governance.md](../specs/001-repo-extension-foundation/contracts/repository-governance.md).
 
+## Branch and review policy (FR-012)
+
+### How changes reach `main`
+
+- **Pull requests only.** Direct pushes, force pushes and deletion of `main` are blocked by the `main-protection` ruleset.
+- **Zero approvals required.** A pull request merges once the three required checks pass. An external review is welcome but not required (FR-008).
+- **No bypass.** The ruleset's bypass list is empty, so the rules bind repository administrators and the owner too (FR-006).
+- **A broken required check** — including one broken on `main` itself — is fixed through a pull request that makes the check pass. There is no way around the gate.
+
+### Required checks
+
+The check names are stable, and every one is bound to the GitHub Actions app:
+
+| Check               | Produced by                               | Passes when                                                                    |
+| ------------------- | ----------------------------------------- | ------------------------------------------------------------------------------ |
+| `ci-required`       | `.github/workflows/ci.yml`                | `lint` and every `build-test` leg (Linux and Windows) succeed                  |
+| `codeql-required`   | `.github/workflows/codeql.yml`            | every CodeQL language analysis succeeds                                        |
+| `dependency-review` | `.github/workflows/dependency-review.yml` | no new dependency has a high or critical vulnerability or a disallowed licence |
+
+**Renaming a check (FR-012b).** Whenever a workflow or job that produces a required check is renamed, added or removed, the same pull request must update `scripts/lib/governance-spec.ts`, this table and the live ruleset (`npm run provision:github`), and `npm run verify:github` must pass. A required check name must never be left unproduced, because pull requests would then wait forever. No workflow that produces a required check may use `paths` filters, for the same reason.
+
+### Code scanning (FR-009)
+
+CodeQL runs on pull requests to `main`, pushes to `main`, weekly, and on manual dispatch — never on ordinary feature-branch pushes. A **blocking finding** is either:
+
+- a code-scanning security alert of **high** or **critical** severity; or
+- any code-scanning alert of **error** level.
+
+Either one blocks merging through the ruleset's `code_scanning` rule, once the gate is enabled (see [the code-scanning gate](#the-code-scanning-gate-two-phases)).
+
+### Dependency review (FR-011)
+
+- **Severity threshold:** a pull request fails if it introduces a dependency with a known vulnerability of **high** or **critical** severity. Low and moderate vulnerabilities do not block merging; they stay visible through Dependabot alerts.
+- **Licence allow-list:** every new dependency's licence must be compatible with Apache-2.0: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0, Unlicense, BlueOak-1.0.0, Python-2.0, CC-BY-4.0.
+- **Exceptions:** a dependency whose licence is not on the list may be allowed only through `allow-dependencies-licenses` in `dependency-review.yml`, and only with a row below giving its rationale, risk, owner and review date.
+
+| Dependency | Licence | Rationale | Owner | Review date |
+| ---------- | ------- | --------- | ----- | ----------- |
+| _None_     |         |           |       |             |
+
+### Dependabot pull requests (FR-010a)
+
+Dependabot checks npm, NuGet and GitHub Actions weekly (fixtures excluded) and groups minor and patch updates. Its pull requests are treated like any other: they must pass the same three required checks, they are **never auto-merged**, and they cannot bypass protection. A maintainer reviews and merges them. Dependabot pull requests are untrusted code for CI purposes (FR-016), and F0 workflows use no repository secrets at all.
+
+### Security settings
+
+Vulnerability alerts, automated security updates, secret scanning with push protection, and private vulnerability reporting are enabled (FR-005, FR-010, FR-010b). Security issues are reported privately, as described in [SECURITY.md](../SECURITY.md).
+
 ## Provisioning
 
 The remote repository is created and governed by one command. Nobody creates it by hand on the website (FR-001).

@@ -1,0 +1,5 @@
+# CodeQL configuration (research R11). Fixtures are sample inputs, not OutboundLens code.
+name: OutboundLens CodeQL config
+
+paths-ignore:
+  - tests/fixtures/**

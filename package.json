@@ -13,7 +13,7 @@
   },
   "scripts": {
     "setup": "node scripts/check-node.mjs && node scripts/check-prereqs.ts && npm ci && npm run setup:dotnet",
-    "setup:dotnet": "node -e \"console.log('setup:dotnet: no .NET solution yet (added in T054)')\"",
+    "setup:dotnet": "dotnet restore src/analyzer/OutboundLens.Analyzer.slnx --locked-mode",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
@@ -28,7 +28,10 @@
     "package:verify": "node scripts/aggregate.ts package:verify",
     "contracts:generate": "node scripts/generate-contracts.ts",
     "contracts:check": "node scripts/generate-contracts.ts --check",
-    "test:extension-unit": "vitest run --project extension-unit"
+    "test:extension-unit": "vitest run --project extension-unit",
+    "build:analyzer": "dotnet publish src/analyzer/src/OutboundLens.Analyzer/OutboundLens.Analyzer.csproj -c Release -o src/extension/dist/analyzer -p:RestoreLockedMode=true",
+    "test:analyzer-unit": "dotnet test --project tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/OutboundLens.Analyzer.UnitTests.csproj",
+    "test:analyzer-integration": "npm run build:analyzer && dotnet test --project tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/OutboundLens.Analyzer.IntegrationTests.csproj"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",

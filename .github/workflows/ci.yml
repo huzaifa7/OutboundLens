@@ -52,7 +52,6 @@ jobs:
         run: npm run check
 
       - name: .NET formatting
-        if: hashFiles('src/analyzer/OutboundLens.Analyzer.slnx') != ''
         run: dotnet format src/analyzer/OutboundLens.Analyzer.slnx --verify-no-changes
 
   build-test:

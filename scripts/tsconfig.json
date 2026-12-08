@@ -13,5 +13,11 @@
     "rootDir": "..",
     "tsBuildInfoFile": "../node_modules/.cache/tsbuildinfo/scripts.tsbuildinfo"
   },
-  "include": ["./**/*.ts", "./**/*.mjs", "../tests/scripts-unit/**/*.ts", "../vitest.config.ts"]
+  "include": [
+    "./**/*.ts",
+    "./**/*.mjs",
+    "../tests/scripts-unit/**/*.ts",
+    "../vitest.config.ts",
+    "../src/contracts/src/**/*.ts"
+  ]
 }

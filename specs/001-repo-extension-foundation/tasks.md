@@ -338,14 +338,15 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Analyzer — tests first ⚠️
 
-- [ ] T054 [US4] Create `src/analyzer/OutboundLens.Analyzer.slnx` with four projects:
+- [X] T054 [US4] Create `src/analyzer/OutboundLens.Analyzer.slnx` with four projects:
   - `src/analyzer/src/OutboundLens.Analyzer/OutboundLens.Analyzer.csproj`: an exe targeting `net10.0`, `RollForward=Major`, `InvariantGlobalization=true`.
   - `src/analyzer/src/OutboundLens.Analyzer.Core/OutboundLens.Analyzer.Core.csproj`: a class library with no I/O.
   - `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/OutboundLens.Analyzer.UnitTests.csproj`
   - `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/OutboundLens.Analyzer.IntegrationTests.csproj`
 
   Both test projects use xUnit v3, with `JsonSchema.Net` in the test projects only. Package versions go in `Directory.Packages.props`. Generate the `packages.lock.json` files. Replace the `setup:dotnet` no-op with `dotnet restore src/analyzer/OutboundLens.Analyzer.slnx --locked-mode` (FR-018a). Do **not** reference any `Microsoft.CodeAnalysis*` package (FR-032). Add each new NuGet package to `docs/dependencies.md` before adoption (constitution VI).
-- [ ] T055 [P] [US4] Write the failing tests in `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/RequestDispatcherTests.cs`, using data-model.md `AnalyzerError.code` values:
+  > **Deviation (2026-12-08, user decision):** JsonSchema.Net is not used. Since 9.0.0 its NuGet binaries ship under the Open Source Maintenance Fee EULA rather than MIT. The C# tests instead validate against the schemas through `scripts/validate-contract.ts`, which runs the same generated Ajv validators as the TypeScript side (`tests/analyzer-shared/ContractOracle.cs`). xUnit v3 runs on Microsoft.Testing.Platform (`global.json` `test.runner`), so neither Microsoft.NET.Test.Sdk nor xunit.runner.visualstudio is needed; `xunit.v3` is the only NuGet dependency.
+- [X] T055 [P] [US4] Write the failing tests in `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/RequestDispatcherTests.cs`, using data-model.md `AnalyzerError.code` values:
   - `health` returns `HealthResult.placeholder == true`.
   - An unknown method → `method_not_found`.
   - Protocol major version 2 → `unsupported_protocol_version`, with `supportedVersions`.
@@ -353,10 +354,10 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - An extra property → `invalid_request`.
   - A line over 1 MiB → `invalid_request`.
   - The `message` never echoes the input.
-- [ ] T056 [P] [US4] Write the failing tests in `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/ContractExamplesTests.cs`. They load `src/contracts/examples/{valid,invalid}/analyzer-*.json` and assert two things:
+- [X] T056 [P] [US4] Write the failing tests in `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/ContractExamplesTests.cs`. They load `src/contracts/examples/{valid,invalid}/analyzer-*.json` and assert two things:
   - The C# models accept the valid examples and reject the invalid ones.
   - Serialised C# responses validate against `src/contracts/schemas/analyzer-response.schema.json` using JsonSchema.Net.
-- [ ] T057 [P] [US4] Write the failing test `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/AnalyzerProcessTests.cs`. It must fail until T058–T060 and T061 exist. It spawns the published `OutboundLens.Analyzer.dll` through `dotnet` and checks:
+- [X] T057 [P] [US4] Write the failing test `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/AnalyzerProcessTests.cs`. It must fail until T058–T060 and T061 exist. It spawns the published `OutboundLens.Analyzer.dll` through `dotnet` and checks:
   - Every valid and invalid request example gets a schema-valid response.
   - stdout contains only protocol lines.
   - stderr lines are JSON.
@@ -365,15 +366,15 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Analyzer — implementation
 
-- [ ] T058 [US4] Implement the protocol models in `src/analyzer/src/OutboundLens.Analyzer.Core/Protocol/` (`AnalyzerRequest.cs`, `AnalyzerResponse.cs`, `AnalyzerError.cs`, `HealthResult.cs` and `ProtocolJsonContext.cs`). They use System.Text.Json source generation with `UnmappedMemberHandling.Disallow` and required members, matching data-model.md `AnalyzerRequest.*`, `AnalyzerResponse.*`, `AnalyzerError.*` and `HealthResult.*`.
-- [ ] T059 [US4] Implement `src/analyzer/src/OutboundLens.Analyzer.Core/RequestDispatcher.cs` and `Handlers/HealthHandler.cs`, with the version negotiation from research R4. T055 and T056 must pass.
-- [ ] T060 [US4] Implement `src/analyzer/src/OutboundLens.Analyzer/Program.cs` and `StderrJsonLogger.cs`:
+- [X] T058 [US4] Implement the protocol models in `src/analyzer/src/OutboundLens.Analyzer.Core/Protocol/` (`AnalyzerRequest.cs`, `AnalyzerResponse.cs`, `AnalyzerError.cs`, `HealthResult.cs` and `ProtocolJsonContext.cs`). They use System.Text.Json source generation with `UnmappedMemberHandling.Disallow` and required members, matching data-model.md `AnalyzerRequest.*`, `AnalyzerResponse.*`, `AnalyzerError.*` and `HealthResult.*`.
+- [X] T059 [US4] Implement `src/analyzer/src/OutboundLens.Analyzer.Core/RequestDispatcher.cs` and `Handlers/HealthHandler.cs`, with the version negotiation from research R4. T055 and T056 must pass.
+- [X] T060 [US4] Implement `src/analyzer/src/OutboundLens.Analyzer/Program.cs` and `StderrJsonLogger.cs`:
   - Read UTF-8 lines from stdin, with the 1 MiB limit.
   - Write responses to stdout only.
   - Write JSON-lines logs (`ts`, `level`, `event`, `fields`) to stderr, with no payloads and no environment-variable reads (FR-023a).
   - Exit 0 when stdin closes.
   - An unhandled exception → `internal_error`, with the stack trace written only to stderr.
-- [ ] T061 [US4] Add a build step that runs `dotnet publish src/analyzer/src/OutboundLens.Analyzer -c Release -o src/extension/dist/analyzer` into `npm run build`. Add the root scripts `test:analyzer-unit` and `test:analyzer-integration`, the latter depending on the build. Remove the analyzer skips from the T044 aggregates, and enable `dotnet format --verify-no-changes` in `ci.yml` (T045).
+- [X] T061 [US4] Add a build step that runs `dotnet publish src/analyzer/src/OutboundLens.Analyzer -c Release -o src/extension/dist/analyzer` into `npm run build`. Add the root scripts `test:analyzer-unit` and `test:analyzer-integration`, the latter depending on the build. Remove the analyzer skips from the T044 aggregates, and enable `dotnet format --verify-no-changes` in `ci.yml` (T045).
 
 ### Extension host — tests first ⚠️
 

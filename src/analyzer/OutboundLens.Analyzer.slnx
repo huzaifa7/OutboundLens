@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OutboundLens.Analyzer/OutboundLens.Analyzer.csproj" />
+    <Project Path="src/OutboundLens.Analyzer.Core/OutboundLens.Analyzer.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="../../tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/OutboundLens.Analyzer.UnitTests.csproj" />
+    <Project Path="../../tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/OutboundLens.Analyzer.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

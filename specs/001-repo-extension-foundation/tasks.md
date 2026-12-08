@@ -284,7 +284,7 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - Concurrency, permissions and SHA pins as tested.
 
   This implements data-model.md `Workflow.triggers`, `Workflow.permissions`, `Workflow.actions` and `Workflow.paths filters`, and the aggregator implements `RequiredCheck.name` (`ci-required`). Add each action used to `docs/dependencies.md` before adoption (constitution VI).
-- [ ] T046 [US3] Push the branch and open **PR #1, "F0: security gates and CI"** (US2 and US3), then:
+- [X] T046 [US3] Push the branch and open **PR #1, "F0: security gates and CI"** (US2 and US3), then:
   1. Confirm that `ci-required` passes, with its `build-test` legs green on both Linux and Windows, and that `codeql-required` and `dependency-review` pass.
   2. Run quickstart.md §2: G4 (a throwaway PR with a failing test is blocked), G6 (merge with zero approvals), G8 (a feature-branch push with no PR triggers no CI) and G9 (manual dispatch on a feature branch).
   3. Merge PR #1 and confirm that CI runs on the `main` push.
@@ -303,30 +303,30 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Contracts — tests first ⚠️
 
-- [ ] T047 [US4] Create the `src/contracts/` workspace package (`package.json` named `@outboundlens/contracts`, `tsconfig.json`), and add devDependencies `ajv`, `ajv-formats` and `json-schema-to-typescript`. Create `scripts/generate-contracts.ts`, which compiles `src/contracts/schemas/*.schema.json` into:
+- [X] T047 [US4] Create the `src/contracts/` workspace package (`package.json` named `@outboundlens/contracts`, `tsconfig.json`), and add devDependencies `ajv`, `ajv-formats` and `json-schema-to-typescript`. Create `scripts/generate-contracts.ts`, which compiles `src/contracts/schemas/*.schema.json` into:
   - generated TS types at `src/contracts/src/generated/types.ts`;
   - Ajv **standalone** validators at `src/contracts/src/generated/validators.js`, with no `new Function` at runtime (research R2).
 
   Add the root scripts `contracts:generate` and `contracts:check`. The check script regenerates the output into a temporary folder and fails on any difference. Add `src/contracts` to the root `workspaces` and re-run `npm install` to update `package-lock.json`. Add `src/contracts` to the root `tsconfig.json` references. Add each new package to `docs/dependencies.md` before adoption (constitution VI).
-- [ ] T048 [P] [US4] Write the failing tests in `tests/extension-unit/contracts.test.ts`:
+- [X] T048 [P] [US4] Write the failing tests in `tests/extension-unit/contracts.test.ts`:
   - Every file in `src/contracts/examples/valid/` passes its schema, and every file in `examples/invalid/` fails.
   - A scan of every schema finds none of the forbidden property names (`callers`, `callees`, `callGraph`, `executionPath`, `reachable`, `runtime*`; contracts/domain-records.md rule 2).
   - Every object schema has `additionalProperties: false`.
   - Every `$id` matches `urn:outboundlens:schema:<name>:v1`.
-- [ ] T049 [P] [US4] Write the conformance examples in `src/contracts/examples/valid/` and `src/contracts/examples/invalid/`.
+- [X] T049 [P] [US4] Write the conformance examples in `src/contracts/examples/valid/` and `src/contracts/examples/invalid/`.
   - From contracts/analyzer-protocol.md: a health request, a success response, one example of each error code, an oversize marker case and a missing-id case.
   - From contracts/webview-messages.md: every allow-listed type, an unknown type, and a bad nonce.
   - From contracts/domain-records.md: the valid and invalid lists, including an `ambiguous` application, a `shared` attribution, `attributed` without `applicationId`, an absolute path, a `..` segment, a backslash, an unknown category, an extra property and an unmasked `maskedValue`.
 
 ### Contracts — implementation
 
-- [ ] T050 [P] [US4] Write `src/contracts/schemas/analyzer-request.schema.json` and `analyzer-response.schema.json` (contracts/analyzer-protocol.md), implementing these data-model.md fields:
+- [X] T050 [P] [US4] Write `src/contracts/schemas/analyzer-request.schema.json` and `analyzer-response.schema.json` (contracts/analyzer-protocol.md), implementing these data-model.md fields:
   - `AnalyzerRequest.protocolVersion`, `AnalyzerRequest.id`, `AnalyzerRequest.method` and `AnalyzerRequest.params`
   - `AnalyzerResponse.protocolVersion`, `AnalyzerResponse.id`, and the exactly-one-of `result`/`error` rule. Narrowing: `AnalyzerResponse.id` may be `null` only together with `error`; a `result` always carries the request's UUID.
   - `AnalyzerError.code`, `AnalyzerError.message` and `AnalyzerError.data`
   - `HealthResult.status`, `HealthResult.placeholder`, `HealthResult.analyzerVersion`, `HealthResult.runtimeVersion`, `HealthResult.supportedProtocolVersions` and `HealthResult.capabilities`
-- [ ] T051 [P] [US4] Write `src/contracts/schemas/webview-message.schema.json`, a discriminated union on `type` per the contracts/webview-messages.md allow-list, implementing data-model.md `WebviewMessage.protocolVersion`, `WebviewMessage.type`, `WebviewMessage.requestId` and `WebviewMessage.payload`. Narrowing: `host/ping`'s `nonce` must be base64url, 16–64 characters.
-- [ ] T052 [P] [US4] Write `src/contracts/schemas/diagnostic.schema.json`, implementing data-model.md `Diagnostic.code`, `Diagnostic.severity`, `Diagnostic.message`, `Diagnostic.source` and `Diagnostic.location`. Add the domain-record schemas:
+- [X] T051 [P] [US4] Write `src/contracts/schemas/webview-message.schema.json`, a discriminated union on `type` per the contracts/webview-messages.md allow-list, implementing data-model.md `WebviewMessage.protocolVersion`, `WebviewMessage.type`, `WebviewMessage.requestId` and `WebviewMessage.payload`. Narrowing: `host/ping`'s `nonce` must be base64url, 16–64 characters.
+- [X] T052 [P] [US4] Write `src/contracts/schemas/diagnostic.schema.json`, implementing data-model.md `Diagnostic.code`, `Diagnostic.severity`, `Diagnostic.message`, `Diagnostic.source` and `Diagnostic.location`. Add the domain-record schemas:
   - `application.schema.json`: `Application.id`, `Application.name`, `Application.kind`, `Application.projectPath`, `Application.classification` and `Application.evidence`.
   - `external-dependency.schema.json`: `ExternalDependency.id`, `ExternalDependency.displayName`, `ExternalDependency.category`, `ExternalDependency.provider`, `ExternalDependency.identity` and `ExternalDependency.evidence`.
   - `attribution.schema.json`: `Attribution.applicationId`, `Attribution.dependencyId`, `Attribution.status`, `Attribution.confidence` and `Attribution.evidence`, with an `if`/`then` rule per contracts/domain-records.md rule 5.
@@ -334,7 +334,7 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - `source-location.schema.json`: `SourceLocation.filePath` (path rule from FR-021a), `SourceLocation.line`, `SourceLocation.column`, `SourceLocation.endLine` and `SourceLocation.endColumn`.
   - `category.schema.json`: `Category`.
   - `confidence.schema.json`: `Confidence`.
-- [ ] T053 [US4] Run `npm run contracts:generate`. Export the types and validators from `src/contracts/src/index.ts`, commit the generated output, and confirm that T048 passes and `npm run contracts:check` is clean.
+- [X] T053 [US4] Run `npm run contracts:generate`. Export the types and validators from `src/contracts/src/index.ts`, commit the generated output, and confirm that T048 passes and `npm run contracts:check` is clean.
 
 ### Analyzer — tests first ⚠️
 

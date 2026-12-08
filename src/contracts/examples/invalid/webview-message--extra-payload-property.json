@@ -1,0 +1,7 @@
+{
+  "protocolVersion": "1.0",
+  "type": "webview/ready",
+  "payload": {
+    "html": "<img src=x onerror=alert(1)>"
+  }
+}

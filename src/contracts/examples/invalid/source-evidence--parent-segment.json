@@ -1,0 +1,8 @@
+{
+  "kind": "configuration",
+  "location": {
+    "filePath": "src/../../etc/passwd"
+  },
+  "configKeyPath": "ConnectionStrings:Orders",
+  "maskedValue": "Server=orders-db.example.com;Password=***"
+}

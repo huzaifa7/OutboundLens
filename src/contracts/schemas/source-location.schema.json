@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:outboundlens:schema:source-location:v1",
+  "title": "SourceLocation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["filePath"],
+  "properties": {
+    "filePath": {
+      "$ref": "#/$defs/WorkspacePath"
+    },
+    "line": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "column": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "endLine": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "endColumn": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "$defs": {
+    "WorkspacePath": {
+      "title": "WorkspacePath",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$))[^\\\\\\u0000]+$",
+      "description": "Workspace-relative POSIX path: no leading slash, drive letter, backslash, NUL or .. segment (FR-021a)."
+    }
+  }
+}

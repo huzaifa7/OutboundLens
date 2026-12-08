@@ -1,0 +1,8 @@
+{
+  "kind": "configuration",
+  "location": {
+    "filePath": "src\\Orders.Api\\appsettings.json"
+  },
+  "configKeyPath": "ConnectionStrings:Orders",
+  "maskedValue": "Server=orders-db.example.com;Password=***"
+}

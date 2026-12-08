@@ -1,0 +1,8 @@
+{
+  "protocolVersion": "1.0",
+  "id": null,
+  "error": {
+    "code": "invalid_request",
+    "message": "The request does not match the protocol schema."
+  }
+}

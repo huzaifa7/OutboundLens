@@ -1,0 +1,6 @@
+{
+  "code": "analyzer.timeout",
+  "severity": "fatal",
+  "message": "x",
+  "source": "extension"
+}

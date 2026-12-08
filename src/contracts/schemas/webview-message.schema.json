@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:outboundlens:schema:webview-message:v1",
+  "title": "WebviewMessage",
+  "description": "Host ↔ Webview message allow-list (contracts/webview-messages.md): a discriminated union on type.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/WebviewReady"
+    },
+    {
+      "$ref": "#/$defs/HostPing"
+    },
+    {
+      "$ref": "#/$defs/WebviewPong"
+    },
+    {
+      "$ref": "#/$defs/WebviewRequestAnalyzerHealth"
+    },
+    {
+      "$ref": "#/$defs/HostAnalyzerHealth"
+    }
+  ],
+  "$defs": {
+    "WebviewReady": {
+      "title": "WebviewReady",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "type", "payload"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "type": {
+          "type": "string",
+          "const": "webview/ready"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    "HostPing": {
+      "title": "HostPing",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "type", "payload", "requestId"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "type": {
+          "type": "string",
+          "const": "host/ping"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nonce"],
+          "properties": {
+            "nonce": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,64}$"
+            }
+          }
+        }
+      }
+    },
+    "WebviewPong": {
+      "title": "WebviewPong",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "type", "payload", "requestId"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "type": {
+          "type": "string",
+          "const": "webview/pong"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nonce"],
+          "properties": {
+            "nonce": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,64}$"
+            }
+          }
+        }
+      }
+    },
+    "WebviewRequestAnalyzerHealth": {
+      "title": "WebviewRequestAnalyzerHealth",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "type", "payload"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "type": {
+          "type": "string",
+          "const": "webview/requestAnalyzerHealth"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    "HostAnalyzerHealth": {
+      "title": "HostAnalyzerHealth",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "type", "payload"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "type": {
+          "type": "string",
+          "const": "host/analyzerHealth"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "payload": {
+          "title": "AnalyzerHealthPayload",
+          "oneOf": [
+            {
+              "title": "AnalyzerHealthOk",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["state", "health"],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "const": "ok"
+                },
+                "health": {
+                  "$ref": "urn:outboundlens:schema:health-result:v1"
+                }
+              }
+            },
+            {
+              "title": "AnalyzerHealthError",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["state", "diagnostic"],
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "const": "error"
+                },
+                "diagnostic": {
+                  "$ref": "urn:outboundlens:schema:diagnostic:v1"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

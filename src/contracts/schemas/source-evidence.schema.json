@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:outboundlens:schema:source-evidence:v1",
+  "title": "SourceEvidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "location"],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["configuration", "source", "project"]
+    },
+    "location": {
+      "$ref": "urn:outboundlens:schema:source-location:v1"
+    },
+    "configKeyPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "symbolOrPattern": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "containingType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Only when reliably established."
+    },
+    "containingMember": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Only when reliably established."
+    },
+    "maskedValue": {
+      "type": "string",
+      "maxLength": 1024,
+      "pattern": "^[^@]*$|\\*{3,}",
+      "description": "Masked; never an unmasked credential."
+    },
+    "environmentVariableRef": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "description": "The variable name only, never its value."
+    }
+  }
+}

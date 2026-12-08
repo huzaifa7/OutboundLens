@@ -1,0 +1,8 @@
+{
+  "status": "degraded",
+  "placeholder": true,
+  "analyzerVersion": "0.1.0",
+  "runtimeVersion": "10.0.0",
+  "supportedProtocolVersions": ["1.0"],
+  "capabilities": []
+}

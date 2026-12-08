@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "placeholder": true,
+  "analyzerVersion": "latest",
+  "runtimeVersion": "10.0.0",
+  "supportedProtocolVersions": ["1.0"],
+  "capabilities": []
+}

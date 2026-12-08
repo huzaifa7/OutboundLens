@@ -5,7 +5,9 @@
   "description": "OutboundLens monorepo: VS Code extension, Webview, contracts and .NET analyzer",
   "license": "Apache-2.0",
   "type": "module",
-  "workspaces": [],
+  "workspaces": [
+    "src/contracts"
+  ],
   "engines": {
     "node": ">=24"
   },
@@ -23,11 +25,15 @@
     "check": "node scripts/aggregate.ts check",
     "test": "node scripts/aggregate.ts test",
     "package": "node scripts/aggregate.ts package",
-    "package:verify": "node scripts/aggregate.ts package:verify"
+    "package:verify": "node scripts/aggregate.ts package:verify",
+    "contracts:generate": "node scripts/generate-contracts.ts",
+    "contracts:check": "node scripts/generate-contracts.ts --check",
+    "test:extension-unit": "vitest run --project extension-unit"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
     "eslint": "^10.16.0",
+    "json-schema-to-typescript": "^16.0.0",
     "prettier": "^3.10.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",

@@ -1,0 +1,17 @@
+{
+  "dependencyId": "dep:orders-db",
+  "status": "shared",
+  "confidence": "inferred",
+  "evidence": [
+    {
+      "kind": "configuration",
+      "location": {
+        "filePath": "src/Orders.Api/appsettings.json",
+        "line": 12,
+        "column": 5
+      },
+      "configKeyPath": "ConnectionStrings:Orders",
+      "maskedValue": "Server=orders-db.example.com;Password=***"
+    }
+  ]
+}

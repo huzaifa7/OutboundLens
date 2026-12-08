@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:outboundlens:schema:application:v1",
+  "title": "Application",
+  "description": "Graph node: a deployable application.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "kind", "projectPath", "classification", "evidence"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["aspnetcore", "azure-functions", "worker", "console"]
+    },
+    "projectPath": {
+      "$ref": "urn:outboundlens:schema:source-location:v1#/$defs/WorkspacePath"
+    },
+    "classification": {
+      "type": "string",
+      "enum": ["confirmed", "ambiguous"]
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "urn:outboundlens:schema:source-evidence:v1"
+      }
+    }
+  }
+}

@@ -97,4 +97,4 @@ PASS rule required_status_checks.integration_id dependency-review: expected 1536
 PASS code_scanning gate: expected CodeQL rule (security >= high_or_higher, alerts >= errors), actual CodeQL rule (security >= high_or_higher, alerts >= errors)
 ```
 
-This verifies the configuration only. The live behaviour probes (G1–G5 and G7, task T041) are still deferred.
+This verifies the configuration. The live behaviour probes (G1–G5 and G7, task T041) were run afterwards; see `governance-gates.md`. They found one defect that configuration checks cannot see: dependency review covered runtime dependencies only. It was fixed in PR #11 and re-probed.

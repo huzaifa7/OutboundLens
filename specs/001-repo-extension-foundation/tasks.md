@@ -256,7 +256,7 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T042 [P] [US3] Extend `tests/scripts-unit/workflow-policy.test.ts` with failing assertions for `ci.yml`, per data-model.md `Workflow.triggers` and `RequiredCheck.name`, research R10, and FR-013 to FR-015b:
+- [X] T042 [P] [US3] Extend `tests/scripts-unit/workflow-policy.test.ts` with failing assertions for `ci.yml`, per data-model.md `Workflow.triggers` and `RequiredCheck.name`, research R10, and FR-013 to FR-015b:
   - The triggers are exactly `pull_request` (branches: main), `push` (branches: main) and `workflow_dispatch`.
   - The concurrency group cancels in-progress runs only for `pull_request` (FR-015b).
   - `build-test` has a matrix of `ubuntu-latest` and `windows-latest` with `fail-fast: false`.
@@ -265,7 +265,7 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - The VSIX is uploaded as an artifact.
   - `ci-required` needs `[lint, build-test]` with `if: always()`.
   - Top-level permissions are `contents: read`.
-- [ ] T043 [P] [US3] Write the failing test `tests/scripts-unit/test-config-policy.test.ts`:
+- [X] T043 [P] [US3] Write the failing test `tests/scripts-unit/test-config-policy.test.ts`:
   - `vitest.config.ts` has `retry: 0`.
   - `.vscode-test.mjs` (once it exists) sets Mocha `retries: 0`.
   - No xUnit retry package is referenced in `Directory.Packages.props` (FR-029a).
@@ -273,11 +273,11 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Implementation for User Story 3
 
-- [ ] T044 [US3] Add aggregate root scripts to `package.json`: `build`, `check` (`format:check` + `lint` + `typecheck` + `contracts:check`), `test` (runs every `test:*` harness script in sequence), `package` and `package:verify` (contracts/developer-commands.md). Rules:
+- [X] T044 [US3] Add aggregate root scripts to `package.json`: `build`, `check` (`format:check` + `lint` + `typecheck` + `contracts:check`), `test` (runs every `test:*` harness script in sequence), `package` and `package:verify` (contracts/developer-commands.md). Rules:
   - A component that does not exist yet is skipped by its aggregate step, with an explicit "not yet present" log line.
   - US4 and US5 replace each skip with the real step.
   - `test:scripts-unit` runs for real from now on.
-- [ ] T045 [US3] Create `.github/workflows/ci.yml` (research R10) and make T042 pass. It contains:
+- [X] T045 [US3] Create `.github/workflows/ci.yml` (research R10) and make T042 pass. It contains:
   - A `lint` job (ubuntu): `npm ci`, `npm run check` and `dotnet format --verify-no-changes`. The dotnet step is skipped until the solution exists.
   - A `build-test` matrix: `npm ci`, `npm run setup:dotnet`, `npm run build`, `npm test` (wrapped in `xvfb-run -a` on Linux), `npm run package`, `npm run package:verify`, and an artifact upload.
   - The `ci-required` aggregator.

@@ -12,7 +12,7 @@ import {
 
 /** Workflow rules: FR-009, FR-011, FR-013 to FR-016, data-model.md §1.4–1.5, research R9–R11. */
 
-const REQUIRED_WORKFLOWS = ['codeql.yml', 'dependency-review.yml'];
+const REQUIRED_WORKFLOWS = ['ci.yml', 'codeql.yml', 'dependency-review.yml'];
 const PINNED_USES = /^\s*(?:-\s+)?uses:\s*[\w.-]+\/[\w./-]+@[0-9a-f]{40}\s+#\s*v\d+\.\d+\.\d+\s*$/;
 
 /** The only write permission any workflow may hold, and where (FR-016). */
@@ -27,6 +27,7 @@ function permissionEntries(workflow: Yaml): [string, Yaml | string][] {
 }
 
 const triggers = (workflow: Yaml): Yaml => asRecord(workflow['on']);
+const runOf = (step: Yaml): string => (typeof step['run'] === 'string' ? step['run'] : '');
 
 describe('workflow policy: every workflow', () => {
   it('the required workflows exist', () => {
@@ -162,5 +163,114 @@ describe('dependency-review.yml (FR-011)', () => {
     const all = jobs(workflow());
     expect(Object.keys(all)).toEqual(['dependency-review']);
     expect(all['dependency-review']?.['name']).toBe('dependency-review');
+  });
+});
+
+describe('ci.yml (FR-013 to FR-015b, research R10)', () => {
+  const workflow = (): Yaml => readYaml('.github/workflows/ci.yml');
+  const job = (name: string): Yaml => jobs(workflow())[name] ?? {};
+  const stepUsing = (j: Yaml, action: string): Yaml | undefined =>
+    steps(j).find((s) => String(s['uses']).startsWith(`${action}@`));
+
+  it('triggers on exactly pull_request→main, push→main and workflow_dispatch (Workflow.triggers)', () => {
+    const on = triggers(workflow());
+    expect(Object.keys(on).sort()).toEqual(['pull_request', 'push', 'workflow_dispatch']);
+    expect(on['pull_request']).toEqual({ branches: ['main'] });
+    expect(on['push']).toEqual({ branches: ['main'] });
+  });
+
+  it('cancels superseded runs only for pull requests (FR-015b)', () => {
+    const concurrency = asRecord(workflow()['concurrency']);
+    expect(concurrency['group']).toBe(
+      'ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}',
+    );
+    expect(concurrency['cancel-in-progress']).toBe("${{ github.event_name == 'pull_request' }}");
+  });
+
+  it('has top-level permissions contents: read only', () => {
+    expect(workflow()['permissions']).toEqual({ contents: 'read' });
+  });
+
+  it('runs build-test on ubuntu-latest and windows-latest with fail-fast: false (FR-015)', () => {
+    const strategy = asRecord(job('build-test')['strategy']);
+    expect(strategy['fail-fast']).toBe(false);
+    expect(asRecord(strategy['matrix'])['os']).toEqual(['ubuntu-latest', 'windows-latest']);
+    expect(job('build-test')['runs-on']).toBe('${{ matrix.os }}');
+  });
+
+  it('sets up Node from .nvmrc and .NET from global.json in both jobs', () => {
+    for (const name of ['lint', 'build-test']) {
+      expect(
+        asRecord(stepUsing(job(name), 'actions/setup-node')?.['with'])['node-version-file'],
+        name,
+      ).toBe('.nvmrc');
+      expect(
+        asRecord(stepUsing(job(name), 'actions/setup-dotnet')?.['with'])['global-json-file'],
+        name,
+      ).toBe('global.json');
+    }
+  });
+
+  it('installs exactly from the lockfiles (FR-018a)', () => {
+    for (const name of ['lint', 'build-test']) {
+      const runs = steps(job(name)).map((s) => runOf(s));
+      expect(
+        runs.some((r) => /^npm ci\b/m.test(r)),
+        name,
+      ).toBe(true);
+      expect(
+        runs.some((r) => /npm install\b/.test(r)),
+        name,
+      ).toBe(false);
+    }
+  });
+
+  it('lint runs npm run check and dotnet format --verify-no-changes', () => {
+    const runs = steps(job('lint')).map((s) => runOf(s));
+    expect(runs).toContain('npm run check');
+    expect(runs.some((r) => r.includes('dotnet format') && r.includes('--verify-no-changes'))).toBe(
+      true,
+    );
+  });
+
+  it('build-test builds, tests (under xvfb-run -a on Linux), packages and verifies the package', () => {
+    const all = steps(job('build-test'));
+    const runs = all.map((s) => runOf(s));
+    for (const command of [
+      'npm run setup:dotnet',
+      'npm run build',
+      'npm run package',
+      'npm run package:verify',
+    ]) {
+      expect(runs, command).toContain(command);
+    }
+    const linuxTest = all.find((s) => s['run'] === 'xvfb-run -a npm test');
+    expect(linuxTest?.['if']).toBe("runner.os == 'Linux'");
+    const otherTest = all.find((s) => s['run'] === 'npm test');
+    expect(otherTest?.['if']).toBe("runner.os != 'Linux'");
+  });
+
+  it('uploads the VSIX as an artifact', () => {
+    const upload = stepUsing(job('build-test'), 'actions/upload-artifact');
+    expect(asRecord(upload?.['with'])['path']).toBe('artifacts/*.vsix');
+  });
+
+  it('ends in the ci-required aggregator over lint and build-test (RequiredCheck.name)', () => {
+    const gate = job('ci-required');
+    expect(gate['name']).toBe('ci-required');
+    expect(gate['needs']).toEqual(['lint', 'build-test']);
+    expect(gate['if']).toBe('always()');
+    const text = JSON.stringify(steps(gate));
+    expect(text).toMatch(/needs\.lint\.result/);
+    expect(text).toMatch(/needs\['build-test'\]\.result/);
+  });
+
+  it('checks out without persisting credentials', () => {
+    for (const name of ['lint', 'build-test']) {
+      expect(
+        asRecord(stepUsing(job(name), 'actions/checkout')?.['with'])['persist-credentials'],
+        name,
+      ).toBe(false);
+    }
   });
 });

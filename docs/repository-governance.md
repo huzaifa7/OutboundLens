@@ -34,7 +34,7 @@ Either one blocks merging through the ruleset's `code_scanning` rule, once the g
 
 ### Dependency review (FR-011)
 
-- **Severity threshold:** a pull request fails if it introduces a dependency with a known vulnerability of **high** or **critical** severity. Low and moderate vulnerabilities do not block merging; they stay visible through Dependabot alerts.
+- **Severity threshold:** a pull request fails if it introduces a dependency with a known vulnerability of **high** or **critical** severity. This applies to runtime, development and unknown-scope dependencies alike (`fail-on-scopes`), because almost every package in this repository is a devDependency. Low and moderate vulnerabilities do not block merging; they stay visible through Dependabot alerts.
 - **Licence allow-list:** every new dependency's licence must be compatible with Apache-2.0: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0, Unlicense, BlueOak-1.0.0, Python-2.0, CC-BY-4.0.
 - **Exceptions:** a dependency whose licence is not on the list may be allowed only through `allow-dependencies-licenses` in `dependency-review.yml`, and only with a row below giving its rationale, risk, owner and review date.
 

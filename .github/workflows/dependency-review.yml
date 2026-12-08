@@ -19,6 +19,9 @@ jobs:
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
+          # Every scope: the default is runtime only, and almost every package here is a
+          # devDependency (FR-011 has no scope exemption; found by the T041 G5 probe).
+          fail-on-scopes: runtime, development, unknown
           comment-summary-in-pr: never
           # Licences compatible with Apache-2.0. Exceptions go in allow-dependencies-licenses,
           # each documented in docs/repository-governance.md.

@@ -6,9 +6,8 @@ import { isMain } from './lib/is-main.ts';
 
 /**
  * Root aggregate commands (contracts/developer-commands.md): `build`, `check`, `test`,
- * `package` and `package:verify` each run their component scripts in order. A component
- * whose script does not exist yet is skipped with an explicit "not yet present" line; later
- * tasks add the scripts, and T094 removes the skip once every component exists.
+ * `package` and `package:verify` each run their component scripts in order and stop at the first
+ * failure. Every component exists, so a missing script is an error rather than a skip.
  */
 
 export const AGGREGATES: Record<string, readonly string[]> = {
@@ -40,8 +39,8 @@ export async function runAggregate(
   }
   for (const step of steps) {
     if (scripts[step] === undefined) {
-      print(`[${name}] skip ${step}: not yet present`);
-      continue;
+      print(`[${name}] ${step} is not defined in package.json`);
+      return 1;
     }
     print(`[${name}] ${step}`);
     const code = await runNpmScript(step);

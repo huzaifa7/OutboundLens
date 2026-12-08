@@ -17,7 +17,7 @@ const RETRY_PACKAGES = [
   'Meziantou.Xunit.ParallelTestFramework',
 ];
 
-/** The marker the root aggregates log for a component that does not exist yet (T044). */
+/** The marker the root aggregates once logged for a component that did not exist yet (T044, removed in T094). */
 export const SKIP_MARKER = 'not yet present';
 
 describe('test configuration policy', () => {
@@ -39,8 +39,7 @@ describe('test configuration policy', () => {
     for (const name of RETRY_PACKAGES) expect(text).not.toContain(`"${name}"`);
   });
 
-  // Expected to fail while components are legitimately skipped. T094 turns this into a normal `it`.
-  it.fails('no "not yet present" skips remain', () => {
+  it('no "not yet present" skips remain (T094)', () => {
     const sources = [
       read('package.json'),
       ...readdirSync(join(root, 'scripts'))

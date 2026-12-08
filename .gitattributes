@@ -1,0 +1,15 @@
+# Normalise line endings: LF in the repository and working tree (FR-018b).
+* text=auto eol=lf
+
+# Windows-only script types keep CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.vsix binary
+*.zip binary
+*.dll binary

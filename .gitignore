@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+artifacts/
+bin/
+obj/
+out/
+*.vsix
+*.tsbuildinfo
+
+# Test output
+.vscode-test/
+TestResults/
+coverage/
+
+# Logs and temp
+*.log
+*.tmp
+*.swp
+
+# Environment and secrets
+.env
+.env.*
+
+# Editor/OS
+.idea/
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+
+# .NET
+*.user
+*.suo
+
+# Claude Code local settings
+.claude/settings.local.json

@@ -1,0 +1,10 @@
+<Project>
+  <!--
+    Fixture repositories are sample inputs for future analysis, not OutboundLens code.
+    This file stops MSBuild from importing the repository's root Directory.Build.props
+    (data-model.md §3), so fixtures never inherit repository build settings.
+  -->
+  <PropertyGroup>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+  </PropertyGroup>
+</Project>

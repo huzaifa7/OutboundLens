@@ -1,0 +1,6 @@
+<Project>
+  <!-- Disables the repository's central package management for fixtures (data-model.md §3). -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

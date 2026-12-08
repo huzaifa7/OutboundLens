@@ -1,0 +1,32 @@
+{
+  "name": "outboundlens-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "OutboundLens monorepo: VS Code extension, Webview, contracts and .NET analyzer",
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "node scripts/check-node.mjs && node scripts/check-prereqs.ts && npm ci && npm run setup:dotnet",
+    "setup:dotnet": "node -e \"console.log('setup:dotnet: no .NET solution yet (added in T054)')\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc -b",
+    "test:scripts-unit": "vitest run --project scripts-unit",
+    "verify:github": "node scripts/check-node.mjs && node scripts/verify-github.ts",
+    "provision:github": "node scripts/check-node.mjs && node scripts/provision-github.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
+}

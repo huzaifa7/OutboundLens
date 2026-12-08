@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+artifacts/
+coverage/
+.vscode-test/
+bin/
+obj/
+tests/fixtures/
+package-lock.json
+**/packages.lock.json
+src/contracts/src/generated/
+.specify/
+.claude/
+specs/
+docs/governance/

@@ -32,7 +32,7 @@ Dependabot's own security-update runs for both packages failed, because the fixe
 
 The alerts should close once the change reaches `main`. `docs/dependencies.md` records the pins. Its advisory notes had been on the `typescript` and `@types/node` rows instead of `mocha` and `@vscode/test-cli`; that's now corrected.
 
-## Proposed exception (needs maintainer approval)
+## Approved exception
 
 | Field       | Value                                                                                                                                                                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -42,7 +42,7 @@ The alerts should close once the change reaches `main`. `docs/dependencies.md` r
 | Mitigation  | The `dependency-review` gate still fails on high and critical advisories. The fix is mocha 12, which `@vscode/test-cli` 0.0.15 does not support yet. Overriding `diff` to 8.x was rejected, because it would change mocha's failure output, which passing tests never exercise. |
 | Owner       | The repository maintainer                                                                                                                                                                                                                   |
 | Review date | 2027-03-08, or sooner if `@vscode/test-cli` supports mocha 12                                                                                                                                                                               |
-| Status      | **Proposed.** Not approved yet.                                                                                                                                                                                                             |
+| Status      | **Approved** by the repository maintainer on 2026-12-08.                                                                                                                                                                                                             |
 
 ## CSP (FR-024)
 

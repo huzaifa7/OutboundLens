@@ -12,10 +12,19 @@ updates:
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
-    # @types/node follows the Node major in .nvmrc: newer typings would allow APIs the supported
-    # runtime lacks. Bump both together by hand when the project moves to a new Node major.
+    # Major versions of these are taken by hand:
+    # - @types/node follows the Node major in .nvmrc: newer typings would allow APIs the supported
+    #   runtime lacks. Bump both together when the project moves to a new Node major.
+    # - typescript waits until typescript-eslint supports the new major (its peer range is
+    #   < 6.1.0 at 8.75.0), otherwise the update cannot resolve.
+    # - mocha waits until @vscode/test-cli supports the new major: test-cli bundles its own mocha,
+    #   so a root-only bump changes nothing about the editor suites.
     ignore:
       - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'mocha'
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: nuget

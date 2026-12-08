@@ -24,7 +24,7 @@ Each section records a decision, the reasons for it, and the alternatives consid
   - TypeScript types are generated at build time with `json-schema-to-typescript`, and CI fails if the generated output is stale.
   - Runtime validation in the host and Webview uses **Ajv standalone code generation**: the validators are compiled to plain JS at build time.
   - The .NET analyzer uses strict System.Text.Json source-generated models with `UnmappedMemberHandling.Disallow` and required members.
-  - Shared `examples/valid` and `examples/invalid` documents are checked by both the TypeScript tests and the C# tests. The C# side validates against the schemas with JsonSchema.Net, a test-only dependency.
+  - Shared `examples/valid` and `examples/invalid` documents are checked by both the TypeScript tests and the C# tests. The C# side validates against the schemas by running the same generated Ajv validators through `scripts/validate-contract.ts` (`tests/analyzer-shared/ContractOracle.cs`). JsonSchema.Net was rejected during implementation because its binaries since 9.0 ship under the Open Source Maintenance Fee EULA rather than MIT.
 - **Rationale**:
   - JSON Schema is language-neutral (Principle IV) and versionable.
   - Precompiled Ajv validators avoid `new Function`, so the Webview CSP needs no `unsafe-eval` (Principle III).
@@ -240,7 +240,7 @@ Each section records a decision, the reasons for it, and the alternatives consid
   - `global.json` pins the .NET 10 SDK (`10.0.404`) with `rollForward: latestFeature`. Builds therefore always use a .NET 10 SDK (10.0.x), never a newer major version such as 11. Local development and CI use the same SDK major version, and `setup-dotnet` installs it from `global.json`.
   - Fixtures opt out through their own `Directory.*.props` files.
 - **Line endings**: `.gitattributes` sets `* text=auto eol=lf`, with `*.cmd`/`*.bat` as CRLF.
-- **VS Code engine**: `engines.vscode` is `^1.149.0`, the stable release at planning time, re-confirmed at F0 completion. `@types/vscode` is pinned to the same minor version. `@vscode/test-electron` downloads `stable`.
+- **VS Code engine**: `engines.vscode` is `^1.149.0`, the stable release at planning time, re-confirmed at F0 completion. `@types/vscode` is pinned exactly to the newest published typings, never newer than the engine minimum. At F0 completion that is 1.146.0, because typings for 1.147–1.149 were not published. `@vscode/test-electron` downloads `stable`.
 
 ## Open items
 

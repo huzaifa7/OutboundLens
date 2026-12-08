@@ -42,8 +42,8 @@ The code side works like this:
 
 **Testing**:
 - Vitest for extension-unit, webview-unit and scripts-unit; the Webview tests also use React Testing Library and jsdom.
-- `@vscode/test-cli` and `@vscode/test-electron` (Mocha) for extension-integration and extension-e2e.
-- xUnit v3 for analyzer-unit and analyzer-integration; JsonSchema.Net is a test-only dependency for cross-language contract validation.
+- `@vscode/test-cli` and `@vscode/test-electron` (Mocha 11) for extension-integration and extension-e2e. The `.test.ts` suites are bundled to CommonJS (`tests/build-editor-tests.mjs` → `out/editor-tests/`), because the extension host loads `vscode` only through `require()`.
+- xUnit v3 on Microsoft.Testing.Platform for analyzer-unit and analyzer-integration; `xunit.v3` is the only NuGet dependency. Cross-language contract validation runs the generated Ajv validators from the C# tests through `scripts/validate-contract.ts`. JsonSchema.Net was rejected because its binaries since 9.0 ship under the Open Source Maintenance Fee EULA.
 
 **Target Platform**:
 - VS Code current stable: `engines.vscode` is set to the stable release at F0 completion (1.149.0 at planning time).
@@ -53,7 +53,7 @@ The code side works like this:
 **Project Type**: A VS Code extension with an out-of-process analyzer, in a monorepo of npm workspaces plus a .NET solution.
 
 **Performance Goals**:
-- Extension activation under 500 ms. Activation is lazy, on command only.
+- Extension activation under 500 ms, measured from the bundle's first statement until `activate()` returns. Activation is lazy, on command only.
 - Analyzer health round-trip under 3 s, including cold process start on CI runners.
 - The full CI pipeline finishes in 20 minutes or less.
 

@@ -109,6 +109,8 @@ For shared libraries, attribution to consuming applications is allowed only when
 - Analysis is local-first. Repository source, configuration contents and dependency inventory are not sent to remote services.
 - The Webview does not scan files; the analyzer does not depend on UI frameworks or VS Code APIs.
 - Every trust-boundary message is validated at runtime.
+- Webview isolation (decided in F0): the content-security policy denies everything by default, allows scripts only through a per-render nonce, and allows styles, images and fonts only from the extension's own Webview resources, with no network access. Local resources are limited to the built Webview assets.
+- Analyzer environment (decided in F0): the analyzer process receives only an allow-list of variables needed to start the .NET runtime and find a temporary directory, never the editor's full environment. It never reads environment values for analysis.
 - Repository-derived labels and paths are untrusted input and must be rendered safely.
 - Credentials and secrets are masked and excluded from logs.
 - Malformed files produce diagnostics and partial results rather than terminating the entire scan.

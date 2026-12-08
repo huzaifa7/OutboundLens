@@ -1,8 +1,11 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   asRecord,
   jobs,
   readYaml,
+  root,
   steps,
   usesValues,
   workflowFiles,
@@ -27,6 +30,20 @@ function permissionEntries(workflow: Yaml): [string, Yaml | string][] {
 }
 
 const triggers = (workflow: Yaml): Yaml => asRecord(workflow['on']);
+
+/** True when any C# source file exists outside tests/fixtures. */
+function hasCSharpSource(dir = root): boolean {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (['node_modules', '.git', 'bin', 'obj', 'fixtures'].includes(entry.name)) continue;
+      if (hasCSharpSource(path)) return true;
+    } else if (entry.name.endsWith('.cs')) {
+      return true;
+    }
+  }
+  return false;
+}
 const runOf = (step: Yaml): string => (typeof step['run'] === 'string' ? step['run'] : '');
 
 describe('workflow policy: every workflow', () => {
@@ -114,16 +131,19 @@ describe('codeql.yml (FR-009, research R11)', () => {
     });
   });
 
-  it('analyses javascript-typescript, csharp and actions with build-mode none', () => {
+  it('analyses actions and javascript-typescript, plus csharp once C# source exists, with build-mode none', () => {
+    // CodeQL's C# extractor fails on a repository with no C# source, so csharp is analysed from the
+    // pull request that adds the analyzer onwards — and must be, once any non-fixture .cs file exists.
+    const expected = [
+      'actions',
+      'javascript-typescript',
+      ...(hasCSharpSource() ? ['csharp'] : []),
+    ].sort();
     const analyze = jobs(workflow())['analyze'] ?? {};
     const include = asRecord(analyze['strategy'])['matrix'] as {
       include: { language: string; 'build-mode': string }[];
     };
-    expect(include.include.map((e) => e.language).sort()).toEqual([
-      'actions',
-      'csharp',
-      'javascript-typescript',
-    ]);
+    expect(include.include.map((e) => e.language).sort()).toEqual(expected);
     expect(include.include.every((e) => e['build-mode'] === 'none')).toBe(true);
     const init = steps(analyze).find((s) =>
       String(s['uses']).startsWith('github/codeql-action/init@'),

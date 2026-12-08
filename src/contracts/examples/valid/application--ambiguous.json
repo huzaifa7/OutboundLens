@@ -1,0 +1,17 @@
+{
+  "id": "app:jobs",
+  "name": "Jobs",
+  "kind": "console",
+  "projectPath": "src/Jobs/Jobs.csproj",
+  "classification": "ambiguous",
+  "evidence": [
+    {
+      "kind": "project",
+      "location": {
+        "filePath": "src/Orders.Api/Orders.Api.csproj",
+        "line": 1
+      },
+      "symbolOrPattern": "Microsoft.NET.Sdk.Web"
+    }
+  ]
+}

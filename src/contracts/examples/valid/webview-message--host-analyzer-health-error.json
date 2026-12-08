@@ -1,0 +1,14 @@
+{
+  "protocolVersion": "1.0",
+  "type": "host/analyzerHealth",
+  "requestId": "0b7a7f1e-3c2d-4e5f-8a9b-1c2d3e4f5a6b",
+  "payload": {
+    "state": "error",
+    "diagnostic": {
+      "code": "analyzer.runtime_not_found",
+      "severity": "error",
+      "message": "The .NET 10 runtime was not found. Install .NET 10 or set outboundLens.dotnetPath.",
+      "source": "extension"
+    }
+  }
+}

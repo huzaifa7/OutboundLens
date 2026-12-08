@@ -5,13 +5,17 @@
   "description": "OutboundLens monorepo: VS Code extension, Webview, contracts and .NET analyzer",
   "license": "Apache-2.0",
   "type": "module",
-  "workspaces": [],
+  "workspaces": [
+    "src/contracts",
+    "src/extension",
+    "src/webview"
+  ],
   "engines": {
     "node": ">=24"
   },
   "scripts": {
     "setup": "node scripts/check-node.mjs && node scripts/check-prereqs.ts && npm ci && npm run setup:dotnet",
-    "setup:dotnet": "node -e \"console.log('setup:dotnet: no .NET solution yet (added in T054)')\"",
+    "setup:dotnet": "dotnet restore src/analyzer/OutboundLens.Analyzer.slnx --locked-mode",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
@@ -23,15 +27,39 @@
     "check": "node scripts/aggregate.ts check",
     "test": "node scripts/aggregate.ts test",
     "package": "node scripts/aggregate.ts package",
-    "package:verify": "node scripts/aggregate.ts package:verify"
+    "package:verify": "node scripts/aggregate.ts package:verify",
+    "contracts:generate": "node scripts/generate-contracts.ts",
+    "contracts:check": "node scripts/generate-contracts.ts --check",
+    "test:extension-unit": "vitest run --project extension-unit",
+    "build:analyzer": "dotnet publish src/analyzer/src/OutboundLens.Analyzer/OutboundLens.Analyzer.csproj -c Release -o src/extension/dist/analyzer -p:RestoreLockedMode=true",
+    "test:analyzer-unit": "dotnet test --project tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/OutboundLens.Analyzer.UnitTests.csproj",
+    "test:analyzer-integration": "npm run build:analyzer && dotnet test --project tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/OutboundLens.Analyzer.IntegrationTests.csproj",
+    "test:extension-integration": "npm run build && node tests/build-editor-tests.mjs && vscode-test --label extension-integration",
+    "test:extension-e2e": "npm run build && node tests/build-editor-tests.mjs && vscode-test --label extension-e2e",
+    "build:extension": "npm run build --workspace=src/extension",
+    "build:webview": "npm run build --workspace=src/webview",
+    "test:webview-unit": "vitest run --project webview-unit"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/mocha": "^10.0.10",
     "@types/node": "^24.19.4",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
     "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "jsdom": "^29.1.1",
+    "json-schema-to-typescript": "^16.0.0",
+    "mocha": "^11.8.0",
     "prettier": "^3.10.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "serialize-javascript": "^7.1.5"
   }
 }

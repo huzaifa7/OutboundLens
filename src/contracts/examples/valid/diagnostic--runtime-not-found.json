@@ -1,0 +1,6 @@
+{
+  "code": "analyzer.runtime_not_found",
+  "severity": "error",
+  "message": "The .NET 10 runtime was not found. Install .NET 10 or set outboundLens.dotnetPath.",
+  "source": "extension"
+}

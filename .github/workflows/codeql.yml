@@ -24,8 +24,7 @@ jobs:
     name: analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # csharp joins the matrix with the analyzer's C# source (PR #2); CodeQL's C# extractor
-    # fails on a repository with no C# files. workflow-policy.test.ts enforces this.
+    # csharp is analysed whenever C# source exists (workflow-policy.test.ts enforces this).
     strategy:
       fail-fast: false
       matrix:
@@ -33,6 +32,8 @@ jobs:
           - language: javascript-typescript
             build-mode: none
           - language: actions
+            build-mode: none
+          - language: csharp
             build-mode: none
     steps:
       - name: Check out

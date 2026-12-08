@@ -71,3 +71,7 @@ dotnet_naming_rule.interfaces_i.style = i_prefix
 dotnet_naming_symbols.interfaces.applicable_kinds = interface
 dotnet_naming_style.i_prefix.required_prefix = I
 dotnet_naming_style.i_prefix.capitalization = pascal_case
+
+# Test code: sentence-style test names (Health_returns_the_placeholder_result) read as specifications.
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none

@@ -1,0 +1,5 @@
+{
+  "protocolVersion": "1.0",
+  "method": "health",
+  "params": {}
+}

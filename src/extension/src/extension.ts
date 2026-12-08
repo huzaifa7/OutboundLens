@@ -1,0 +1,103 @@
+import { join } from 'node:path';
+import * as vscode from 'vscode';
+import { AnalyzerClient } from './analyzer/analyzer-client.ts';
+import { killProcessTree, runToCompletion, spawnProcess } from './analyzer/child-process.ts';
+import { buildAnalyzerEnvironment } from './analyzer/environment.ts';
+import { locateRuntime } from './analyzer/runtime-locator.ts';
+import { Logger, type LogSink } from './logging/logger.ts';
+import { createRedactor } from './logging/redactor.ts';
+import { HostSession } from './panel/host-session.ts';
+import { MessageRouter } from './panel/message-router.ts';
+import { OutboundLensPanel } from './panel/panel.ts';
+import type { OutboundLensTestApi } from './test-api.ts';
+
+export type { OutboundLensTestApi } from './test-api.ts';
+
+const MAX_CAPTURED_LINES = 5000;
+
+/** Writes to the channel and, outside production, keeps a copy for the test harnesses. */
+function captureSink(channel: LogSink, lines: string[]): LogSink {
+  const tee =
+    (write: (message: string) => void) =>
+    (message: string): void => {
+      write(message);
+      if (lines.length < MAX_CAPTURED_LINES) lines.push(message);
+    };
+  return {
+    trace: tee((m) => {
+      channel.trace(m);
+    }),
+    debug: tee((m) => {
+      channel.debug(m);
+    }),
+    info: tee((m) => {
+      channel.info(m);
+    }),
+    warn: tee((m) => {
+      channel.warn(m);
+    }),
+    error: tee((m) => {
+      channel.error(m);
+    }),
+  };
+}
+
+export function activate(context: vscode.ExtensionContext): OutboundLensTestApi {
+  const channel = vscode.window.createOutputChannel('OutboundLens', { log: true });
+  context.subscriptions.push(channel);
+  const captured: string[] = [];
+  const sink =
+    context.extensionMode === vscode.ExtensionMode.Production
+      ? channel
+      : captureSink(channel, captured);
+  const logger = new Logger(
+    sink,
+    createRedactor({ environmentValues: Object.values(process.env) }),
+  );
+
+  const environment = (): Record<string, string> => buildAnalyzerEnvironment(process.env);
+  const client = new AnalyzerClient({
+    analyzerPath: context.asAbsolutePath(join('dist', 'analyzer', 'OutboundLens.Analyzer.dll')),
+    cwd: context.extensionPath,
+    spawn: spawnProcess,
+    killTree: killProcessTree,
+    environment,
+    logger,
+    locateRuntime: () =>
+      locateRuntime({
+        // User or machine settings only: a workspace can never choose the executable (FR-023b).
+        configuredPath: () =>
+          vscode.workspace.getConfiguration('outboundLens').inspect<string>('dotnetPath')
+            ?.globalValue,
+        run: runToCompletion,
+        environment,
+      }),
+  });
+  const session = new HostSession({
+    analyzer: client,
+    logger,
+    onDiagnostic: (diagnostic) => {
+      void vscode.window.showErrorMessage(`OutboundLens: ${diagnostic.message}`);
+    },
+  });
+  const router = new MessageRouter(session, logger);
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand('outboundLens.open', () => {
+      OutboundLensPanel.show(context.extensionUri, session, router, logger);
+    }),
+  );
+  logger.info('extension.activated', { mode: vscode.ExtensionMode[context.extensionMode] });
+
+  return {
+    whenPanelReady: () => session.whenReady(),
+    pingWebview: () => session.ping(),
+    lastAnalyzerHealth: () => session.lastAnalyzerHealth(),
+    injectRawWebviewMessage: (raw) => router.route(raw),
+    logOutput: () => [...captured],
+  };
+}
+
+export function deactivate(): void {
+  // Nothing to release: analyzer processes are per request and end with it.
+}

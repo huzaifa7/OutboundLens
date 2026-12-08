@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:outboundlens:schema:category:v1",
+  "title": "Category",
+  "type": "string",
+  "enum": ["http-api", "database", "messaging", "cache", "storage", "other"],
+  "description": "Provider names go in ExternalDependency.provider."
+}

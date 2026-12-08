@@ -1,0 +1,57 @@
+/* VS Code theme variables only, so light, dark and high-contrast themes all work. */
+body {
+  color: var(--vscode-foreground);
+  background-color: var(--vscode-editor-background);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  font-weight: var(--vscode-font-weight);
+}
+
+.app {
+  max-width: 48rem;
+  padding: 1rem 1.25rem;
+}
+
+.subtitle {
+  color: var(--vscode-descriptionForeground);
+}
+
+button {
+  color: var(--vscode-button-foreground);
+  background-color: var(--vscode-button-background);
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 2px;
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--vscode-button-hoverBackground);
+}
+
+button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.status {
+  margin-top: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--vscode-textBlockQuote-border);
+  background-color: var(--vscode-textBlockQuote-background);
+}
+
+.status-ok {
+  border-left-color: var(--vscode-testing-iconPassed);
+}
+
+.status-error {
+  border-left-color: var(--vscode-editorError-foreground);
+  color: var(--vscode-errorForeground);
+}

@@ -1,0 +1,55 @@
+{
+  "name": "outboundlens",
+  "displayName": "OutboundLens",
+  "description": "Shows which external dependencies each deployable .NET application in a repository talks to, with source evidence. Analysis runs locally.",
+  "version": "0.1.0",
+  "publisher": "outboundlens",
+  "license": "Apache-2.0",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/huzaifa7/OutboundLens"
+  },
+  "engines": {
+    "vscode": "^1.149.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "OutboundLens starts a local .NET analyzer process, so it is disabled in Restricted Mode."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "outboundLens.open",
+        "title": "OutboundLens: Open"
+      }
+    ],
+    "configuration": {
+      "title": "OutboundLens",
+      "properties": {
+        "outboundLens.dotnetPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Absolute path to the `dotnet` executable used to run the analyzer (.NET 10 or later). Leave empty to use `dotnet` from `PATH`. Can be set only in user or machine settings, never by a workspace."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs"
+  },
+  "devDependencies": {
+    "@outboundlens/contracts": "*",
+    "@types/vscode": "1.146.0",
+    "esbuild": "^0.28.2"
+  }
+}

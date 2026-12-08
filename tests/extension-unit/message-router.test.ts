@@ -1,0 +1,104 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  MessageRouter,
+  WEBVIEW_TO_HOST_TYPES,
+} from '../../src/extension/src/panel/message-router.ts';
+import { Logger } from '../../src/extension/src/logging/logger.ts';
+import { createRedactor } from '../../src/extension/src/logging/redactor.ts';
+
+const CANARY = 'OUTBOUNDLENS_CANARY_SECRET_9f3c';
+const ID = '6f1c2b4e-8a1d-4a53-9a0e-2d6f0e7b9c11';
+
+function setup() {
+  const logs: string[] = [];
+  const push = (line: string): void => {
+    logs.push(line);
+  };
+  const handlers = { ready: vi.fn(), pong: vi.fn(), requestAnalyzerHealth: vi.fn() };
+  const router = new MessageRouter(
+    handlers,
+    new Logger({ trace: push, debug: push, info: push, warn: push, error: push }, createRedactor()),
+  );
+  return { router, handlers, logs };
+}
+
+const ready = { protocolVersion: '1.0', type: 'webview/ready', payload: {} };
+const pong = {
+  protocolVersion: '1.0',
+  type: 'webview/pong',
+  requestId: ID,
+  payload: { nonce: 'abcdefghijklmnop' },
+};
+const requestHealth = {
+  protocolVersion: '1.0',
+  type: 'webview/requestAnalyzerHealth',
+  payload: {},
+};
+
+describe('MessageRouter (Webview → Host)', () => {
+  it('allows exactly the Webview → Host types', () => {
+    expect([...WEBVIEW_TO_HOST_TYPES].sort()).toEqual(
+      ['webview/pong', 'webview/ready', 'webview/requestAnalyzerHealth'].sort(),
+    );
+  });
+
+  it('routes each allowed message to its handler', () => {
+    const { router, handlers } = setup();
+    expect(router.route(ready)).toEqual({ accepted: true, type: 'webview/ready' });
+    expect(router.route(pong)).toEqual({ accepted: true, type: 'webview/pong' });
+    expect(router.route(requestHealth)).toEqual({
+      accepted: true,
+      type: 'webview/requestAnalyzerHealth',
+    });
+    expect(handlers.ready).toHaveBeenCalledTimes(1);
+    expect(handlers.pong).toHaveBeenCalledWith(pong);
+    expect(handlers.requestAnalyzerHealth).toHaveBeenCalledWith(requestHealth);
+  });
+
+  it.each<[string, unknown, string]>([
+    ['a non-object', CANARY, 'not_object'],
+    ['null', null, 'not_object'],
+    ['an array', [ready], 'not_object'],
+    [
+      'an unknown type',
+      { ...ready, type: 'webview/exec', payload: { cmd: CANARY } },
+      'type_not_allowed',
+    ],
+    [
+      'a Host → Webview type',
+      {
+        protocolVersion: '1.0',
+        type: 'host/ping',
+        requestId: ID,
+        payload: { nonce: 'abcdefghijklmnop' },
+      },
+      'type_not_allowed',
+    ],
+    ['a missing type', { protocolVersion: '1.0', payload: { secret: CANARY } }, 'type_not_allowed'],
+    ['an extra property', { ...ready, secret: CANARY }, 'schema'],
+    ['a non-empty payload', { ...ready, payload: { password: CANARY } }, 'schema'],
+    ['a bad nonce', { ...pong, payload: { nonce: CANARY.replace(/_/g, ' ') } }, 'schema'],
+    ['another major version', { ...ready, protocolVersion: '2.0' }, 'protocol_version'],
+  ])(
+    'rejects %s with webview.message_rejected, logging type and reason only',
+    (_name, raw, reason) => {
+      const { router, handlers, logs } = setup();
+
+      expect(router.route(raw)).toEqual({ accepted: false, reason });
+
+      expect(handlers.ready).not.toHaveBeenCalled();
+      expect(handlers.pong).not.toHaveBeenCalled();
+      expect(handlers.requestAnalyzerHealth).not.toHaveBeenCalled();
+      expect(logs).toHaveLength(1);
+      expect(logs[0]).toMatch(/^webview\.message_rejected \{"type":"[^"]*","reason":"[a-z_]+"\}$/);
+      expect(logs[0]).toContain(`"reason":"${reason}"`);
+      expect(logs[0]).not.toContain(CANARY);
+    },
+  );
+
+  it('logs accepted messages as metadata only', () => {
+    const { router, logs } = setup();
+    router.route(pong);
+    expect(logs.join('\n')).not.toContain('abcdefghijklmnop');
+  });
+});

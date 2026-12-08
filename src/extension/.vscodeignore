@@ -1,0 +1,9 @@
+# Ship only the bundled extension, the Webview assets and the published analyzer.
+**
+!package.json
+!README.md
+!LICENSE
+!dist/extension.js
+!dist/webview/**
+!dist/analyzer/**
+dist/**/*.map

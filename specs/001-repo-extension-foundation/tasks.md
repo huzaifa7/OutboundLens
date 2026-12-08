@@ -284,7 +284,7 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - Concurrency, permissions and SHA pins as tested.
 
   This implements data-model.md `Workflow.triggers`, `Workflow.permissions`, `Workflow.actions` and `Workflow.paths filters`, and the aggregator implements `RequiredCheck.name` (`ci-required`). Add each action used to `docs/dependencies.md` before adoption (constitution VI).
-- [ ] T046 [US3] Push the branch and open **PR #1, "F0: security gates and CI"** (US2 and US3), then:
+- [X] T046 [US3] Push the branch and open **PR #1, "F0: security gates and CI"** (US2 and US3), then:
   1. Confirm that `ci-required` passes, with its `build-test` legs green on both Linux and Windows, and that `codeql-required` and `dependency-review` pass.
   2. Run quickstart.md §2: G4 (a throwaway PR with a failing test is blocked), G6 (merge with zero approvals), G8 (a feature-branch push with no PR triggers no CI) and G9 (manual dispatch on a feature branch).
   3. Merge PR #1 and confirm that CI runs on the `main` push.
@@ -303,30 +303,30 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Contracts — tests first ⚠️
 
-- [ ] T047 [US4] Create the `src/contracts/` workspace package (`package.json` named `@outboundlens/contracts`, `tsconfig.json`), and add devDependencies `ajv`, `ajv-formats` and `json-schema-to-typescript`. Create `scripts/generate-contracts.ts`, which compiles `src/contracts/schemas/*.schema.json` into:
+- [X] T047 [US4] Create the `src/contracts/` workspace package (`package.json` named `@outboundlens/contracts`, `tsconfig.json`), and add devDependencies `ajv`, `ajv-formats` and `json-schema-to-typescript`. Create `scripts/generate-contracts.ts`, which compiles `src/contracts/schemas/*.schema.json` into:
   - generated TS types at `src/contracts/src/generated/types.ts`;
   - Ajv **standalone** validators at `src/contracts/src/generated/validators.js`, with no `new Function` at runtime (research R2).
 
   Add the root scripts `contracts:generate` and `contracts:check`. The check script regenerates the output into a temporary folder and fails on any difference. Add `src/contracts` to the root `workspaces` and re-run `npm install` to update `package-lock.json`. Add `src/contracts` to the root `tsconfig.json` references. Add each new package to `docs/dependencies.md` before adoption (constitution VI).
-- [ ] T048 [P] [US4] Write the failing tests in `tests/extension-unit/contracts.test.ts`:
+- [X] T048 [P] [US4] Write the failing tests in `tests/extension-unit/contracts.test.ts`:
   - Every file in `src/contracts/examples/valid/` passes its schema, and every file in `examples/invalid/` fails.
   - A scan of every schema finds none of the forbidden property names (`callers`, `callees`, `callGraph`, `executionPath`, `reachable`, `runtime*`; contracts/domain-records.md rule 2).
   - Every object schema has `additionalProperties: false`.
   - Every `$id` matches `urn:outboundlens:schema:<name>:v1`.
-- [ ] T049 [P] [US4] Write the conformance examples in `src/contracts/examples/valid/` and `src/contracts/examples/invalid/`.
+- [X] T049 [P] [US4] Write the conformance examples in `src/contracts/examples/valid/` and `src/contracts/examples/invalid/`.
   - From contracts/analyzer-protocol.md: a health request, a success response, one example of each error code, an oversize marker case and a missing-id case.
   - From contracts/webview-messages.md: every allow-listed type, an unknown type, and a bad nonce.
   - From contracts/domain-records.md: the valid and invalid lists, including an `ambiguous` application, a `shared` attribution, `attributed` without `applicationId`, an absolute path, a `..` segment, a backslash, an unknown category, an extra property and an unmasked `maskedValue`.
 
 ### Contracts — implementation
 
-- [ ] T050 [P] [US4] Write `src/contracts/schemas/analyzer-request.schema.json` and `analyzer-response.schema.json` (contracts/analyzer-protocol.md), implementing these data-model.md fields:
+- [X] T050 [P] [US4] Write `src/contracts/schemas/analyzer-request.schema.json` and `analyzer-response.schema.json` (contracts/analyzer-protocol.md), implementing these data-model.md fields:
   - `AnalyzerRequest.protocolVersion`, `AnalyzerRequest.id`, `AnalyzerRequest.method` and `AnalyzerRequest.params`
   - `AnalyzerResponse.protocolVersion`, `AnalyzerResponse.id`, and the exactly-one-of `result`/`error` rule. Narrowing: `AnalyzerResponse.id` may be `null` only together with `error`; a `result` always carries the request's UUID.
   - `AnalyzerError.code`, `AnalyzerError.message` and `AnalyzerError.data`
   - `HealthResult.status`, `HealthResult.placeholder`, `HealthResult.analyzerVersion`, `HealthResult.runtimeVersion`, `HealthResult.supportedProtocolVersions` and `HealthResult.capabilities`
-- [ ] T051 [P] [US4] Write `src/contracts/schemas/webview-message.schema.json`, a discriminated union on `type` per the contracts/webview-messages.md allow-list, implementing data-model.md `WebviewMessage.protocolVersion`, `WebviewMessage.type`, `WebviewMessage.requestId` and `WebviewMessage.payload`. Narrowing: `host/ping`'s `nonce` must be base64url, 16–64 characters.
-- [ ] T052 [P] [US4] Write `src/contracts/schemas/diagnostic.schema.json`, implementing data-model.md `Diagnostic.code`, `Diagnostic.severity`, `Diagnostic.message`, `Diagnostic.source` and `Diagnostic.location`. Add the domain-record schemas:
+- [X] T051 [P] [US4] Write `src/contracts/schemas/webview-message.schema.json`, a discriminated union on `type` per the contracts/webview-messages.md allow-list, implementing data-model.md `WebviewMessage.protocolVersion`, `WebviewMessage.type`, `WebviewMessage.requestId` and `WebviewMessage.payload`. Narrowing: `host/ping`'s `nonce` must be base64url, 16–64 characters.
+- [X] T052 [P] [US4] Write `src/contracts/schemas/diagnostic.schema.json`, implementing data-model.md `Diagnostic.code`, `Diagnostic.severity`, `Diagnostic.message`, `Diagnostic.source` and `Diagnostic.location`. Add the domain-record schemas:
   - `application.schema.json`: `Application.id`, `Application.name`, `Application.kind`, `Application.projectPath`, `Application.classification` and `Application.evidence`.
   - `external-dependency.schema.json`: `ExternalDependency.id`, `ExternalDependency.displayName`, `ExternalDependency.category`, `ExternalDependency.provider`, `ExternalDependency.identity` and `ExternalDependency.evidence`.
   - `attribution.schema.json`: `Attribution.applicationId`, `Attribution.dependencyId`, `Attribution.status`, `Attribution.confidence` and `Attribution.evidence`, with an `if`/`then` rule per contracts/domain-records.md rule 5.
@@ -334,18 +334,19 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - `source-location.schema.json`: `SourceLocation.filePath` (path rule from FR-021a), `SourceLocation.line`, `SourceLocation.column`, `SourceLocation.endLine` and `SourceLocation.endColumn`.
   - `category.schema.json`: `Category`.
   - `confidence.schema.json`: `Confidence`.
-- [ ] T053 [US4] Run `npm run contracts:generate`. Export the types and validators from `src/contracts/src/index.ts`, commit the generated output, and confirm that T048 passes and `npm run contracts:check` is clean.
+- [X] T053 [US4] Run `npm run contracts:generate`. Export the types and validators from `src/contracts/src/index.ts`, commit the generated output, and confirm that T048 passes and `npm run contracts:check` is clean.
 
 ### Analyzer — tests first ⚠️
 
-- [ ] T054 [US4] Create `src/analyzer/OutboundLens.Analyzer.slnx` with four projects:
+- [X] T054 [US4] Create `src/analyzer/OutboundLens.Analyzer.slnx` with four projects:
   - `src/analyzer/src/OutboundLens.Analyzer/OutboundLens.Analyzer.csproj`: an exe targeting `net10.0`, `RollForward=Major`, `InvariantGlobalization=true`.
   - `src/analyzer/src/OutboundLens.Analyzer.Core/OutboundLens.Analyzer.Core.csproj`: a class library with no I/O.
   - `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/OutboundLens.Analyzer.UnitTests.csproj`
   - `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/OutboundLens.Analyzer.IntegrationTests.csproj`
 
   Both test projects use xUnit v3, with `JsonSchema.Net` in the test projects only. Package versions go in `Directory.Packages.props`. Generate the `packages.lock.json` files. Replace the `setup:dotnet` no-op with `dotnet restore src/analyzer/OutboundLens.Analyzer.slnx --locked-mode` (FR-018a). Do **not** reference any `Microsoft.CodeAnalysis*` package (FR-032). Add each new NuGet package to `docs/dependencies.md` before adoption (constitution VI).
-- [ ] T055 [P] [US4] Write the failing tests in `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/RequestDispatcherTests.cs`, using data-model.md `AnalyzerError.code` values:
+  > **Deviation (2026-12-08, user decision):** JsonSchema.Net is not used. Since 9.0.0 its NuGet binaries ship under the Open Source Maintenance Fee EULA rather than MIT. The C# tests instead validate against the schemas through `scripts/validate-contract.ts`, which runs the same generated Ajv validators as the TypeScript side (`tests/analyzer-shared/ContractOracle.cs`). xUnit v3 runs on Microsoft.Testing.Platform (`global.json` `test.runner`), so neither Microsoft.NET.Test.Sdk nor xunit.runner.visualstudio is needed; `xunit.v3` is the only NuGet dependency.
+- [X] T055 [P] [US4] Write the failing tests in `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/RequestDispatcherTests.cs`, using data-model.md `AnalyzerError.code` values:
   - `health` returns `HealthResult.placeholder == true`.
   - An unknown method → `method_not_found`.
   - Protocol major version 2 → `unsupported_protocol_version`, with `supportedVersions`.
@@ -353,10 +354,10 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - An extra property → `invalid_request`.
   - A line over 1 MiB → `invalid_request`.
   - The `message` never echoes the input.
-- [ ] T056 [P] [US4] Write the failing tests in `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/ContractExamplesTests.cs`. They load `src/contracts/examples/{valid,invalid}/analyzer-*.json` and assert two things:
+- [X] T056 [P] [US4] Write the failing tests in `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/ContractExamplesTests.cs`. They load `src/contracts/examples/{valid,invalid}/analyzer-*.json` and assert two things:
   - The C# models accept the valid examples and reject the invalid ones.
   - Serialised C# responses validate against `src/contracts/schemas/analyzer-response.schema.json` using JsonSchema.Net.
-- [ ] T057 [P] [US4] Write the failing test `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/AnalyzerProcessTests.cs`. It must fail until T058–T060 and T061 exist. It spawns the published `OutboundLens.Analyzer.dll` through `dotnet` and checks:
+- [X] T057 [P] [US4] Write the failing test `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/AnalyzerProcessTests.cs`. It must fail until T058–T060 and T061 exist. It spawns the published `OutboundLens.Analyzer.dll` through `dotnet` and checks:
   - Every valid and invalid request example gets a schema-valid response.
   - stdout contains only protocol lines.
   - stderr lines are JSON.
@@ -365,25 +366,25 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Analyzer — implementation
 
-- [ ] T058 [US4] Implement the protocol models in `src/analyzer/src/OutboundLens.Analyzer.Core/Protocol/` (`AnalyzerRequest.cs`, `AnalyzerResponse.cs`, `AnalyzerError.cs`, `HealthResult.cs` and `ProtocolJsonContext.cs`). They use System.Text.Json source generation with `UnmappedMemberHandling.Disallow` and required members, matching data-model.md `AnalyzerRequest.*`, `AnalyzerResponse.*`, `AnalyzerError.*` and `HealthResult.*`.
-- [ ] T059 [US4] Implement `src/analyzer/src/OutboundLens.Analyzer.Core/RequestDispatcher.cs` and `Handlers/HealthHandler.cs`, with the version negotiation from research R4. T055 and T056 must pass.
-- [ ] T060 [US4] Implement `src/analyzer/src/OutboundLens.Analyzer/Program.cs` and `StderrJsonLogger.cs`:
+- [X] T058 [US4] Implement the protocol models in `src/analyzer/src/OutboundLens.Analyzer.Core/Protocol/` (`AnalyzerRequest.cs`, `AnalyzerResponse.cs`, `AnalyzerError.cs`, `HealthResult.cs` and `ProtocolJsonContext.cs`). They use System.Text.Json source generation with `UnmappedMemberHandling.Disallow` and required members, matching data-model.md `AnalyzerRequest.*`, `AnalyzerResponse.*`, `AnalyzerError.*` and `HealthResult.*`.
+- [X] T059 [US4] Implement `src/analyzer/src/OutboundLens.Analyzer.Core/RequestDispatcher.cs` and `Handlers/HealthHandler.cs`, with the version negotiation from research R4. T055 and T056 must pass.
+- [X] T060 [US4] Implement `src/analyzer/src/OutboundLens.Analyzer/Program.cs` and `StderrJsonLogger.cs`:
   - Read UTF-8 lines from stdin, with the 1 MiB limit.
   - Write responses to stdout only.
   - Write JSON-lines logs (`ts`, `level`, `event`, `fields`) to stderr, with no payloads and no environment-variable reads (FR-023a).
   - Exit 0 when stdin closes.
   - An unhandled exception → `internal_error`, with the stack trace written only to stderr.
-- [ ] T061 [US4] Add a build step that runs `dotnet publish src/analyzer/src/OutboundLens.Analyzer -c Release -o src/extension/dist/analyzer` into `npm run build`. Add the root scripts `test:analyzer-unit` and `test:analyzer-integration`, the latter depending on the build. Remove the analyzer skips from the T044 aggregates, and enable `dotnet format --verify-no-changes` in `ci.yml` (T045).
+- [X] T061 [US4] Add a build step that runs `dotnet publish src/analyzer/src/OutboundLens.Analyzer -c Release -o src/extension/dist/analyzer` into `npm run build`. Add the root scripts `test:analyzer-unit` and `test:analyzer-integration`, the latter depending on the build. Remove the analyzer skips from the T044 aggregates, and enable `dotnet format --verify-no-changes` in `ci.yml` (T045).
 
 ### Extension host — tests first ⚠️
 
-- [ ] T062 [P] [US4] Write the failing test `tests/scripts-unit/manifest-policy.test.ts`. It asserts that:
+- [X] T062 [P] [US4] Write the failing test `tests/scripts-unit/manifest-policy.test.ts`. It asserts that:
   - In `src/extension/package.json`:
     - the `outboundLens.dotnetPath` setting has `"scope": "machine"` (FR-023b);
     - `capabilities.untrustedWorkspaces.supported === false` and `capabilities.virtualWorkspaces === false` (FR-023c);
     - `engines.vscode` and `@types/vscode` share the same minor version (FR-027a).
   - Root `Directory.Build.props` sets `TreatWarningsAsErrors=true`, and the root `lint` script contains `--max-warnings 0` (FR-015a).
-- [ ] T063 [US4] Create the `src/extension/package.json` VSIX manifest. T062 must pass. The manifest contains:
+- [X] T063 [US4] Create the `src/extension/package.json` VSIX manifest. T062 must pass. The manifest contains:
   - `name: outboundlens`, `publisher`, `license: Apache-2.0`, `repository`.
   - `engines.vscode: ^1.149.0`, with `@types/vscode` pinned to the same minor (FR-027a).
   - `main: ./dist/extension.js`.
@@ -392,17 +393,18 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - `capabilities.untrustedWorkspaces.supported: false` and `virtualWorkspaces: false` (FR-023c).
 
   Add `src/extension` to the root `workspaces` and re-run `npm install` to update `package-lock.json`. Also create `src/extension/tsconfig.json` (and add it to the root `tsconfig.json` references), `src/extension/esbuild.mjs` (CJS bundle, `vscode` external) and `src/extension/.vscodeignore`. Add each new package to `docs/dependencies.md` before adoption (constitution VI).
-- [ ] T064 [P] [US4] Write the failing tests in `tests/extension-unit/redactor.test.ts`, covering every sensitive-value class in FR-025: credential-named keys, URL user-info and query strings, connection strings, environment-variable values, raw config. Include the canary. Also assert that logging a rejected message records only the type (truncated to 64 characters) and a reason.
-- [ ] T065 [P] [US4] Write the failing tests in `tests/extension-unit/ndjson.test.ts` (split chunks, several messages in one chunk, CRLF tolerance, a 1 MiB overflow → `analyzer.malformed_output`) and `tests/extension-unit/analyzer-environment.test.ts`:
+  > **Deviation (2026-12-08):** `@types/vscode` is published only up to 1.146.0, so it cannot share the 1.149 minor with `engines.vscode`. It is pinned exactly at 1.146.0, and the manifest test (T062) asserts the typings are never newer than the engine minimum, which is the safe direction.
+- [X] T064 [P] [US4] Write the failing tests in `tests/extension-unit/redactor.test.ts`, covering every sensitive-value class in FR-025: credential-named keys, URL user-info and query strings, connection strings, environment-variable values, raw config. Include the canary. Also assert that logging a rejected message records only the type (truncated to 64 characters) and a reason.
+- [X] T065 [P] [US4] Write the failing tests in `tests/extension-unit/ndjson.test.ts` (split chunks, several messages in one chunk, CRLF tolerance, a 1 MiB overflow → `analyzer.malformed_output`) and `tests/extension-unit/analyzer-environment.test.ts`:
   - The child environment equals the research R3 allow-list.
   - A planted `OUTBOUNDLENS_CANARY_SECRET_9f3c` variable is excluded.
   - The telemetry opt-out variables are set (FR-023a).
-- [ ] T066 [P] [US4] Write the failing tests in `tests/extension-unit/analyzer-client.test.ts` and `tests/extension-unit/runtime-locator.test.ts`, using a fake child process.
+- [X] T066 [P] [US4] Write the failing tests in `tests/extension-unit/analyzer-client.test.ts` and `tests/extension-unit/runtime-locator.test.ts`, using a fake child process.
   - Each analyzer-protocol failure maps to its data-model.md `Diagnostic.code`: `analyzer.runtime_not_found`, `analyzer.start_failed`, `analyzer.exit_nonzero`, `analyzer.timeout` (15 s, kills the process tree), `analyzer.malformed_output` (non-JSON, schema failure, id mismatch) and `analyzer.protocol_mismatch`.
   - Success returns `HealthResult`.
   - The runtime locator prefers the machine-scoped setting, then `PATH`.
   - A runtime older than 10 → `analyzer.runtime_not_found`.
-- [ ] T067 [P] [US4] Write the failing tests in `tests/extension-unit/csp.test.ts` and `tests/extension-unit/message-router.test.ts`:
+- [X] T067 [P] [US4] Write the failing tests in `tests/extension-unit/csp.test.ts` and `tests/extension-unit/message-router.test.ts`:
   - The CSP contains exactly the FR-024 minimum directives (`default-src 'none'`, nonce-only scripts, no `unsafe-eval` or `unsafe-inline` scripts, no `connect-src`).
   - Every render gets a fresh nonce from `crypto.randomBytes`.
   - The router accepts only the Webview→Host allow-list types.
@@ -410,16 +412,17 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Extension integration and e2e — tests first ⚠️
 
-- [ ] T068 [US4] Create `.vscode-test.mjs` with labels `extension-integration` (`tests/extension-integration/**/*.test.ts`) and `extension-e2e` (`tests/extension-e2e/**/*.test.ts`):
+- [X] T068 [US4] Create `.vscode-test.mjs` with labels `extension-integration` (`tests/extension-integration/**/*.test.ts`) and `extension-e2e` (`tests/extension-e2e/**/*.test.ts`):
   - `version: 'stable'` and `extensionDevelopmentPath: src/extension`.
   - Mocha `retries: 0` and a timeout of 60 s.
 
   Add `tests/tsconfig.json` for the editor tests (and add it to the root `tsconfig.json` references), and the root scripts `test:extension-integration` and `test:extension-e2e`. T043 must now pass. Add `@vscode/test-cli`, `@vscode/test-electron` and `mocha` to `docs/dependencies.md` before adoption (constitution VI).
-- [ ] T069 [P] [US4] Write the failing tests `tests/extension-integration/activation.test.ts`, `tests/extension-integration/analyzer-roundtrip.test.ts` and `tests/extension-integration/runtime-not-found.test.ts`. They must fail until the extension-host implementation (T071–T074) exists. They check:
+  > **Deviation (2026-12-08):** The extension host loads `vscode` only through `require()`, so `tests/build-editor-tests.mjs` bundles the `.test.ts` suites to CommonJS under `out/editor-tests/`, and the `.vscode-test.mjs` labels point there. Mocha is pinned to the 11.x line used by `@vscode/test-cli`. A root `overrides` entry lifts `serialize-javascript` to 7.1.5 to clear its high advisory.
+- [X] T069 [P] [US4] Write the failing tests `tests/extension-integration/activation.test.ts`, `tests/extension-integration/analyzer-roundtrip.test.ts` and `tests/extension-integration/runtime-not-found.test.ts`. They must fail until the extension-host implementation (T071–T074) exists. They check:
   - The extension activates on `outboundLens.open`.
   - A real analyzer round-trip returns a schema-valid `HealthResult` with `placeholder: true` in under 3 s (SC-011).
   - A non-existent `outboundLens.dotnetPath` in the global settings produces `analyzer.runtime_not_found`, and the extension stays active.
-- [ ] T070 [P] [US4] Write the failing test `tests/extension-e2e/walking-skeleton.test.ts`. It must fail until the extension host and the Webview (T071–T076) exist. It checks:
+- [X] T070 [P] [US4] Write the failing test `tests/extension-e2e/walking-skeleton.test.ts`. It must fail until the extension host and the Webview (T071–T076) exist. It checks:
   - Activation time is under 500 ms (SC-011), measured from `executeCommand('outboundLens.open')` until `activate()` resolves.
   - The flow `outboundLens.open` → `whenPanelReady()` → `pingWebview()` succeeds, with a validated round-trip (FR-028).
   - Requesting analyzer health makes `lastAnalyzerHealth().state === 'ok'` with `placeholder: true`.
@@ -428,31 +431,32 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Extension host — implementation
 
-- [ ] T071 [US4] Implement `src/extension/src/logging/redactor.ts` and `src/extension/src/logging/logger.ts`, a structured logger over `vscode.window.createOutputChannel('OutboundLens', { log: true })` that records metadata only (FR-025, research R14). T064 must pass.
-- [ ] T072 [US4] Implement `src/extension/src/analyzer/ndjson.ts`, `environment.ts`, `runtime-locator.ts` and `analyzer-client.ts`:
+- [X] T071 [US4] Implement `src/extension/src/logging/redactor.ts` and `src/extension/src/logging/logger.ts`, a structured logger over `vscode.window.createOutputChannel('OutboundLens', { log: true })` that records metadata only (FR-025, research R14). T064 must pass.
+- [X] T072 [US4] Implement `src/extension/src/analyzer/ndjson.ts`, `environment.ts`, `runtime-locator.ts` and `analyzer-client.ts`:
   - Spawn with `shell: false`, the allow-listed environment and a 15 s timeout with a process-tree kill.
   - Validate responses with the `@outboundlens/contracts` validators.
   - Forward stderr logs through the redactor.
 
   T065 and T066 must pass.
-- [ ] T073 [US4] Implement `src/extension/src/panel/csp.ts`, `message-router.ts` and `panel.ts`:
+- [X] T073 [US4] Implement `src/extension/src/panel/csp.ts`, `message-router.ts` and `panel.ts`:
   - The Webview panel has `localResourceRoots` set to `dist/webview` only, and `enableScripts`.
   - The HTML carries the per-render nonce.
   - The panel sends `host/ping` after `webview/ready`, validates `webview/pong` by nonce and `requestId`, and handles `webview/requestAnalyzerHealth` → `host/analyzerHealth`.
 
   T067 must pass.
-- [ ] T074 [US4] Implement `src/extension/src/extension.ts`. `activate()` registers `outboundLens.open` and returns the `OutboundLensTestApi` from contracts/webview-messages.md §Test hooks (`whenPanelReady`, `pingWebview`, `lastAnalyzerHealth`, `injectRawWebviewMessage`). Add the extension build to `npm run build`.
+- [X] T074 [US4] Implement `src/extension/src/extension.ts`. `activate()` registers `outboundLens.open` and returns the `OutboundLensTestApi` from contracts/webview-messages.md §Test hooks (`whenPanelReady`, `pingWebview`, `lastAnalyzerHealth`, `injectRawWebviewMessage`). Add the extension build to `npm run build`.
 
 ### Webview — tests first, then implementation
 
-- [ ] T075 [P] [US4] Write the failing tests in `tests/webview-unit/bridge.test.ts` and `tests/webview-unit/App.test.tsx` (React Testing Library, jsdom):
+  > **Additions (2026-12-08):** `injectRawWebviewMessage` returns the route outcome, and the test API adds `logOutput()` for the SC-008 canary check (contracts/webview-messages.md updated). Any analyzer error response to a host request maps to `analyzer.protocol_mismatch`, because the host sends only requests it considers valid.
+- [X] T075 [P] [US4] Write the failing tests in `tests/webview-unit/bridge.test.ts` and `tests/webview-unit/App.test.tsx` (React Testing Library, jsdom):
   - `webview/ready` is sent on mount.
   - The app answers `host/ping` with a matching `webview/pong`.
   - It drops invalid or unknown host messages.
   - It renders "Analyzer connected (placeholder) v…" and the diagnostic text as plain text.
   - The status region has `aria-live="polite"`.
   - The "Check analyzer" button is keyboard-operable.
-- [ ] T076 [US4] Create the `src/webview/` workspace package (`package.json` named `@outboundlens/webview` with React 19, `tsconfig.json`, and `esbuild.mjs` outputting to `src/extension/dist/webview/`). Implement:
+- [X] T076 [US4] Create the `src/webview/` workspace package (`package.json` named `@outboundlens/webview` with React 19, `tsconfig.json`, and `esbuild.mjs` outputting to `src/extension/dist/webview/`). Implement:
   - `src/webview/src/bridge.ts`: `acquireVsCodeApi` and the contract validators.
   - `src/webview/src/App.tsx` and `src/webview/src/main.tsx`.
   - `src/webview/src/styles.css`, using only VS Code theme CSS variables, for the light, dark and high-contrast themes.
@@ -461,8 +465,8 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Editor harnesses and wiring
 
-- [ ] T077 [P] [US4] Create `.vscode/launch.json` (**Run OutboundLens**, which uses `extensionDevelopmentPath=${workspaceFolder}/src/extension` and the `preLaunchTask` `npm: build`), `.vscode/tasks.json` and `.vscode/extensions.json`.
-- [ ] T078 [P] [US4] Write `tests/scripts-unit/scope-guard.test.ts`. It asserts that:
+- [X] T077 [P] [US4] Create `.vscode/launch.json` (**Run OutboundLens**, which uses `extensionDevelopmentPath=${workspaceFolder}/src/extension` and the `preLaunchTask` `npm: build`), `.vscode/tasks.json` and `.vscode/extensions.json`.
+- [X] T078 [P] [US4] Write `tests/scripts-unit/scope-guard.test.ts`. It asserts that:
   - No `*.csproj` or `Directory.Packages.props` references `Microsoft.CodeAnalysis`.
   - The analyzer's dispatcher method allow-list is exactly `["health"]`.
   - No file under `src/extension/src` or `src/webview/src` uses `workspace.fs`, `workspace.findFiles` or `node:fs` (FR-032, US4-AS5, quickstart.md §6).

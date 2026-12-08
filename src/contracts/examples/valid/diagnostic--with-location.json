@@ -1,0 +1,9 @@
+{
+  "code": "webview.message_rejected",
+  "severity": "warning",
+  "message": "A Webview message was rejected.",
+  "source": "webview",
+  "location": {
+    "filePath": "src/App.tsx"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:outboundlens:schema:diagnostic:v1",
+  "title": "Diagnostic",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["code", "severity", "message", "source"],
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z]+(\\.[a-z_]+)+$"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["error", "warning", "info"]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "Actionable; never contains secrets."
+    },
+    "source": {
+      "type": "string",
+      "enum": ["extension", "analyzer", "webview"]
+    },
+    "location": {
+      "$ref": "urn:outboundlens:schema:source-location:v1"
+    }
+  }
+}

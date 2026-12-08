@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import * as vscode from 'vscode';
+import { CANARY, EXTENSION_ID, requestAnalyzerHealth } from '../editor-support/harness.ts';
+import type { OutboundLensTestApi } from '../../src/extension/src/test-api.ts';
+
+/** The walking skeleton end to end: host ↔ Webview ↔ analyzer (FR-027, FR-028, SC-008, SC-011). */
+describe('walking skeleton', () => {
+  let api: OutboundLensTestApi;
+
+  it('activates in under 500 ms (SC-011)', async () => {
+    const extension = vscode.extensions.getExtension<OutboundLensTestApi>(EXTENSION_ID);
+    assert.ok(extension);
+    assert.equal(extension.isActive, false, 'the extension must activate lazily, on its command');
+
+    // SC-011 window: from issuing the command until activate() resolves. The command's own work
+    // (creating the panel) happens after activation and is awaited separately.
+    const started = performance.now();
+    const opened = vscode.commands.executeCommand('outboundLens.open');
+    api = await extension.activate();
+    const activationMs = performance.now() - started;
+    await opened;
+
+    console.log(`[SC-011] activation: ${activationMs.toFixed(0)} ms`);
+    assert.ok(activationMs < 500, `activation took ${activationMs.toFixed(0)} ms`);
+  });
+
+  it('completes a validated host ↔ Webview round-trip (FR-028)', async () => {
+    await api.whenPanelReady();
+    const { roundTripMs } = await api.pingWebview();
+    assert.ok(roundTripMs >= 0);
+  });
+
+  it('shows the placeholder analyzer health', async () => {
+    const { message } = await requestAnalyzerHealth(api);
+    assert.equal(message.payload.state, 'ok', JSON.stringify(message.payload));
+    assert.equal(message.payload.health.placeholder, true);
+  });
+
+  it('rejects an unknown Webview message type', () => {
+    const outcome = api.injectRawWebviewMessage({
+      protocolVersion: '1.0',
+      type: 'webview/runShell',
+      payload: { command: CANARY },
+    });
+    assert.deepEqual(outcome, { accepted: false, reason: 'type_not_allowed' });
+    assert.ok(api.logOutput().some((line) => line.startsWith('webview.message_rejected')));
+  });
+
+  it('never writes the canary secret to the OutboundLens log (SC-008)', () => {
+    api.injectRawWebviewMessage({
+      protocolVersion: '1.0',
+      type: 'webview/ready',
+      payload: { token: CANARY },
+    });
+    const log = api.logOutput().join('\n');
+    assert.ok(log.length > 0, 'nothing was logged');
+    assert.ok(!log.includes(CANARY), 'the canary appears in the log');
+  });
+});

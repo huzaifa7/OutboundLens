@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Protocol models and request handling. Pure: no file, network, process or environment access. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>OutboundLens.Analyzer.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="OutboundLens.Analyzer.UnitTests" />
+  </ItemGroup>
+</Project>

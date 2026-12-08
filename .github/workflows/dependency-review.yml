@@ -1,0 +1,27 @@
+# Dependency Review (FR-011, research R11). Produces the required check `dependency-review`.
+# Results appear in the check and the job summary only; there is no PR comment (FR-016).
+name: Dependency Review
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    name: dependency-review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: never
+          # Licences compatible with Apache-2.0. Exceptions go in allow-dependencies-licenses,
+          # each documented in docs/repository-governance.md.
+          allow-licenses: >-
+            MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0,
+            Unlicense, BlueOak-1.0.0, Python-2.0, CC-BY-4.0

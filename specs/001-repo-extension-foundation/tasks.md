@@ -173,11 +173,11 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
      - create or update the `main-protection` ruleset from `scripts/lib/governance-spec.ts`: the **base** payload on initial provisioning, or the **gated** payload when `--enable-code-scanning-gate` is given and its precondition holds.
   4. Prints the step summary.
 - [X] T031 [US1] Add the root script `"provision:github": "node scripts/check-node.mjs && node scripts/provision-github.ts"` to `package.json`. Create `docs/repository-governance.md` with a "Provisioning" section covering: prerequisites (`gh` scopes `repo` and `workflow`), the owner rule (FR-002), the related and unrelated rule (FR-003), exit codes, and that re-running is safe.
-- [ ] T032 [US1] Stage A commit:
+- [X] T032 [US1] Stage A commit:
   1. Run `npm run format:check && npm run lint && npm run typecheck && npx vitest run --project scripts-unit`; it must be all green.
   2. Review the staged diff and confirm there are no secrets and no real hostnames (FR-005a).
   3. Make the initial commit on `main` with `.specify/`, `specs/`, `docs/` and all Phase 1–3 files.
-- [ ] T033 [US1] Stage B, live provisioning (quickstart.md §1):
+- [X] T033 [US1] Stage B, live provisioning (quickstart.md §1):
   1. Run `npm run provision:github -- --dry-run`, then run it for real.
   2. Run `npm run verify:github`. Every line must pass, except `PENDING code_scanning gate`, which is expected until T046.
   3. Re-run provisioning and confirm every step reports unchanged or skipped (SC-002).
@@ -195,8 +195,8 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T034 [US2] Create the branch `001-repo-extension-foundation` from `main`. All Stage C work happens here, or on short-lived branches cut from it for each PR.
-- [ ] T035 [P] [US2] Write the failing policy tests in `tests/scripts-unit/workflow-policy.test.ts`. They parse every `.github/workflows/*.yml` with `yaml` and assert, per data-model.md `Workflow.triggers`, `Workflow.permissions`, `Workflow.actions` and `Workflow.paths filters`, and FR-016:
+- [X] T034 [US2] Create the branch `001-repo-extension-foundation` from `main`. All Stage C work happens here, or on short-lived branches cut from it for each PR.
+- [X] T035 [P] [US2] Write the failing policy tests in `tests/scripts-unit/workflow-policy.test.ts`. They parse every `.github/workflows/*.yml` with `yaml` and assert, per data-model.md `Workflow.triggers`, `Workflow.permissions`, `Workflow.actions` and `Workflow.paths filters`, and FR-016:
   - Every `uses:` is pinned to a 40-character SHA followed by a `# vX.Y.Z` comment.
   - There are no `paths` or `paths-ignore` filters.
   - There is no `pull_request_target`.
@@ -206,14 +206,14 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - The CodeQL triggers are pull_request→main, push→main, schedule and workflow_dispatch (FR-009).
   - The Dependency Review trigger is pull_request→main only.
   - The jobs named `codeql-required` and `dependency-review` exist (data-model.md `RequiredCheck.name`).
-- [ ] T036 [P] [US2] Write the failing tests in `tests/scripts-unit/dependency-policy.test.ts`:
+- [X] T036 [P] [US2] Write the failing tests in `tests/scripts-unit/dependency-policy.test.ts`:
   - `dependency-review.yml` sets `fail-on-severity: high` (FR-011).
   - It sets an `allow-licenses` list equal to research R11.
   - `.github/dependabot.yml` lists `npm`, `nuget` and `github-actions`, weekly, with `exclude-paths: ["tests/fixtures/**"]` on npm and nuget, and minor/patch groups (FR-010, research R12).
 
 ### Implementation for User Story 2
 
-- [ ] T037 [P] [US2] Create `.github/workflows/codeql.yml` and `.github/codeql/codeql-config.yml` (research R11):
+- [X] T037 [P] [US2] Create `.github/workflows/codeql.yml` and `.github/codeql/codeql-config.yml` (research R11):
   - Languages: `javascript-typescript`, `csharp` and `actions`, all with build-mode none.
   - `paths-ignore: tests/fixtures/**`.
   - Permissions: `contents: read`, `security-events: write` and `actions: read`.
@@ -221,15 +221,15 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - All actions are SHA-pinned.
 
   This implements data-model.md `Workflow.triggers`, `Workflow.permissions`, `Workflow.actions` and `Workflow.paths filters`, and the job name implements `RequiredCheck.name` (`codeql-required`). T035 must pass for this file. Add each action used to `docs/dependencies.md` before adoption (constitution VI).
-- [ ] T038 [P] [US2] Create `.github/workflows/dependency-review.yml`:
+- [X] T038 [P] [US2] Create `.github/workflows/dependency-review.yml`:
   - Job `dependency-review`, using `actions/dependency-review-action`, SHA-pinned.
   - `fail-on-severity: high`, and the R11 `allow-licenses` list.
   - No PR comment: results appear in the check and the job summary only.
   - Permissions: `contents: read` only (FR-016, analysis I1 option A).
 
   This implements data-model.md `Workflow.triggers`, `Workflow.permissions`, `Workflow.actions` and `Workflow.paths filters`, and the job name implements `RequiredCheck.name` (`dependency-review`). T035 and T036 must pass. Add each action used to `docs/dependencies.md` before adoption (constitution VI).
-- [ ] T039 [P] [US2] Create `.github/dependabot.yml` per contracts/repository-governance.md §Dependabot. T036 must pass.
-- [ ] T040 [US2] Complete `docs/repository-governance.md` with the FR-012 policy:
+- [X] T039 [P] [US2] Create `.github/dependabot.yml` per contracts/repository-governance.md §Dependabot. T036 must pass.
+- [X] T040 [US2] Complete `docs/repository-governance.md` with the FR-012 policy:
   - PR-only flow, zero approvals, no administrator or owner bypass.
   - Fixing a broken required check through a PR.
   - The handling of Dependabot PRs (FR-010a).

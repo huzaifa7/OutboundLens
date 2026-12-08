@@ -34,5 +34,8 @@ Columns: **Package** · **Purpose and justification** · **Licence** · **Mainte
 
 Each action is pinned to a full commit SHA; the version column records the release that SHA belongs to.
 
-| Package | Purpose and justification | Licence | Maintenance | Deprecated | Known advisories | Reviewed |
-| ------- | ------------------------- | ------- | ----------- | ---------- | ---------------- | -------- |
+| Package                            | Purpose and justification                                                             | Licence | Maintenance                                               | Deprecated | Known advisories | Reviewed   |
+| ---------------------------------- | ------------------------------------------------------------------------------------- | ------- | --------------------------------------------------------- | ---------- | ---------------- | ---------- |
+| `actions/checkout`                 | Checks out the repository in CI and CodeQL. Pinned with `persist-credentials: false`. | MIT     | v7.0.1 (`3d3c42e5`), released 2026-07-20; GitHub, active  | No         | None             | 2026-12-08 |
+| `github/codeql-action`             | CodeQL `init` and `analyze` for code scanning (FR-009).                               | MIT     | v4.39.5 (`915412ff`), released 2026-11-24; GitHub, active | No         | None             | 2026-12-08 |
+| `actions/dependency-review-action` | Blocks PRs adding high/critical vulnerabilities or disallowed licences (FR-011).      | MIT     | v5.0.1 (`bbc44d14`), released 2026-11-17; GitHub, active  | No         | None             | 2026-12-08 |

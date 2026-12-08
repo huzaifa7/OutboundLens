@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <!--
+    Fixture: a deployable background worker. SDK-only (data-model.md §3): the Microsoft.Extensions.Hosting
+    package a real worker references is deliberately absent, so this project is analysed statically and
+    never built. Fixtures are inputs for OutboundLens, not code it compiles.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Shared.Library/Shared.Library.csproj" />
+  </ItemGroup>
+</Project>

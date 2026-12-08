@@ -1,0 +1,103 @@
+# Timed clean-checkout validation (SC-005, quickstart.md §3). Manual dispatch only, and not a
+# required check. It clones the public repository into an empty folder and runs the documented
+# developer flow with empty npm and NuGet caches, so package downloads are included in the time.
+# The step timings go to the job summary. Only the toolchain (FR-019a) is preinstalled.
+name: Clean checkout
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or tag to clone
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  clean-checkout:
+    name: clean-checkout (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    # The SC-005 budget is 30 minutes; a run that exceeds it fails.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+    steps:
+      # Only the repository's version files are needed here; the timed flow clones afresh.
+      - name: Check out the version files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          sparse-checkout: |
+            .nvmrc
+            global.json
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Node.js (no package cache)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Timed clean checkout
+        shell: bash
+        env:
+          REF: ${{ inputs.ref }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -uo pipefail
+          work="$RUNNER_TEMP/clean-checkout"
+          mkdir -p "$work"
+          export npm_config_cache="$work/npm-cache"
+          export NUGET_PACKAGES="$work/nuget-packages"
+          summary="$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Clean checkout: $RUNNER_OS, ref \`$REF\`"
+            echo
+            echo "Runner: $(nproc) logical cores, $(free -g | awk '/^Mem:/ {print $2}') GB RAM; Node $(node --version); .NET SDK $(dotnet --version)"
+            echo
+            echo "| Step | Exit | Seconds |"
+            echo "| --- | ---: | ---: |"
+          } >> "$summary"
+          total=0
+          failed=0
+          step() {
+            local name="$1"; shift
+            echo "::group::$name"
+            local start=$SECONDS
+            "$@"
+            local code=$?
+            local took=$((SECONDS - start))
+            echo "::endgroup::"
+            total=$((total + took))
+            echo "| $name | $code | $took |" >> "$summary"
+            if [ "$code" -ne 0 ]; then failed=1; fi
+            return "$code"
+          }
+          cd "$work"
+          step clone git clone --branch "$REF" "$REPO_URL" OutboundLens && cd OutboundLens \
+            && step setup npm run setup \
+            && step build npm run build \
+            && step check npm run check \
+            && step test xvfb-run -a npm test \
+            && step package npm run package \
+            && step verify npm run package:verify \
+            && test -f src/extension/dist/analyzer/OutboundLens.Analyzer.dll \
+            && ls artifacts/*.vsix
+          [ $? -eq 0 ] || failed=1
+          echo "| **Total** | | **$total** |" >> "$summary"
+          echo >> "$summary"
+          echo "Commit: $(git -C "$work/OutboundLens" rev-parse --short HEAD 2>/dev/null || echo 'not cloned')" >> "$summary"
+          exit "$failed"

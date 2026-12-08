@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Worker/Worker.csproj" />
+  <Project Path="Shared.Library/Shared.Library.csproj" />
+  <Project Path="Worker.Tests/Worker.Tests.csproj" />
+</Solution>

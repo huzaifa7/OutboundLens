@@ -273,6 +273,7 @@ describe('ci.yml (FR-013 to FR-015b, research R10)', () => {
   it('uploads the VSIX as an artifact', () => {
     const upload = stepUsing(job('build-test'), 'actions/upload-artifact');
     expect(asRecord(upload?.['with'])['path']).toBe('artifacts/*.vsix');
+    expect(asRecord(upload?.['with'])['if-no-files-found']).toBe('error');
   });
 
   it('ends in the ci-required aggregator over lint and build-test (RequiredCheck.name)', () => {
@@ -292,5 +293,49 @@ describe('ci.yml (FR-013 to FR-015b, research R10)', () => {
         name,
       ).toBe(false);
     }
+  });
+});
+
+describe('clean-checkout.yml (SC-005, quickstart.md §3)', () => {
+  const workflow = (): Yaml => readYaml('.github/workflows/clean-checkout.yml');
+  const job = (): Yaml => jobs(workflow())['clean-checkout'] ?? {};
+
+  it('runs on manual dispatch only', () => {
+    expect(Object.keys(triggers(workflow()))).toEqual(['workflow_dispatch']);
+  });
+
+  it('has top-level permissions contents: read only', () => {
+    expect(workflow()['permissions']).toEqual({ contents: 'read' });
+  });
+
+  it('runs on Linux within the 30-minute SC-005 budget', () => {
+    expect(asRecord(asRecord(job()['strategy'])['matrix'])['os']).toEqual(['ubuntu-latest']);
+    expect(job()['timeout-minutes']).toBe(30);
+  });
+
+  it('uses no package cache, so downloads are timed', () => {
+    for (const step of steps(job())) {
+      expect(asRecord(step['with'])['cache'], String(step['name'])).toBeUndefined();
+    }
+  });
+
+  it('runs the quickstart §3 flow with empty npm and NuGet caches, passing the ref through env', () => {
+    const script = steps(job())
+      .map((s) => runOf(s))
+      .join('\n');
+    for (const command of [
+      'git clone --branch "$REF"',
+      'npm run setup',
+      'npm run build',
+      'npm run check',
+      'xvfb-run -a npm test',
+      'npm run package',
+      'npm run package:verify',
+      'export npm_config_cache=',
+      'export NUGET_PACKAGES=',
+    ]) {
+      expect(script, command).toContain(command);
+    }
+    expect(script).not.toContain('${{');
   });
 });

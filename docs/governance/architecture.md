@@ -99,7 +99,10 @@ For shared libraries, attribution to consuming applications is allowed only when
 - Host/analyzer protocol: typed, versioned JSON over standard input/output with runtime schema validation.
 - Host/Webview protocol: typed messages with runtime validation and allow-listed message types.
 - Analyzer process: separate from the TypeScript extension host.
-- Analyzer packaging/runtime strategy: decide and document during F0.
+- Analyzer packaging/runtime strategy (decided in F0): framework-dependent `net10.0` DLL with `RollForward=Major`, shipped in a single cross-platform VSIX and run on the user's .NET 10 or newer runtime. Builds use the .NET 10 SDK pinned by `global.json`. See [ADR 0001](../adr/0001-analyzer-packaging.md).
+- Host/analyzer framing (decided in F0): newline-delimited JSON (NDJSON) over stdin/stdout, one request per process in F0, at most 1 MiB per line, protocol version `MAJOR.MINOR` with same-major compatibility.
+- Contracts (decided in F0): JSON Schema 2020-12 schemas in `src/contracts/schemas` are canonical; TypeScript types and precompiled Ajv standalone validators are generated from them and checked for freshness in CI.
+- .NET solution format (decided in F0): `.slnx` (`src/analyzer/OutboundLens.Analyzer.slnx`).
 
 ## 7. Quality and security boundaries
 

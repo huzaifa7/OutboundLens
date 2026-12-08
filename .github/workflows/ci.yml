@@ -107,7 +107,7 @@ jobs:
         with:
           name: outboundlens-vsix-${{ matrix.os }}
           path: artifacts/*.vsix
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
   ci-required:

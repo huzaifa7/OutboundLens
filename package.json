@@ -16,8 +16,8 @@
   "scripts": {
     "setup": "node scripts/check-node.mjs && node scripts/check-prereqs.ts && npm ci && npm run setup:dotnet",
     "setup:dotnet": "dotnet restore src/analyzer/OutboundLens.Analyzer.slnx --locked-mode",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format": "prettier --write . && dotnet format src/analyzer/OutboundLens.Analyzer.slnx",
+    "format:check": "prettier --check . && dotnet format src/analyzer/OutboundLens.Analyzer.slnx --verify-no-changes",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -b",
     "test:scripts-unit": "vitest run --project scripts-unit",
@@ -38,7 +38,9 @@
     "test:extension-e2e": "npm run build && node tests/build-editor-tests.mjs && vscode-test --label extension-e2e",
     "build:extension": "npm run build --workspace=src/extension",
     "build:webview": "npm run build --workspace=src/webview",
-    "test:webview-unit": "vitest run --project webview-unit"
+    "test:webview-unit": "vitest run --project webview-unit",
+    "package:vsix": "node scripts/package-vsix.ts",
+    "package:verify-vsix": "node scripts/package-verify.ts"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
@@ -48,6 +50,7 @@
     "@types/node": "^24.19.4",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^29.1.1",

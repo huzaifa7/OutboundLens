@@ -540,7 +540,7 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 - [X] T090 Run the manual walking-skeleton checks from quickstart.md §4: the light, dark and high-contrast themes; keyboard-only operation; and the `dotnetPath` failure path. Record the results with screenshots in `specs/001-repo-extension-foundation/evidence/walking-skeleton.md`.
 - [X] T091 Re-confirm that `engines.vscode` and `@types/vscode` equal the current stable VS Code release on the day PR #3 merges (FR-027a), and update them through a PR if not.
   > **Result (2026-12-08):** The final F0 pull request was numbered #4, not #3, because the US4 PR became #3. It merged on 2026-12-08, when the current stable VS Code was 1.149.1 (`update.code.visualstudio.com/api/releases/stable`). `engines.vscode: ^1.149.0` matches. `@types/vscode` is still published only up to 1.146.0, so the recorded T062 deviation stands. No change was needed.
-- [ ] T092 Collect the success-criteria evidence in `specs/001-repo-extension-foundation/evidence/success-criteria.md`:
+- [X] T092 Collect the success-criteria evidence in `specs/001-repo-extension-foundation/evidence/success-criteria.md`:
   - SC-010: the median CI duration across the F0 PRs.
   - SC-011: the timings from the T069 and T070 logs.
   - SC-012: the final `npm run verify:github` output.

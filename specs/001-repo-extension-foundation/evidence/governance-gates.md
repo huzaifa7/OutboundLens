@@ -8,17 +8,19 @@ The owner login is redacted as `<owner>`.
 
 | Check | What was done | Result | Status |
 |---|---|---|---|
-| G1 | Direct push to `main` | — | **Deferred** (see below) |
-| G2 | Force push to `main` | — | **Deferred** |
-| G3 | Delete `main` | — | **Deferred** |
-| G4 | Throwaway PR with a failing test | — | **Deferred** |
-| G5 | Throwaway PR adding a dependency with a known high-severity vulnerability | — | **Deferred** |
+| G1 | Direct push to `main` (empty commit, from a scratch clone) | Rejected: `GH013` "Changes must be made through a pull request" and "3 of 3 required status checks are expected" | Pass |
+| G2 | Force push of `main`'s parent over `main` | Rejected: `GH013` "Cannot force-push to this branch" | Pass |
+| G3 | Delete `main` | Rejected: "refusing to delete the current branch". GitHub refuses to delete the default branch before the ruleset is consulted, so the ruleset's `deletion` rule is confirmed by `verify:github` rather than observed | Pass (see note) |
+| G4 | Throwaway PR #9 with a failing test | `build-test` failed on both OSes and `ci-required` failed; `gh pr merge` refused: "the base branch policy prohibits the merge" | Pass |
+| G5 | Throwaway PR #10 adding `lodash` 4.17.15 as a devDependency | First run: `dependency-review` **passed** (defect, see below). After PR #11: fails on GHSA-35jh-r3h4-6jhm, GHSA-p6mc-m468-83gw and GHSA-r5fr-rjxr-66jc (all high) | Pass after fix |
 | G6 | Merge PR #1 with all checks green and zero reviews | PR #1 merged as `d3b26c2` with no approving review | Pass |
-| G7 | G1–G4 as the owner and administrator | — | **Deferred** |
+| G7 | G1–G3 and G4/G5 merges as the owner and administrator | G1–G3 above ran under the owner's admin account; `gh pr merge --admin` was refused on PR #9 ("Required status check \"ci-required\" is failing") and PR #10 ("2 of 3 required status checks are failing") | Pass |
 | G8 | Push the feature branch with no PR open | Zero workflow runs for the branch | Pass |
 | G9 | Manually dispatch CI on the feature branch | Run 48158202381: CI `workflow_dispatch` on `001-repo-extension-foundation` succeeded | Pass |
 
-**Deferred checks.** The live push probes (G1–G3, G7) and the throwaway PRs (G4, G5) were not run in this session: the agent's permission policy blocked them as destructive, and the maintainer chose to defer them. They are run and recorded here before F0 is complete (SC-003). Until then, the ruleset contents that enforce them are verified by `verify:github` below: deletion and non-fast-forward rules present, pull request required, the three required checks bound to GitHub Actions, and an empty bypass list.
+**Live probes (T041), 2026-12-08.** All of them ran against the live repository from the owner's account, which has administrator rights. `main` stayed at `26e3e97` and then `55ca007` throughout; no probe changed it. The throwaway PRs were closed without merging and their branches deleted.
+
+**Defect found by G5.** `actions/dependency-review-action` checks only runtime-scope dependencies by default (`fail-on-scopes: runtime`). Almost every package in this repository is a devDependency, so the gate covered very little, while FR-011 makes no exception for dev dependencies. PR #10 was still blocked, but only because the dependency-register policy test failed in `ci-required`; a registered vulnerable devDependency would have merged. PR #11 set `fail-on-scopes: runtime, development, unknown` with a policy test. G5 was then re-run on the updated PR #10 and failed as required. `verify:github` could not have caught this, because the setting is a workflow input, not repository configuration.
 
 ## PR #1 — "F0: security gates and CI"
 

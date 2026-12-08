@@ -237,12 +237,14 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - The FR-012b rule for renaming a check.
   - The dependency-review severity threshold, the licence allow-list and the exception process.
   - The CodeQL blocking-finding definition (FR-009).
-- [ ] T041 [US2] Run the live negative checks from quickstart.md §2 and record the outcomes and links in `specs/001-repo-extension-foundation/evidence/governance-gates.md` (US2-AS1, SC-003, CHK036):
+- [X] T041 [US2] Run the live negative checks from quickstart.md §2 and record the outcomes and links in `specs/001-repo-extension-foundation/evidence/governance-gates.md` (US2-AS1, SC-003, CHK036):
   - G1: direct push.
   - G2: force-push.
   - G3: delete `main`.
   - G7: all of these as the owner.
   - G5: a throwaway PR adding a dependency with a known high-severity vulnerability, which must fail `dependency-review`. Cut the throwaway branch from `001-repo-extension-foundation` so that it contains the Dependency Review workflow. Close the PR without merging and delete the branch afterwards.
+
+  > **Result (2026-12-08, run after Phase 8):** All the probes were rejected as required, and `main` never changed. They ran from the owner's admin account, which covers G7, and `--admin` merges were refused. G3's rejection came from GitHub's built-in default-branch guard. G5 found a defect: dependency review checked runtime dependencies only (the action's default), and almost every package here is a devDependency. PR #11 fixed it with `fail-on-scopes: runtime, development, unknown` and a policy test, and G5 then failed as required. The throwaway branches were cut from `main` (PRs #9 and #10), because the Dependency Review workflow is on `main` now. Details are in `evidence/governance-gates.md`.
 
 **Checkpoint**: The security gates are configured. Merging is still impossible until `ci-required` exists (US3), so US2 and US3 ship together in PR #1.
 

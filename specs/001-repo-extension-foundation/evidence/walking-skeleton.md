@@ -40,6 +40,6 @@ Output channel: the run produced 59 lines, all structured events carrying metada
   - The success text has no ", protocol 1.0" suffix.
   - The host/Webview ping runs only from the test harnesses, so the Output channel lists the events that actually appear.
 
-## Noted, not changed
+## Noted here, fixed in T094
 
-- The host's `analyzer.health` log entry reports `runtime` as the highest .NET runtime it found (11.0.0 on this machine). The analyzer itself reports running on 10.0.15, because .NET roll-forward picks the lowest compatible major version. The field describes what was found, not what the analyzer ran on. This is left for T094 to reconcile.
+- The host's `analyzer.health` log entry reported a single `runtime` field holding the highest .NET runtime the locator found (11.0.0 on this machine). The analyzer itself ran on 10.0.15, because roll-forward picks the lowest compatible major version. The entry now logs both values, as `highestRuntimeFound` and `analyzerRuntime`, with a unit test in `tests/extension-unit/analyzer-client.test.ts`.

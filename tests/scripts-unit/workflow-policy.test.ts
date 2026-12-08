@@ -184,6 +184,18 @@ describe('dependency-review.yml (FR-011)', () => {
     expect(Object.keys(all)).toEqual(['dependency-review']);
     expect(all['dependency-review']?.['name']).toBe('dependency-review');
   });
+
+  // FR-011 has no scope exemption, and almost every package here is a devDependency. The
+  // action's default checks runtime dependencies only, which let a high-severity devDependency
+  // through in the T041 G5 probe.
+  it('fails on high severity in every dependency scope (FR-011)', () => {
+    const step = steps(jobs(workflow())['dependency-review'] ?? {}).find((s) =>
+      String(s['uses']).startsWith('actions/dependency-review-action@'),
+    );
+    const inputs = asRecord(step?.['with']);
+    expect(inputs['fail-on-severity']).toBe('high');
+    expect(inputs['fail-on-scopes']).toBe('runtime, development, unknown');
+  });
 });
 
 describe('ci.yml (FR-013 to FR-015b, research R10)', () => {

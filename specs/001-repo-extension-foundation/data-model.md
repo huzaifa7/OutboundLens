@@ -154,7 +154,7 @@ Domain records are schemas only in F0. They are covered in [contracts/domain-rec
 | Fixture | Contents | Purpose |
 |---|---|---|
 | `tests/fixtures/basic-webapi/` | A `Microsoft.NET.Sdk.Web` project, `Program.cs`, and `appsettings.json` plus `appsettings.Development.json` with a synthetic connection string containing `OUTBOUNDLENS_CANARY_SECRET_9f3c` and an `%ENV_VAR%`-style reference | A representative production application with configuration. It is also the canary for the no-secrets-in-logs check. |
-| `tests/fixtures/worker-with-tests/` | A `Microsoft.NET.Sdk.Worker` project, a class library, and a test project (`IsTestProject=true`, no package references) | Supplies the excluded test project and a non-deployable library for Feature 1 exclusion rules. |
+| `tests/fixtures/worker-with-tests/` | A `Microsoft.NET.Sdk.Worker` project, a class library, and a test project (`IsTestProject=true`, no package references) | Supplies the excluded test project and a non-deployable library for Feature 1 exclusion rules. It is analysed only, never built: `Sdk.Worker` needs `Microsoft.Extensions.Hosting`, which the no-package-references rule forbids. |
 
 Both fixtures follow these rules:
 

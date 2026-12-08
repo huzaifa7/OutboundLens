@@ -231,6 +231,19 @@ describe('AnalyzerClient', () => {
     expectDiagnostic(await h.client.health(), 'analyzer.protocol_mismatch');
   });
 
+  it('logs both the highest runtime found and the runtime the analyzer reports running on', async () => {
+    const h = harness(respond({ result: health }), {
+      ok: true,
+      command: '/opt/dotnet/dotnet',
+      version: '11.0.0',
+    });
+
+    expect((await h.client.health()).ok).toBe(true);
+    const line = h.logs.find((l) => l.startsWith('analyzer.health '));
+    expect(line).toContain('"highestRuntimeFound":"11.0.0"');
+    expect(line).toContain('"analyzerRuntime":"10.0.15"');
+  });
+
   it('forwards stderr log lines through the redactor', async () => {
     const h = harness((child, lines) => {
       child.stderr(

@@ -70,7 +70,10 @@ export class AnalyzerClient {
         requestId: id,
         outcome: 'ok',
         durationMs,
-        runtime: runtime.version,
+        // The locator picks the highest .NET 10+ runtime installed, but roll-forward runs the
+        // analyzer on the lowest compatible one, which the analyzer reports itself.
+        highestRuntimeFound: runtime.version,
+        analyzerRuntime: outcome.health.runtimeVersion,
       });
       return { ok: true, health: outcome.health, durationMs };
     }

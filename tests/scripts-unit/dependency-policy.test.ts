@@ -81,4 +81,13 @@ describe('.github/dependabot.yml', () => {
       ).toBe(true);
     }
   });
+
+  it('never proposes @types/node beyond the Node major in .nvmrc', () => {
+    const npm = updates().find((u) => u['package-ecosystem'] === 'npm') ?? {};
+    const ignores = (npm['ignore'] as unknown[] | undefined)?.map(asRecord) ?? [];
+    expect(ignores).toContainEqual({
+      'dependency-name': '@types/node',
+      'update-types': ['version-update:semver-major'],
+    });
+  });
 });

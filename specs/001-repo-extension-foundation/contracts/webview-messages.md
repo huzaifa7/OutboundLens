@@ -41,6 +41,7 @@ interface OutboundLensTestApi {
   lastAnalyzerHealth(): AnalyzerHealthMessage | undefined;
   injectRawWebviewMessage(raw: unknown): RouteOutcome; // drives rejection tests; reports accepted or the rejection reason
   logOutput(): readonly string[];                    // OutboundLens log lines captured in test runs, for the canary check (SC-008)
+  activationMs(): number | undefined;                // bundle's first statement → activate() returned (SC-011)
 }
 ```
 

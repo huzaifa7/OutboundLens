@@ -54,7 +54,7 @@
 | The process exits non-zero, or exits without a response | `analyzer.exit_nonzero` | Logs the exit code and shows a diagnostic. |
 | No response within 15 s | `analyzer.timeout` | Kills the process tree and shows a diagnostic. |
 | The response is not JSON, fails the schema, or its `id` does not match | `analyzer.malformed_output` | Logs the reason only, never the payload. |
-| The response's major version differs from the host's | `analyzer.protocol_mismatch` | Shows a diagnostic. |
+| The response's major version differs from the host's, or the analyzer answers with any error response | `analyzer.protocol_mismatch` | Shows a diagnostic. The host sends only requests it considers valid, so any analyzer error means the two sides disagree about the protocol. |
 
 ## Conformance
 

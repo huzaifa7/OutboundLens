@@ -1,0 +1,25 @@
+// VS Code editor test harnesses (research R15, FR-029): run in the current stable VS Code with the
+// extension under development. Test sources in tests/extension-{integration,e2e} are bundled to CommonJS
+// by tests/build-editor-tests.mjs first, because the extension host loads `vscode` through require().
+// Tests are never retried (FR-029a). A synthetic canary secret is planted in the editor environment
+// so the suites can prove it never reaches any log (SC-008).
+import { defineConfig } from '@vscode/test-cli';
+
+const CANARY = 'OUTBOUNDLENS_CANARY_SECRET_9f3c';
+
+const common = {
+  version: 'stable',
+  extensionDevelopmentPath: 'src/extension',
+  launchArgs: ['--disable-extensions', '--disable-workspace-trust'],
+  env: { OUTBOUNDLENS_CANARY: CANARY },
+  mocha: { ui: 'bdd', retries: 0, timeout: 60_000 },
+};
+
+export default defineConfig([
+  {
+    ...common,
+    label: 'extension-integration',
+    files: 'out/editor-tests/extension-integration/**/*.test.cjs',
+  },
+  { ...common, label: 'extension-e2e', files: 'out/editor-tests/extension-e2e/**/*.test.cjs' },
+]);

@@ -1,0 +1,153 @@
+import { randomUUID } from 'node:crypto';
+import {
+  PROTOCOL_VERSION,
+  validateWebviewMessage,
+  type Diagnostic,
+  type HostAnalyzerHealth,
+  type HostPing,
+  type WebviewMessage,
+  type WebviewPong,
+  type WebviewRequestAnalyzerHealth,
+} from '@outboundlens/contracts';
+import type { HealthOutcome } from '../analyzer/analyzer-client.ts';
+import type { Logger } from '../logging/logger.ts';
+import { createNonce } from './csp.ts';
+import type { WebviewMessageHandlers } from './message-router.ts';
+
+export const PING_TIMEOUT_MS = 10_000;
+
+export interface HostSessionDeps {
+  analyzer: { health(): Promise<HealthOutcome> };
+  logger: Logger;
+  /** Shows an analyzer failure to the user (FR-026). */
+  onDiagnostic?: (diagnostic: Diagnostic) => void;
+  newId?: () => string;
+  newNonce?: () => string;
+}
+
+interface Deferred {
+  promise: Promise<void>;
+  resolve: () => void;
+}
+
+function deferred(): Deferred {
+  let resolve!: () => void;
+  const promise = new Promise<void>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+}
+
+/**
+ * The host side of the Webview conversation (contracts/webview-messages.md): readiness, the validated
+ * ping round-trip (FR-028) and analyzer health requests. Every outgoing message is validated first.
+ */
+export class HostSession implements WebviewMessageHandlers {
+  private readonly deps: HostSessionDeps;
+  private post: ((message: WebviewMessage) => unknown) | undefined;
+  private readiness = deferred();
+  private readonly pendingPings = new Map<
+    string,
+    { nonce: string; started: number; resolve: (ms: number) => void }
+  >();
+  private lastHealth: HostAnalyzerHealth | undefined;
+
+  constructor(deps: HostSessionDeps) {
+    this.deps = deps;
+  }
+
+  /** Connects a panel's `postMessage`; a new panel starts a new ready cycle. */
+  attach(post: (message: WebviewMessage) => unknown): void {
+    this.post = post;
+    this.readiness = deferred();
+  }
+
+  detach(): void {
+    this.post = undefined;
+    this.readiness = deferred();
+    this.pendingPings.clear();
+  }
+
+  whenReady(): Promise<void> {
+    return this.readiness.promise;
+  }
+
+  lastAnalyzerHealth(): HostAnalyzerHealth | undefined {
+    return this.lastHealth;
+  }
+
+  ready(): void {
+    this.readiness.resolve();
+  }
+
+  async ping(): Promise<{ roundTripMs: number }> {
+    await this.whenReady();
+    const requestId = (this.deps.newId ?? randomUUID)();
+    const nonce = (this.deps.newNonce ?? createNonce)();
+    const message: HostPing = {
+      protocolVersion: PROTOCOL_VERSION,
+      type: 'host/ping',
+      requestId,
+      payload: { nonce },
+    };
+    const roundTripMs = await new Promise<number>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pendingPings.delete(requestId);
+        reject(new Error('webview/pong not received in time'));
+      }, PING_TIMEOUT_MS);
+      this.pendingPings.set(requestId, {
+        nonce,
+        started: performance.now(),
+        resolve: (ms) => {
+          clearTimeout(timer);
+          resolve(ms);
+        },
+      });
+      this.send(message);
+    });
+    this.deps.logger.info('webview.ping', {
+      requestId,
+      outcome: 'ok',
+      durationMs: Math.round(roundTripMs),
+    });
+    return { roundTripMs };
+  }
+
+  pong(message: WebviewPong): void {
+    const pending = this.pendingPings.get(message.requestId);
+    if (pending?.nonce !== message.payload.nonce) {
+      this.deps.logger.rejected('webview.message_rejected', message.type, 'pong_mismatch');
+      return;
+    }
+    this.pendingPings.delete(message.requestId);
+    pending.resolve(performance.now() - pending.started);
+  }
+
+  requestAnalyzerHealth(message: WebviewRequestAnalyzerHealth): void {
+    void this.checkAnalyzerHealth(message);
+  }
+
+  /** Runs the analyzer health check and posts `host/analyzerHealth`; resolves once it is sent. */
+  async checkAnalyzerHealth(message: WebviewRequestAnalyzerHealth): Promise<void> {
+    const outcome = await this.deps.analyzer.health();
+    const reply: HostAnalyzerHealth = {
+      protocolVersion: PROTOCOL_VERSION,
+      type: 'host/analyzerHealth',
+      ...(message.requestId ? { requestId: message.requestId } : {}),
+      payload: outcome.ok
+        ? { state: 'ok', health: outcome.health }
+        : { state: 'error', diagnostic: outcome.diagnostic },
+    };
+    if (!outcome.ok) this.deps.onDiagnostic?.(outcome.diagnostic);
+    this.lastHealth = reply;
+    this.send(reply);
+  }
+
+  private send(message: WebviewMessage): void {
+    if (!validateWebviewMessage(message)) {
+      this.deps.logger.error('host.message_invalid', { type: (message as { type: string }).type });
+      return;
+    }
+    this.post?.(message);
+  }
+}

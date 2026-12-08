@@ -1,0 +1,21 @@
+{
+  "name": "@outboundlens/webview",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OutboundLens Webview UI (React), bundled into the extension's dist/webview",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node esbuild.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@outboundlens/contracts": "*",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2"
+  }
+}

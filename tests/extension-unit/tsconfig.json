@@ -3,12 +3,12 @@
   "compilerOptions": {
     "composite": true,
     "noEmit": true,
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
     "allowImportingTsExtensions": true,
-    "types": ["node"],
+    "types": ["node", "vscode"],
     "rootDir": "../..",
     "tsBuildInfoFile": "../../node_modules/.cache/tsbuildinfo/extension-unit.tsbuildinfo"
   },
-  "include": ["./**/*.ts"]
+  "include": ["./**/*.ts", "../../src/extension/src/**/*.ts"]
 }

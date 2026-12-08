@@ -8,7 +8,19 @@
       "path": "./src/contracts"
     },
     {
+      "path": "./src/extension"
+    },
+    {
+      "path": "./src/webview"
+    },
+    {
       "path": "./tests/extension-unit"
+    },
+    {
+      "path": "./tests"
+    },
+    {
+      "path": "./tests/webview-unit"
     }
   ]
 }

@@ -1,0 +1,137 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  validateWebviewMessage,
+  type HealthResult,
+  type HostPing,
+  type WebviewMessage,
+} from '@outboundlens/contracts';
+import { HostSession } from '../../src/extension/src/panel/host-session.ts';
+import type { HealthOutcome } from '../../src/extension/src/analyzer/analyzer-client.ts';
+import { Logger } from '../../src/extension/src/logging/logger.ts';
+import { createRedactor } from '../../src/extension/src/logging/redactor.ts';
+
+const ID = '6f1c2b4e-8a1d-4a53-9a0e-2d6f0e7b9c11';
+const health: HealthResult = {
+  status: 'ok',
+  placeholder: true,
+  analyzerVersion: '0.1.0',
+  runtimeVersion: '10.0.15',
+  supportedProtocolVersions: ['1.0'],
+  capabilities: [],
+};
+
+function setup(outcome: HealthOutcome = { ok: true, health, durationMs: 5 }) {
+  const logs: string[] = [];
+  const push = (line: string): void => {
+    logs.push(line);
+  };
+  const posted: WebviewMessage[] = [];
+  const onDiagnostic = vi.fn();
+  const session = new HostSession({
+    analyzer: { health: () => Promise.resolve(outcome) },
+    logger: new Logger(
+      { trace: push, debug: push, info: push, warn: push, error: push },
+      createRedactor(),
+    ),
+    onDiagnostic,
+    newId: () => ID,
+    newNonce: () => 'nonce-nonce-nonce-nonce',
+  });
+  session.attach((message) => {
+    posted.push(message);
+  });
+  return { session, posted, logs, onDiagnostic };
+}
+
+describe('HostSession', () => {
+  it('resolves whenReady after webview/ready', async () => {
+    const { session } = setup();
+    let ready = false;
+    void session.whenReady().then(() => (ready = true));
+    await Promise.resolve();
+    expect(ready).toBe(false);
+    session.ready();
+    await session.whenReady();
+    expect(ready).toBe(true);
+  });
+
+  it('pings after ready and accepts only the pong with the same requestId and nonce', async () => {
+    const { session, posted, logs } = setup();
+    session.ready();
+    const pending = session.ping();
+    await Promise.resolve();
+    const ping = posted.at(-1) as HostPing;
+    expect(validateWebviewMessage(ping)).toBe(true);
+    expect(ping).toMatchObject({
+      type: 'host/ping',
+      requestId: ID,
+      payload: { nonce: 'nonce-nonce-nonce-nonce' },
+    });
+
+    session.pong({
+      protocolVersion: '1.0',
+      type: 'webview/pong',
+      requestId: ID,
+      payload: { nonce: 'wrong-wrong-wrong-wrong' },
+    });
+    expect(
+      logs.some((l) => l.startsWith('webview.message_rejected') && l.includes('pong_mismatch')),
+    ).toBe(true);
+    session.pong({
+      protocolVersion: '1.0',
+      type: 'webview/pong',
+      requestId: ID,
+      payload: ping.payload,
+    });
+
+    expect((await pending).roundTripMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it('answers a health request with a validated host/analyzerHealth carrying its requestId', async () => {
+    const { session, posted } = setup();
+    await session.checkAnalyzerHealth({
+      protocolVersion: '1.0',
+      type: 'webview/requestAnalyzerHealth',
+      requestId: ID,
+      payload: {},
+    });
+    const message = session.lastAnalyzerHealth();
+    expect(message).toEqual({
+      protocolVersion: '1.0',
+      type: 'host/analyzerHealth',
+      requestId: ID,
+      payload: { state: 'ok', health },
+    });
+    expect(validateWebviewMessage(message)).toBe(true);
+    expect(posted.at(-1)).toEqual(message);
+  });
+
+  it('reports a failed health check as a diagnostic, to the Webview and the user', async () => {
+    const diagnostic = {
+      code: 'analyzer.timeout',
+      severity: 'error' as const,
+      message: 'Timed out.',
+      source: 'extension' as const,
+    };
+    const { session, onDiagnostic } = setup({ ok: false, diagnostic });
+    await session.checkAnalyzerHealth({
+      protocolVersion: '1.0',
+      type: 'webview/requestAnalyzerHealth',
+      payload: {},
+    });
+    expect(session.lastAnalyzerHealth()?.payload).toEqual({ state: 'error', diagnostic });
+    expect(onDiagnostic).toHaveBeenCalledWith(diagnostic);
+  });
+
+  it('starts a new ready cycle when the panel is re-attached', async () => {
+    const { session } = setup();
+    session.ready();
+    await session.whenReady();
+    session.detach();
+    session.attach(() => undefined);
+    let ready = false;
+    void session.whenReady().then(() => (ready = true));
+    await Promise.resolve();
+    expect(ready).toBe(false);
+  });
+});

@@ -378,13 +378,13 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Extension host — tests first ⚠️
 
-- [ ] T062 [P] [US4] Write the failing test `tests/scripts-unit/manifest-policy.test.ts`. It asserts that:
+- [X] T062 [P] [US4] Write the failing test `tests/scripts-unit/manifest-policy.test.ts`. It asserts that:
   - In `src/extension/package.json`:
     - the `outboundLens.dotnetPath` setting has `"scope": "machine"` (FR-023b);
     - `capabilities.untrustedWorkspaces.supported === false` and `capabilities.virtualWorkspaces === false` (FR-023c);
     - `engines.vscode` and `@types/vscode` share the same minor version (FR-027a).
   - Root `Directory.Build.props` sets `TreatWarningsAsErrors=true`, and the root `lint` script contains `--max-warnings 0` (FR-015a).
-- [ ] T063 [US4] Create the `src/extension/package.json` VSIX manifest. T062 must pass. The manifest contains:
+- [X] T063 [US4] Create the `src/extension/package.json` VSIX manifest. T062 must pass. The manifest contains:
   - `name: outboundlens`, `publisher`, `license: Apache-2.0`, `repository`.
   - `engines.vscode: ^1.149.0`, with `@types/vscode` pinned to the same minor (FR-027a).
   - `main: ./dist/extension.js`.
@@ -393,17 +393,18 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - `capabilities.untrustedWorkspaces.supported: false` and `virtualWorkspaces: false` (FR-023c).
 
   Add `src/extension` to the root `workspaces` and re-run `npm install` to update `package-lock.json`. Also create `src/extension/tsconfig.json` (and add it to the root `tsconfig.json` references), `src/extension/esbuild.mjs` (CJS bundle, `vscode` external) and `src/extension/.vscodeignore`. Add each new package to `docs/dependencies.md` before adoption (constitution VI).
-- [ ] T064 [P] [US4] Write the failing tests in `tests/extension-unit/redactor.test.ts`, covering every sensitive-value class in FR-025: credential-named keys, URL user-info and query strings, connection strings, environment-variable values, raw config. Include the canary. Also assert that logging a rejected message records only the type (truncated to 64 characters) and a reason.
-- [ ] T065 [P] [US4] Write the failing tests in `tests/extension-unit/ndjson.test.ts` (split chunks, several messages in one chunk, CRLF tolerance, a 1 MiB overflow → `analyzer.malformed_output`) and `tests/extension-unit/analyzer-environment.test.ts`:
+  > **Deviation (2026-12-08):** `@types/vscode` is published only up to 1.146.0, so it cannot share the 1.149 minor with `engines.vscode`. It is pinned exactly at 1.146.0, and the manifest test (T062) asserts the typings are never newer than the engine minimum, which is the safe direction.
+- [X] T064 [P] [US4] Write the failing tests in `tests/extension-unit/redactor.test.ts`, covering every sensitive-value class in FR-025: credential-named keys, URL user-info and query strings, connection strings, environment-variable values, raw config. Include the canary. Also assert that logging a rejected message records only the type (truncated to 64 characters) and a reason.
+- [X] T065 [P] [US4] Write the failing tests in `tests/extension-unit/ndjson.test.ts` (split chunks, several messages in one chunk, CRLF tolerance, a 1 MiB overflow → `analyzer.malformed_output`) and `tests/extension-unit/analyzer-environment.test.ts`:
   - The child environment equals the research R3 allow-list.
   - A planted `OUTBOUNDLENS_CANARY_SECRET_9f3c` variable is excluded.
   - The telemetry opt-out variables are set (FR-023a).
-- [ ] T066 [P] [US4] Write the failing tests in `tests/extension-unit/analyzer-client.test.ts` and `tests/extension-unit/runtime-locator.test.ts`, using a fake child process.
+- [X] T066 [P] [US4] Write the failing tests in `tests/extension-unit/analyzer-client.test.ts` and `tests/extension-unit/runtime-locator.test.ts`, using a fake child process.
   - Each analyzer-protocol failure maps to its data-model.md `Diagnostic.code`: `analyzer.runtime_not_found`, `analyzer.start_failed`, `analyzer.exit_nonzero`, `analyzer.timeout` (15 s, kills the process tree), `analyzer.malformed_output` (non-JSON, schema failure, id mismatch) and `analyzer.protocol_mismatch`.
   - Success returns `HealthResult`.
   - The runtime locator prefers the machine-scoped setting, then `PATH`.
   - A runtime older than 10 → `analyzer.runtime_not_found`.
-- [ ] T067 [P] [US4] Write the failing tests in `tests/extension-unit/csp.test.ts` and `tests/extension-unit/message-router.test.ts`:
+- [X] T067 [P] [US4] Write the failing tests in `tests/extension-unit/csp.test.ts` and `tests/extension-unit/message-router.test.ts`:
   - The CSP contains exactly the FR-024 minimum directives (`default-src 'none'`, nonce-only scripts, no `unsafe-eval` or `unsafe-inline` scripts, no `connect-src`).
   - Every render gets a fresh nonce from `crypto.randomBytes`.
   - The router accepts only the Webview→Host allow-list types.
@@ -411,16 +412,17 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Extension integration and e2e — tests first ⚠️
 
-- [ ] T068 [US4] Create `.vscode-test.mjs` with labels `extension-integration` (`tests/extension-integration/**/*.test.ts`) and `extension-e2e` (`tests/extension-e2e/**/*.test.ts`):
+- [X] T068 [US4] Create `.vscode-test.mjs` with labels `extension-integration` (`tests/extension-integration/**/*.test.ts`) and `extension-e2e` (`tests/extension-e2e/**/*.test.ts`):
   - `version: 'stable'` and `extensionDevelopmentPath: src/extension`.
   - Mocha `retries: 0` and a timeout of 60 s.
 
   Add `tests/tsconfig.json` for the editor tests (and add it to the root `tsconfig.json` references), and the root scripts `test:extension-integration` and `test:extension-e2e`. T043 must now pass. Add `@vscode/test-cli`, `@vscode/test-electron` and `mocha` to `docs/dependencies.md` before adoption (constitution VI).
-- [ ] T069 [P] [US4] Write the failing tests `tests/extension-integration/activation.test.ts`, `tests/extension-integration/analyzer-roundtrip.test.ts` and `tests/extension-integration/runtime-not-found.test.ts`. They must fail until the extension-host implementation (T071–T074) exists. They check:
+  > **Deviation (2026-12-08):** The extension host loads `vscode` only through `require()`, so `tests/build-editor-tests.mjs` bundles the `.test.ts` suites to CommonJS under `out/editor-tests/`, and the `.vscode-test.mjs` labels point there. Mocha is pinned to the 11.x line used by `@vscode/test-cli`. A root `overrides` entry lifts `serialize-javascript` to 7.1.5 to clear its high advisory.
+- [X] T069 [P] [US4] Write the failing tests `tests/extension-integration/activation.test.ts`, `tests/extension-integration/analyzer-roundtrip.test.ts` and `tests/extension-integration/runtime-not-found.test.ts`. They must fail until the extension-host implementation (T071–T074) exists. They check:
   - The extension activates on `outboundLens.open`.
   - A real analyzer round-trip returns a schema-valid `HealthResult` with `placeholder: true` in under 3 s (SC-011).
   - A non-existent `outboundLens.dotnetPath` in the global settings produces `analyzer.runtime_not_found`, and the extension stays active.
-- [ ] T070 [P] [US4] Write the failing test `tests/extension-e2e/walking-skeleton.test.ts`. It must fail until the extension host and the Webview (T071–T076) exist. It checks:
+- [X] T070 [P] [US4] Write the failing test `tests/extension-e2e/walking-skeleton.test.ts`. It must fail until the extension host and the Webview (T071–T076) exist. It checks:
   - Activation time is under 500 ms (SC-011), measured from `executeCommand('outboundLens.open')` until `activate()` resolves.
   - The flow `outboundLens.open` → `whenPanelReady()` → `pingWebview()` succeeds, with a validated round-trip (FR-028).
   - Requesting analyzer health makes `lastAnalyzerHealth().state === 'ok'` with `placeholder: true`.
@@ -429,31 +431,32 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Extension host — implementation
 
-- [ ] T071 [US4] Implement `src/extension/src/logging/redactor.ts` and `src/extension/src/logging/logger.ts`, a structured logger over `vscode.window.createOutputChannel('OutboundLens', { log: true })` that records metadata only (FR-025, research R14). T064 must pass.
-- [ ] T072 [US4] Implement `src/extension/src/analyzer/ndjson.ts`, `environment.ts`, `runtime-locator.ts` and `analyzer-client.ts`:
+- [X] T071 [US4] Implement `src/extension/src/logging/redactor.ts` and `src/extension/src/logging/logger.ts`, a structured logger over `vscode.window.createOutputChannel('OutboundLens', { log: true })` that records metadata only (FR-025, research R14). T064 must pass.
+- [X] T072 [US4] Implement `src/extension/src/analyzer/ndjson.ts`, `environment.ts`, `runtime-locator.ts` and `analyzer-client.ts`:
   - Spawn with `shell: false`, the allow-listed environment and a 15 s timeout with a process-tree kill.
   - Validate responses with the `@outboundlens/contracts` validators.
   - Forward stderr logs through the redactor.
 
   T065 and T066 must pass.
-- [ ] T073 [US4] Implement `src/extension/src/panel/csp.ts`, `message-router.ts` and `panel.ts`:
+- [X] T073 [US4] Implement `src/extension/src/panel/csp.ts`, `message-router.ts` and `panel.ts`:
   - The Webview panel has `localResourceRoots` set to `dist/webview` only, and `enableScripts`.
   - The HTML carries the per-render nonce.
   - The panel sends `host/ping` after `webview/ready`, validates `webview/pong` by nonce and `requestId`, and handles `webview/requestAnalyzerHealth` → `host/analyzerHealth`.
 
   T067 must pass.
-- [ ] T074 [US4] Implement `src/extension/src/extension.ts`. `activate()` registers `outboundLens.open` and returns the `OutboundLensTestApi` from contracts/webview-messages.md §Test hooks (`whenPanelReady`, `pingWebview`, `lastAnalyzerHealth`, `injectRawWebviewMessage`). Add the extension build to `npm run build`.
+- [X] T074 [US4] Implement `src/extension/src/extension.ts`. `activate()` registers `outboundLens.open` and returns the `OutboundLensTestApi` from contracts/webview-messages.md §Test hooks (`whenPanelReady`, `pingWebview`, `lastAnalyzerHealth`, `injectRawWebviewMessage`). Add the extension build to `npm run build`.
 
 ### Webview — tests first, then implementation
 
-- [ ] T075 [P] [US4] Write the failing tests in `tests/webview-unit/bridge.test.ts` and `tests/webview-unit/App.test.tsx` (React Testing Library, jsdom):
+  > **Additions (2026-12-08):** `injectRawWebviewMessage` returns the route outcome, and the test API adds `logOutput()` for the SC-008 canary check (contracts/webview-messages.md updated). Any analyzer error response to a host request maps to `analyzer.protocol_mismatch`, because the host sends only requests it considers valid.
+- [X] T075 [P] [US4] Write the failing tests in `tests/webview-unit/bridge.test.ts` and `tests/webview-unit/App.test.tsx` (React Testing Library, jsdom):
   - `webview/ready` is sent on mount.
   - The app answers `host/ping` with a matching `webview/pong`.
   - It drops invalid or unknown host messages.
   - It renders "Analyzer connected (placeholder) v…" and the diagnostic text as plain text.
   - The status region has `aria-live="polite"`.
   - The "Check analyzer" button is keyboard-operable.
-- [ ] T076 [US4] Create the `src/webview/` workspace package (`package.json` named `@outboundlens/webview` with React 19, `tsconfig.json`, and `esbuild.mjs` outputting to `src/extension/dist/webview/`). Implement:
+- [X] T076 [US4] Create the `src/webview/` workspace package (`package.json` named `@outboundlens/webview` with React 19, `tsconfig.json`, and `esbuild.mjs` outputting to `src/extension/dist/webview/`). Implement:
   - `src/webview/src/bridge.ts`: `acquireVsCodeApi` and the contract validators.
   - `src/webview/src/App.tsx` and `src/webview/src/main.tsx`.
   - `src/webview/src/styles.css`, using only VS Code theme CSS variables, for the light, dark and high-contrast themes.
@@ -462,8 +465,8 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Editor harnesses and wiring
 
-- [ ] T077 [P] [US4] Create `.vscode/launch.json` (**Run OutboundLens**, which uses `extensionDevelopmentPath=${workspaceFolder}/src/extension` and the `preLaunchTask` `npm: build`), `.vscode/tasks.json` and `.vscode/extensions.json`.
-- [ ] T078 [P] [US4] Write `tests/scripts-unit/scope-guard.test.ts`. It asserts that:
+- [X] T077 [P] [US4] Create `.vscode/launch.json` (**Run OutboundLens**, which uses `extensionDevelopmentPath=${workspaceFolder}/src/extension` and the `preLaunchTask` `npm: build`), `.vscode/tasks.json` and `.vscode/extensions.json`.
+- [X] T078 [P] [US4] Write `tests/scripts-unit/scope-guard.test.ts`. It asserts that:
   - No `*.csproj` or `Directory.Packages.props` references `Microsoft.CodeAnalysis`.
   - The analyzer's dispatcher method allow-list is exactly `["health"]`.
   - No file under `src/extension/src` or `src/webview/src` uses `workspace.fs`, `workspace.findFiles` or `node:fs` (FR-032, US4-AS5, quickstart.md §6).

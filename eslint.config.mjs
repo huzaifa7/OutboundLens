@@ -1,4 +1,5 @@
 // @ts-check
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 const restrictedSyntax = [
@@ -26,6 +27,7 @@ export default tseslint.config(
       'artifacts/**',
       'coverage/**',
       '.vscode-test/**',
+      'out/**',
       '**/bin/**',
       '**/obj/**',
       'tests/fixtures/**',
@@ -49,6 +51,10 @@ export default tseslint.config(
       '@typescript-eslint/no-implied-eval': 'error',
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
     },
+  },
+  {
+    files: ['src/webview/**/*.{ts,tsx}', 'tests/webview-unit/**/*.{ts,tsx}'],
+    ...reactHooks.configs.flat['recommended-latest'],
   },
   {
     files: ['**/*.mjs', '**/*.js'],

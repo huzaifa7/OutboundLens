@@ -39,8 +39,9 @@ interface OutboundLensTestApi {
   whenPanelReady(): Promise<void>;          // resolves after webview/ready
   pingWebview(): Promise<{ roundTripMs: number }>;   // host/ping → webview/pong validated
   lastAnalyzerHealth(): AnalyzerHealthMessage | undefined;
-  injectRawWebviewMessage(raw: unknown): void;       // drives rejection tests
+  injectRawWebviewMessage(raw: unknown): RouteOutcome; // drives rejection tests; reports accepted or the rejection reason
+  logOutput(): readonly string[];                    // OutboundLens log lines captured in test runs, for the canary check (SC-008)
 }
 ```
 
-This API exposes no repository data. It only reports message outcomes.
+This API exposes no repository data. It only reports message outcomes and the (already redacted) log lines. The log copy is kept only when the extension runs in development or test mode, never in production. The implementation is `src/extension/src/test-api.ts`.

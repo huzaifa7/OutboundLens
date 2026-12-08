@@ -1,0 +1,19 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": true,
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "types": ["node", "mocha", "vscode"],
+    "rootDir": "..",
+    "tsBuildInfoFile": "../node_modules/.cache/tsbuildinfo/editor-tests.tsbuildinfo"
+  },
+  "include": [
+    "extension-integration/**/*.ts",
+    "extension-e2e/**/*.ts",
+    "editor-support/**/*.ts",
+    "../src/extension/src/**/*.ts"
+  ]
+}

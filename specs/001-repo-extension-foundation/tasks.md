@@ -484,12 +484,12 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T080 [P] [US5] Write the failing tests in `tests/scripts-unit/fixtures-policy.test.ts`. Per data-model.md §3, they assert that:
+- [X] T080 [P] [US5] Write the failing tests in `tests/scripts-unit/fixtures-policy.test.ts`. Per data-model.md §3, they assert that:
   - Every project under `tests/fixtures/` has no `PackageReference` and no `package.json` dependencies.
   - No fixture appears in `OutboundLens.Analyzer.slnx`.
   - `tests/fixtures/**` is excluded in `.github/codeql/codeql-config.yml`, `.github/dependabot.yml` (npm and nuget), `eslint.config.mjs` and `.prettierignore`.
   - The canary appears only in fixture and test files, never under `src/` or `docs/`.
-- [ ] T081 [P] [US5] Write the failing tests in `tests/scripts-unit/package-verify.test.ts` for the VSIX content rules in FR-030 and contracts/developer-commands.md:
+- [X] T081 [P] [US5] Write the failing tests in `tests/scripts-unit/package-verify.test.ts` for the VSIX content rules in FR-030 and contracts/developer-commands.md:
   - Required entries: `extension/dist/extension.js`, `extension/dist/webview/*`, `extension/dist/analyzer/OutboundLens.Analyzer.dll` and `LICENSE`.
   - Forbidden entries: `src/`, `tests/`, `fixtures/`, `*.ts` and `*.map`.
 
@@ -497,27 +497,27 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ### Implementation for User Story 5
 
-- [ ] T082 [P] [US5] Create the fixture `tests/fixtures/basic-webapi/`:
+- [X] T082 [P] [US5] Create the fixture `tests/fixtures/basic-webapi/`:
   - A `BasicWebApi.csproj` using `Microsoft.NET.Sdk.Web`.
   - `Program.cs`.
   - `appsettings.json` and `appsettings.Development.json`, with a synthetic connection string containing `OUTBOUNDLENS_CANARY_SECRET_9f3c` and a `%ORDERS_API_URL%` environment-variable reference.
 
   Use synthetic values only (FR-005a, FR-020). Use `.invalid` or `example.com` hostnames, and keep the canary free of any provider secret pattern (no `AccountKey=`, `SharedAccessSignature=`, or AWS-, Azure- or GitHub-style key formats), so that push protection does not block it. If push protection blocks it anyway, use GitHub's "used in tests" bypass and record it in `specs/001-repo-extension-foundation/evidence/governance-gates.md`.
-- [ ] T083 [P] [US5] Create the fixture `tests/fixtures/worker-with-tests/` with three projects (FR-020, data-model.md §3):
+- [X] T083 [P] [US5] Create the fixture `tests/fixtures/worker-with-tests/` with three projects (FR-020, data-model.md §3):
   - `Worker/` (`Microsoft.NET.Sdk.Worker`) with `appsettings.json`.
   - `Shared.Library/`, a class library.
   - `Worker.Tests/`, with `IsTestProject=true` and no package references.
-- [ ] T084 [US5] Implement `scripts/package-verify.ts`, and wire the root scripts. T080 and T081 must pass.
+- [X] T084 [US5] Implement `scripts/package-verify.ts`, and wire the root scripts. T080 and T081 must pass.
   - `package` runs `vsce package --no-dependencies` from `src/extension`, writing `artifacts/outboundlens-<version>.vsix`; it adds `@vscode/vsce` as a devDependency, which is recorded in `docs/dependencies.md` before adoption (constitution VI).
   - `package:verify` runs the verifier.
-- [ ] T085 [P] [US5] Write `docs/adr/0001-analyzer-packaging.md`, recording the research R5 decision. It must separate the **build toolchain** (.NET 10 SDK 10.0.x via `global.json`) from the **runtime requirement** (.NET 10 runtime or newer, through `RollForward=Major`) (FR-031). Also record the alternatives that were rejected and the revisit trigger.
+- [X] T085 [P] [US5] Write `docs/adr/0001-analyzer-packaging.md`, recording the research R5 decision. It must separate the **build toolchain** (.NET 10 SDK 10.0.x via `global.json`) from the **runtime requirement** (.NET 10 runtime or newer, through `RollForward=Major`) (FR-031). Also record the alternatives that were rejected and the revisit trigger.
 
   Also update `docs/governance/architecture.md` §6, replacing "decide and document during F0" with the decisions made in F0 (constitution IV):
   - framework-dependent analyzer packaging, with a link to ADR 0001;
   - NDJSON framing for the host↔analyzer protocol;
   - JSON Schema 2020-12 contracts with precompiled Ajv validators;
   - the `.slnx` solution format.
-- [ ] T086 [P] [US5] Write `docs/development.md`, containing:
+- [X] T086 [P] [US5] Write `docs/development.md`, containing:
   - The prerequisites with minimum versions (FR-019a).
   - The full command list, copied from contracts/developer-commands.md (FR-019).
   - The folder map, with the responsibility of each path (FR-017).
@@ -525,7 +525,7 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
   - The launch steps (**Run OutboundLens**).
   - Line-ending notes (FR-018b).
   - Troubleshooting for each prerequisite failure message.
-- [ ] T087 [US5] Update `README.md` with quick-start commands and links to `docs/development.md`, `docs/repository-governance.md`, `docs/adr/` and `docs/governance/`.
+- [X] T087 [US5] Update `README.md` with quick-start commands and links to `docs/development.md`, `docs/repository-governance.md`, `docs/adr/` and `docs/governance/`.
 - [ ] T088 [US5] Run the clean-checkout validation from quickstart.md §3, timed, in a fresh clone on Windows and on Linux (SC-005 conditions). Record the wall-clock times and the outputs in `specs/001-repo-extension-foundation/evidence/clean-checkout.md`.
 - [ ] T089 [US5] Open **PR #3, "F0: fixtures, packaging and developer docs"**. All three required checks must pass. Merge it.
 

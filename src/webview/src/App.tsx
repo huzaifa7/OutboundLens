@@ -50,7 +50,10 @@ export function App({ bridge }: { bridge: Bridge }) {
     return unsubscribe;
   }, [bridge]);
 
+  const checking = status.kind === 'checking';
+
   const checkAnalyzer = (): void => {
+    if (checking) return;
     const requestId = crypto.randomUUID();
     setStatus({ kind: 'checking', requestId });
     bridge.send({
@@ -65,7 +68,8 @@ export function App({ bridge }: { bridge: Bridge }) {
     <main className="app">
       <h1>OutboundLens</h1>
       <p className="subtitle">Walking skeleton: no dependency analysis yet.</p>
-      <button type="button" onClick={checkAnalyzer} disabled={status.kind === 'checking'}>
+      {/* aria-disabled, not disabled: a disabled button would drop keyboard focus out of the panel. */}
+      <button type="button" onClick={checkAnalyzer} aria-disabled={checking}>
         Check analyzer
       </button>
       <div role="status" aria-live="polite" className={`status status-${status.kind}`}>

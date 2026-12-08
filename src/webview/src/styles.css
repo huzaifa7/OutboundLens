@@ -26,7 +26,7 @@ button {
   cursor: pointer;
 }
 
-button:hover:not(:disabled) {
+button:hover:not([aria-disabled='true']) {
   background-color: var(--vscode-button-hoverBackground);
 }
 
@@ -35,7 +35,7 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-button:disabled {
+button[aria-disabled='true'] {
   opacity: 0.6;
   cursor: default;
 }

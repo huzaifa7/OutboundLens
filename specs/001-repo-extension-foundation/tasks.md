@@ -535,7 +535,7 @@ description: "Task list for Feature 0 — Repository and Extension Foundation"
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T090 Run the manual walking-skeleton checks from quickstart.md §4: the light, dark and high-contrast themes; keyboard-only operation; and the `dotnetPath` failure path. Record the results with screenshots in `specs/001-repo-extension-foundation/evidence/walking-skeleton.md`.
+- [X] T090 Run the manual walking-skeleton checks from quickstart.md §4: the light, dark and high-contrast themes; keyboard-only operation; and the `dotnetPath` failure path. Record the results with screenshots in `specs/001-repo-extension-foundation/evidence/walking-skeleton.md`.
 - [ ] T091 Re-confirm that `engines.vscode` and `@types/vscode` equal the current stable VS Code release on the day PR #3 merges (FR-027a), and update them through a PR if not.
 - [ ] T092 Collect the success-criteria evidence in `specs/001-repo-extension-foundation/evidence/success-criteria.md`:
   - SC-010: the median CI duration across the F0 PRs.

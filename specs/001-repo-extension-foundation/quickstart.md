@@ -80,10 +80,10 @@ Expected:
 
 1. Open the repository in VS Code and press F5 (**Run OutboundLens**).
 2. In the development host, run **OutboundLens: Open** from the Command Palette.
-3. **Expected**: the OutboundLens panel opens, and the status shows "Webview connected".
+3. **Expected**: the OutboundLens panel opens, and the status shows "Analyzer not checked yet.". The host/Webview handshake (`webview/ready`, ping/pong) happens without a visible status; the Output channel records it.
 4. Press **Check analyzer**.
-5. **Expected**: "Analyzer connected (placeholder) v0.1.0, protocol 1.0".
-6. Open Output → **OutboundLens**. You should see structured entries for the ping/pong and health events. They contain metadata only, with no payloads or secrets.
+5. **Expected**: "Analyzer connected (placeholder) v0.1.0". The button keeps keyboard focus, so Enter checks again.
+6. Open Output → **OutboundLens**. You should see structured entries such as `extension.activated`, `panel.opened`, `webview.message_received` (type and request ID only), `analyzer.stderr` (the analyzer's own `analyzer.started`, `request.handled` and `analyzer.stopped` events) and `analyzer.health`. They contain metadata only, with no payloads or secrets. The host/Webview ping round-trip runs only from the editor test harnesses.
 7. Switch to the light, dark and high-contrast themes. The panel should stay readable and be operable by keyboard alone.
 8. Failure path: set `outboundLens.dotnetPath` (in User settings) to a non-existent path, then press **Check analyzer**. Expected: the panel shows an actionable `analyzer.runtime_not_found` diagnostic, and the extension stays responsive.
 

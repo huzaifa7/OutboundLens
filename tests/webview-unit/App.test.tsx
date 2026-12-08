@@ -123,6 +123,44 @@ describe('App', () => {
     expect(status.querySelector('img')).toBeNull();
   });
 
+  it('keeps keyboard focus on the button while a check runs, ignoring repeat presses (T090)', async () => {
+    const user = userEvent.setup();
+    const vscode = renderApp();
+    const button = screen.getByRole('button', { name: 'Check analyzer' });
+    button.focus();
+    await user.keyboard('{Enter}');
+
+    // A disabled button would drop focus out of the panel, so it is only marked aria-disabled.
+    expect(button.hasAttribute('disabled')).toBe(false);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(button);
+    await user.keyboard('{Enter}');
+    expect(vscode.ofType('webview/requestAnalyzerHealth')).toHaveLength(1);
+
+    const [request] = vscode.ofType('webview/requestAnalyzerHealth');
+    act(() => {
+      vscode.deliver({
+        protocolVersion: '1.0',
+        type: 'host/analyzerHealth',
+        requestId: request?.['requestId'],
+        payload: {
+          state: 'ok',
+          health: {
+            status: 'ok',
+            placeholder: true,
+            analyzerVersion: '0.1.0',
+            runtimeVersion: '10.0.15',
+            supportedProtocolVersions: ['1.0'],
+            capabilities: [],
+          },
+        },
+      });
+    });
+    expect(button.getAttribute('aria-disabled')).toBe('false');
+    await user.keyboard('{Enter}');
+    expect(vscode.ofType('webview/requestAnalyzerHealth')).toHaveLength(2);
+  });
+
   it('activates the button with Space too', async () => {
     const user = userEvent.setup();
     const vscode = renderApp();

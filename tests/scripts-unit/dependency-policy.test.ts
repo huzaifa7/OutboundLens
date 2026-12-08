@@ -82,12 +82,17 @@ describe('.github/dependabot.yml', () => {
     }
   });
 
-  it('never proposes @types/node beyond the Node major in .nvmrc', () => {
-    const npm = updates().find((u) => u['package-ecosystem'] === 'npm') ?? {};
-    const ignores = (npm['ignore'] as unknown[] | undefined)?.map(asRecord) ?? [];
-    expect(ignores).toContainEqual({
-      'dependency-name': '@types/node',
-      'update-types': ['version-update:semver-major'],
-    });
-  });
+  // @types/node follows .nvmrc; typescript waits for typescript-eslint support; mocha waits for
+  // @vscode/test-cli, which bundles its own mocha 11 (a root-only bump would change nothing).
+  it.each(['@types/node', 'typescript', 'mocha'])(
+    'ignores semver-major updates of %s, which are taken by hand',
+    (name) => {
+      const npm = updates().find((u) => u['package-ecosystem'] === 'npm') ?? {};
+      const ignores = (npm['ignore'] as unknown[] | undefined)?.map(asRecord) ?? [];
+      expect(ignores).toContainEqual({
+        'dependency-name': name,
+        'update-types': ['version-update:semver-major'],
+      });
+    },
+  );
 });

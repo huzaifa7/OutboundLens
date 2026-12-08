@@ -83,8 +83,9 @@ describe('.github/dependabot.yml', () => {
   });
 
   // @types/node follows .nvmrc; typescript waits for typescript-eslint support; mocha waits for
-  // @vscode/test-cli, which bundles its own mocha 11 (a root-only bump would change nothing).
-  it.each(['@types/node', 'typescript', 'mocha'])(
+  // @vscode/test-cli, which bundles its own mocha 11 (a root-only bump would change nothing);
+  // jsdom 30+ needs a newer Node 24 minor than the documented minimum.
+  it.each(['@types/node', 'typescript', 'mocha', 'jsdom'])(
     'ignores semver-major updates of %s, which are taken by hand',
     (name) => {
       const npm = updates().find((u) => u['package-ecosystem'] === 'npm') ?? {};

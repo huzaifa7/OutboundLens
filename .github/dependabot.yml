@@ -19,12 +19,16 @@ updates:
     #   < 6.1.0 at 8.75.0), otherwise the update cannot resolve.
     # - mocha waits until @vscode/test-cli supports the new major: test-cli bundles its own mocha,
     #   so a root-only bump changes nothing about the editor suites.
+    # - jsdom 30+ needs Node ^24.15.0, newer than the documented Node 24 minimum. Take it when
+    #   the project raises that minimum.
     ignore:
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']
       - dependency-name: 'mocha'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'jsdom'
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: nuget

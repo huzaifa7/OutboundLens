@@ -72,7 +72,6 @@ public sealed class ConfigurationScanner : IConfigurationScanner
             sink.Add(ScanDiagnostics.Create(ScanDiagnostics.FolderUnreadable, folder, directory));
         }
 
-        counts.Found += walk.Files.Count;
         foreach (var file in walk.Files)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -83,24 +82,40 @@ public sealed class ConfigurationScanner : IConfigurationScanner
 
     private static void ScanFile(ConfigFile file, int folder, IScanSink sink, Counts counts)
     {
-        IReadOnlyList<ConfigEntry> entries;
+        IReadOnlyList<ConfigEntry>? entries;
         try
         {
-            entries = JsonConfigurationParser.Parse(File.ReadAllBytes(file.FullPath));
+            var content = File.ReadAllBytes(file.FullPath);
+            entries = file.Format == ConfigFormat.Json
+                ? JsonConfigurationParser.Parse(content)
+                : XmlConfigurationParser.Parse(content, file.Format == ConfigFormat.NamedXml);
         }
         catch (ConfigFileException ex)
         {
+            counts.Found++;
             counts.Failed++;
             sink.Add(ScanDiagnostics.Create(ex.Code, folder, file.RelativePath, ex.Line, ex.Column));
             return;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            counts.Failed++;
-            sink.Add(ScanDiagnostics.Create(ScanDiagnostics.FileUnreadable, folder, file.RelativePath));
+            // Whether an unnamed XML file is configuration is only known once it has been read.
+            if (file.Format != ConfigFormat.OtherXml)
+            {
+                counts.Found++;
+                counts.Failed++;
+                sink.Add(ScanDiagnostics.Create(ScanDiagnostics.FileUnreadable, folder, file.RelativePath));
+            }
+
             return;
         }
 
+        if (entries is null)
+        {
+            return;
+        }
+
+        counts.Found++;
         var source = new FindingSource(folder, file.RelativePath, file.EnvironmentVariant, IsGitIgnored: false);
         foreach (var entry in entries)
         {

@@ -22,6 +22,9 @@ internal static partial class WorkspaceWalker
     [GeneratedRegex("^appsettings(\\.(?<variant>.+))?\\.json\\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SettingsFileName();
 
+    [GeneratedRegex("^(web|app)(\\.(?<variant>.+))?\\.config\\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NamedXmlFileName();
+
     public static WalkResult Walk(string root, Action? onDirectory = null, CancellationToken cancellationToken = default)
     {
         var fullRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
@@ -88,17 +91,27 @@ internal static partial class WorkspaceWalker
             return null;
         }
 
-        var match = SettingsFileName().Match(file.Name);
-        if (!match.Success)
+        var json = SettingsFileName().Match(file.Name);
+        if (json.Success)
         {
-            return null;
+            return new ConfigFile(file.FullName, relativePath, Variant(json), ConfigFormat.Json);
         }
 
+        var xml = NamedXmlFileName().Match(file.Name);
+        if (xml.Success)
+        {
+            return new ConfigFile(file.FullName, relativePath, Variant(xml), ConfigFormat.NamedXml);
+        }
+
+        return file.Name.EndsWith(".config", StringComparison.OrdinalIgnoreCase) || file.Name.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
+            ? new ConfigFile(file.FullName, relativePath, null, ConfigFormat.OtherXml)
+            : null;
+    }
+
+    private static string? Variant(Match match)
+    {
         var variant = match.Groups["variant"];
-        return new ConfigFile(
-            file.FullName,
-            relativePath,
-            variant.Success ? variant.Value[..Math.Min(variant.Length, MaxVariantLength)] : null);
+        return variant.Success ? variant.Value[..Math.Min(variant.Length, MaxVariantLength)] : null;
     }
 
     /// <summary>A backslash (possible outside Windows) or an over-long path cannot be put in a finding.</summary>

@@ -43,6 +43,36 @@ public sealed class WorkspaceWalkerTests : IDisposable
     }
 
     [Theory]
+    [InlineData("web.config", "NamedXml", null)]
+    [InlineData("App.Config", "NamedXml", null)]
+    [InlineData("web.Release.config", "NamedXml", "Release")]
+    [InlineData("app.Debug.Local.config", "NamedXml", "Debug.Local")]
+    [InlineData("services.config", "OtherXml", null)]
+    [InlineData("webapp.config", "OtherXml", null)]
+    [InlineData("settings.XML", "OtherXml", null)]
+    public void Xml_files_are_found_by_name_or_left_to_their_content(string name, string format, string? variant)
+    {
+        _tree.Add(name);
+
+        var file = Assert.Single(Walk().Files);
+
+        Assert.Equal(format, file.Format.ToString());
+        Assert.Equal(variant, file.EnvironmentVariant);
+    }
+
+    [Theory]
+    [InlineData("web.g.config")]
+    [InlineData("services.generated.xml")]
+    [InlineData("web.config.bak")]
+    [InlineData("App.csproj")]
+    public void Generated_and_non_xml_names_are_ignored(string name)
+    {
+        _tree.Add(name);
+
+        Assert.Empty(Found());
+    }
+
+    [Theory]
     [InlineData("bin")]
     [InlineData("obj")]
     [InlineData("publish")]

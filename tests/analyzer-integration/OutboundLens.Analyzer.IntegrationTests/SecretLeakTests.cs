@@ -30,7 +30,7 @@ public sealed partial class SecretLeakTests
     [Fact]
     public void The_fixture_plants_a_canary_in_every_listed_place()
     {
-        string[] places = ["USER", "PASSWORD", "KEYNAME_3c", "PATH_4d", "HOOK", "HOOK_SEGMENT", "USERINFO", "QUERY", "FRAGMENT", "UNCLOSED", "DEFAULT", "ANGLE", "MALFORMED"];
+        string[] places = ["USER", "PASSWORD", "KEYNAME_3c", "PATH_4d", "HOOK", "HOOK_SEGMENT", "USERINFO", "QUERY", "FRAGMENT", "UNCLOSED", "DEFAULT", "ANGLE", "MALFORMED", "XMLUSER", "XMLPASSWORD", "XMLQUERY", "XMLTOKEN"];
 
         Assert.Superset(places.Select(p => $"{Canary}_{p}").ToHashSet(), Planted().ToHashSet());
     }

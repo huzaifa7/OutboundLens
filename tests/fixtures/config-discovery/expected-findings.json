@@ -25,7 +25,13 @@
   { "file": "appsettings.json", "line": 29, "keyPath": "Search:Endpoint", "kind": "web_address", "status": "confirmed", "isLocal": true, "maskedValue": "http://localhost:9200" },
   { "file": "appsettings.json", "line": 38, "keyPath": "PaymentsUrl", "kind": "web_address", "status": "confirmed", "isLocal": false, "maskedValue": "https://payments-old.invalid" },
   { "file": "appsettings.json", "line": 39, "keyPath": "PaymentsUrl", "kind": "web_address", "status": "confirmed", "isLocal": false, "maskedValue": "https://payments.invalid" },
+  { "file": "config/services.xml", "line": 2, "keyPath": "services/InventoryEndpoint", "kind": "web_address", "status": "confirmed", "isLocal": false, "maskedValue": "https://inventory.invalid/api" },
   { "file": "src/Api/appsettings.json", "line": 3, "keyPath": "Gateway:Url", "kind": "web_address", "status": "confirmed", "isLocal": false, "maskedValue": "wss://gateway.invalid/socket" },
   { "file": "src/Api/appsettings.json", "line": 6, "keyPath": "Docker:Host", "kind": "host_port", "status": "confirmed", "isLocal": true, "maskedValue": "host.docker.internal:2375" },
-  { "file": "src/Api/appsettings.json", "line": 9, "keyPath": "Ledger:ServiceUri", "kind": "service_uri", "status": "confirmed", "isLocal": false, "maskedValue": "mongodb://ledger-1.invalid:27017,ledger-2.invalid:27017/ledger" }
+  { "file": "src/Api/appsettings.json", "line": 9, "keyPath": "Ledger:ServiceUri", "kind": "service_uri", "status": "confirmed", "isLocal": false, "maskedValue": "mongodb://ledger-1.invalid:27017,ledger-2.invalid:27017/ledger" },
+  { "file": "src/Legacy/app.config", "line": 3, "keyPath": "appSettings/LegacyServiceHost", "kind": "host_port", "status": "confirmed", "isLocal": false, "maskedValue": "legacy-host.invalid:8443" },
+  { "file": "web.Release.config", "line": 4, "keyPath": "appSettings/ShippingApiUrl", "kind": "web_address", "status": "confirmed", "isLocal": false, "environmentVariant": "Release", "maskedValue": "https://shipping.prod.invalid/v2" },
+  { "file": "web.config", "line": 7, "keyPath": "connectionStrings/Warehouse", "kind": "connection_string", "status": "confirmed", "isLocal": false, "maskedValue": "Server=warehouse-db.invalid;Database=Stock;User Id=***;Password=***" },
+  { "file": "web.config", "line": 10, "keyPath": "appSettings/ShippingApiUrl", "kind": "web_address", "status": "confirmed", "isLocal": false, "maskedValue": "https://shipping.invalid/v2?***" },
+  { "file": "web.config", "line": 21, "keyPath": "system.serviceModel/client/Billing/address", "kind": "web_address", "status": "confirmed", "isLocal": false, "maskedValue": "http://billing.invalid/BillingService.svc" }
 ]

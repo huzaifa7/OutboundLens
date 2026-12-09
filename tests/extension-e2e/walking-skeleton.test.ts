@@ -41,6 +41,23 @@ describe('walking skeleton', () => {
     assert.equal(message.payload.health.placeholder, true);
   });
 
+  it('scans the open folder from one command and shows masked results (F1)', async () => {
+    await vscode.commands.executeCommand('outboundLens.scan');
+    await api.whenScanFinished();
+
+    const status = api.scanStatus();
+    // The fixture holds one deliberately broken file.
+    assert.equal(status.state, 'partial', JSON.stringify(status));
+    const { findings, diagnostics } = api.scanResults();
+    assert.ok(findings.some((f) => f.maskedValue.includes('Password=***')));
+    assert.ok(findings.some((f) => f.status === 'unresolved'));
+    assert.ok(diagnostics.some((d) => d.code === 'scan.file_malformed'));
+    const shown = JSON.stringify({ findings, diagnostics });
+    assert.ok(!shown.includes('OUTBOUNDLENS_CANARY'), 'a planted secret reached the results');
+    // The panel is still answering after receiving them.
+    await api.pingWebview();
+  });
+
   it('rejects an unknown Webview message type', () => {
     const outcome = api.injectRawWebviewMessage({
       protocolVersion: '1.0',

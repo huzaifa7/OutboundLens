@@ -1,0 +1,141 @@
+using System.Text.RegularExpressions;
+
+namespace OutboundLens.Analyzer.Configuration.Files;
+
+/// <summary>
+/// Finds configuration files under a workspace folder (discovery rules sections 1 and 2). Excluded
+/// directories are never entered, directory links are never followed, and a file link is read only if its
+/// target is inside the folder.
+/// </summary>
+internal static partial class WorkspaceWalker
+{
+    /// <summary>The longest relative path a finding can carry (source-location.schema.json).</summary>
+    private const int MaxRelativePathLength = 1024;
+
+    private const int MaxVariantLength = 200;
+
+    private static readonly HashSet<string> _excludedDirectories = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "bin", "obj", "publish", "artifacts", "TestResults", "node_modules", "packages", "vendor", ".git", ".vs", ".vscode", ".idea",
+    };
+
+    [GeneratedRegex("^appsettings(\\.(?<variant>.+))?\\.json\\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SettingsFileName();
+
+    public static WalkResult Walk(string root, Action? onDirectory = null, CancellationToken cancellationToken = default)
+    {
+        var fullRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        var files = new List<ConfigFile>();
+        var unreadable = new List<string>();
+        var visited = 0;
+        var pending = new Stack<(DirectoryInfo Directory, string Prefix)>();
+        pending.Push((new DirectoryInfo(fullRoot), string.Empty));
+
+        while (pending.TryPop(out var current))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            FileSystemInfo[] entries;
+            try
+            {
+                entries = current.Directory.GetFileSystemInfos();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                unreadable.Add(current.Prefix.TrimEnd('/'));
+                continue;
+            }
+
+            visited++;
+            onDirectory?.Invoke();
+
+            if (entries.OfType<FileInfo>().Any(file => TestProjectDetector.IsTestProject(file)))
+            {
+                continue;
+            }
+
+            foreach (var entry in entries)
+            {
+                var relativePath = current.Prefix + entry.Name;
+                if (!IsRepresentable(entry.Name, relativePath))
+                {
+                    continue;
+                }
+
+                if (entry is DirectoryInfo directory)
+                {
+                    if (directory.LinkTarget is null && !_excludedDirectories.Contains(directory.Name))
+                    {
+                        pending.Push((directory, relativePath + "/"));
+                    }
+                }
+                else if (entry is FileInfo file && Match(file, relativePath) is { } found && (file.LinkTarget is null || TargetsInside(file, fullRoot)))
+                {
+                    files.Add(found);
+                }
+            }
+        }
+
+        files.Sort((a, b) => string.CompareOrdinal(a.RelativePath, b.RelativePath));
+        unreadable.Sort(StringComparer.Ordinal);
+        return new WalkResult(files, visited, unreadable);
+    }
+
+    private static ConfigFile? Match(FileInfo file, string relativePath)
+    {
+        if (file.Name.Contains(".g.", StringComparison.OrdinalIgnoreCase)
+            || file.Name.Contains(".generated.", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var match = SettingsFileName().Match(file.Name);
+        if (!match.Success)
+        {
+            return null;
+        }
+
+        var variant = match.Groups["variant"];
+        return new ConfigFile(
+            file.FullName,
+            relativePath,
+            variant.Success ? variant.Value[..Math.Min(variant.Length, MaxVariantLength)] : null);
+    }
+
+    /// <summary>A backslash (possible outside Windows) or an over-long path cannot be put in a finding.</summary>
+    private static bool IsRepresentable(string name, string relativePath) =>
+        relativePath.Length <= MaxRelativePathLength
+        && !name.Contains('\\', StringComparison.Ordinal)
+        && !(relativePath.Length >= 2 && relativePath[1] == ':' && char.IsAsciiLetter(relativePath[0]));
+
+    /// <summary>The final target exists under the root, without passing through another directory link.</summary>
+    private static bool TargetsInside(FileInfo link, string root)
+    {
+        try
+        {
+            if (link.ResolveLinkTarget(returnFinalTarget: true) is not FileInfo { Exists: true } target)
+            {
+                return false;
+            }
+
+            var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            for (var directory = target.Directory; directory is not null; directory = directory.Parent)
+            {
+                if (string.Equals(Path.TrimEndingDirectorySeparator(directory.FullName), root, comparison))
+                {
+                    return true;
+                }
+
+                if (directory.LinkTarget is not null)
+                {
+                    return false;
+                }
+            }
+
+            return false;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+}

@@ -24,13 +24,30 @@ internal static class FindingFactory
         var keyPath = Truncate(NotEmpty(string.Join(entry.KeySeparator, segments)), MaxKeyPathLength);
         var masked = TryMask(endpoint, string.Join(' ', entry.KeySegments));
 
+        var unresolved = endpoint.Status == "unresolved";
+        var value = masked?.Value ?? TokenRules.Mask;
+
+        // An unresolved destination is not known, so its entry is named after its key.
+        var label = (unresolved ? null : masked?.Label) ?? NotEmpty(KeyName(segments));
+
+        // A name is shown only where the reference survived masking.
+        var references = new List<ConfigurationReference>();
+        foreach (var reference in endpoint.References ?? [])
+        {
+            var visible = value.Contains(reference.Token, StringComparison.Ordinal);
+            references.Add(new ConfigurationReference { Type = reference.Type, Name = visible ? reference.Name : null });
+            value = value.Replace(reference.Token, reference.Display(showName: true), StringComparison.Ordinal);
+            label = label.Replace(reference.Token, reference.Display(showName: true), StringComparison.Ordinal);
+        }
+
         return new ConfigurationFinding
         {
             Id = Id(source, keyPath, entry, endpointIndex),
-            Status = masked is null ? "inferred" : endpoint.Status,
+            Status = masked is null && !unresolved ? "inferred" : endpoint.Status,
             Kind = masked is null ? "unknown" : endpoint.Kind,
-            Label = Truncate(masked?.Label ?? NotEmpty(KeyName(segments)), MaxLabelLength),
-            MaskedValue = Truncate(masked?.Value ?? TokenRules.Mask, MaxValueLength),
+            Label = Truncate(label, MaxLabelLength),
+            MaskedValue = Truncate(value, MaxValueLength),
+            References = references.Count == 0 ? null : references,
             Location = new SourceLocation { FilePath = source.FilePath, Line = entry.Line, Column = entry.Column },
             WorkspaceFolder = source.WorkspaceFolder,
             ConfigKeyPath = keyPath,
@@ -54,6 +71,7 @@ internal static class FindingFactory
                     : null,
                 EndpointForm.Host => HostEntryText.TryParse(endpoint.Value, out var entry) ? AddressMasker.Host(entry) : null,
                 EndpointForm.Share => AddressMasker.Share(endpoint.Value),
+                EndpointForm.Reference => MaskReference(endpoint),
                 _ => null,
             };
         }
@@ -63,6 +81,13 @@ internal static class FindingFactory
         {
             return null;
         }
+    }
+
+    /// <summary>The leading reference; any text after it is masked.</summary>
+    private static MaskedText MaskReference(RecognizedEndpoint endpoint)
+    {
+        var first = endpoint.References![0].Token;
+        return new MaskedText(endpoint.Value == first ? first : first + TokenRules.Mask, null);
     }
 
     /// <summary>The last segment that is not an array index.</summary>

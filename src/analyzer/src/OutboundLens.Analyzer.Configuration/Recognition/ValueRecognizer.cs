@@ -49,6 +49,67 @@ internal static partial class ValueRecognizer
             return endpointKey || BeginsLikeAddress(value) ? [Unparsed(value)] : [];
         }
 
+        return ReferenceDetector.Detect(value) is { } referenced
+            ? ReadReferenced(entry, referenced, endpointKey)
+            : ReadLiteral(entry, value, endpointKey);
+    }
+
+    /// <summary>
+    /// A value with references is recognised like any other, with a token in place of each one. It is
+    /// unresolved if a reference is where the destination goes (FR-012).
+    /// </summary>
+    private static IReadOnlyList<RecognizedEndpoint> ReadReferenced(ConfigEntry entry, ReferencedText referenced, bool endpointKey)
+    {
+        if (referenced.IsOneReference)
+        {
+            return endpointKey ? [Unresolved(referenced)] : [];
+        }
+
+        var endpoints = ReadLiteral(entry, referenced.Text, endpointKey);
+        if (endpoints.Count == 0)
+        {
+            return endpointKey && referenced.StartsWithReference ? [Unresolved(referenced)] : [];
+        }
+
+        return [.. endpoints.Select(endpoint =>
+        {
+            var own = referenced.References.Where(r => endpoint.Value.Contains(r.Token, StringComparison.Ordinal)).ToList();
+            if (own.Count == 0)
+            {
+                return endpoint;
+            }
+
+            return IsDestinationReferenced(endpoint)
+                ? endpoint with { Status = "unresolved", IsLocal = false, References = own }
+                : endpoint with { References = own };
+        })];
+    }
+
+    private static RecognizedEndpoint Unresolved(ReferencedText referenced) =>
+        new("unknown", "unresolved", false, referenced.Text, EndpointForm.Reference, referenced.References);
+
+    /// <summary>Whether the host or data source is, or includes, a reference.</summary>
+    private static bool IsDestinationReferenced(RecognizedEndpoint endpoint)
+    {
+        var value = endpoint.Value;
+        return endpoint.Form switch
+        {
+            EndpointForm.Url => IsHostReferenced(value),
+            EndpointForm.Host => HostEntryText.TryParse(value, out var entry) && ReferenceDetector.ContainsToken(entry.Host.Host),
+            EndpointForm.CacheConnectionString => ReferenceDetector.ContainsToken(value.Split(',')[0]),
+            EndpointForm.Share => ReferenceDetector.ContainsToken(value[2..].Split('\\')[0]),
+            EndpointForm.ConnectionString => ConnectionStringText.Split(value)
+                .Where(p => p.Value is not null && ConnectionStringText.IsServerName(p.Name))
+                .Any(p => UrlText.SchemeOf(p.Value!) is null ? ReferenceDetector.ContainsToken(p.Value!) : IsHostReferenced(p.Value!)),
+            _ => false,
+        };
+    }
+
+    private static bool IsHostReferenced(string url) =>
+        UrlText.TryParse(url, out var parsed) && parsed.Hosts.Any(h => ReferenceDetector.ContainsToken(h.Host));
+
+    private static List<RecognizedEndpoint> ReadLiteral(ConfigEntry entry, string value, bool endpointKey)
+    {
         if (ReadConnectionString(value, endpointKey) is { } connection)
         {
             return connection;

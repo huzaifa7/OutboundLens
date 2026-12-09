@@ -9,6 +9,9 @@ internal enum EndpointForm
     Host,
     Share,
 
+    /// <summary>The destination is a reference and the value is not of any form above.</summary>
+    Reference,
+
     /// <summary>Looks like an address but cannot be parsed confidently, so it is masked whole.</summary>
     Unparsed,
 }
@@ -21,4 +24,11 @@ internal enum EndpointForm
 /// The raw text of this endpoint: the whole value, or one entry of a list. Must be masked before it is shown.
 /// </param>
 /// <param name="Form">How <paramref name="Value"/> is written.</param>
-internal sealed record RecognizedEndpoint(string Kind, string Status, bool IsLocal, string Value, EndpointForm Form = EndpointForm.Url);
+/// <param name="References">The references in this endpoint; <paramref name="Value"/> holds their tokens.</param>
+internal sealed record RecognizedEndpoint(
+    string Kind,
+    string Status,
+    bool IsLocal,
+    string Value,
+    EndpointForm Form = EndpointForm.Url,
+    IReadOnlyList<DetectedReference>? References = null);

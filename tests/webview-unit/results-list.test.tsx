@@ -190,6 +190,39 @@ describe('scan results view', () => {
     expect(screen.queryAllByRole('listitem')).toEqual([]);
   });
 
+  it('shows what an unresolved entry refers to, with the name only when there is one', () => {
+    const vscode = new FakeVsCode();
+    render(<App bridge={createBridge(vscode)} />);
+
+    act(() => {
+      vscode.deliver({
+        protocolVersion: '1.1',
+        type: 'host/scanResults',
+        payload: {
+          reset: true,
+          findings: [
+            finding({
+              status: 'unresolved',
+              kind: 'unknown',
+              references: [
+                { type: 'environment_variable', name: 'API_URL' },
+                { type: 'placeholder' },
+                { type: 'secret_store', name: 'Key Vault reference' },
+              ],
+            }),
+          ],
+          diagnostics: [],
+          folderNames: ['shop'],
+        },
+      });
+    });
+
+    expect(screen.getByRole('listitem').textContent).toContain(
+      'Refers to: environment variable API_URL, placeholder, secret store Key Vault reference',
+    );
+    expect(screen.getByRole('heading', { name: 'Unresolved (1)' })).toBeTruthy();
+  });
+
   it('never persists results in the Webview (FR-016)', () => {
     const setState = vi.fn();
     const vscode = Object.assign(new FakeVsCode(), { setState, getState: vi.fn() });

@@ -10,13 +10,19 @@ public sealed partial class SecretLeakTests
 {
     private const string Canary = "OUTBOUNDLENS_CANARY";
 
+    /// <summary>Every environment variable the fixture's references name.</summary>
+    private static readonly string[] _referencedVariables =
+    [
+        "OL_WINDOWS_URL", "OL_SHELL_URL", "OL_BUILD_URL", "OlOctopusUrl", "ol-mustache-url", "OlUnderscoreUrl", "OL_VERSION",
+        "OL_TENANT", "OL_DB_HOST", "OL_DB_PASSWORD",
+    ];
+
     private static readonly Lazy<ScanRunner.Scan> _scan = new(() => ScanRunner.Run(
         [ScanRunner.FixtureRoot],
-        new Dictionary<string, string>
-        {
-            ["OUTBOUNDLENS_CANARY"] = $"{Canary}_FROM_ENVIRONMENT",
-            ["SAMPLE"] = $"{Canary}_SAMPLE_VARIABLE",
-        }));
+        _referencedVariables
+            .Append("OUTBOUNDLENS_CANARY")
+            .Append("SAMPLE")
+            .ToDictionary(name => name, name => $"{Canary}_VALUE_OF_{name.Replace('-', '_')}")));
 
     [GeneratedRegex("OUTBOUNDLENS_CANARY[A-Za-z0-9_]*")]
     private static partial Regex PlantedCanary();
@@ -30,7 +36,7 @@ public sealed partial class SecretLeakTests
     [Fact]
     public void The_fixture_plants_a_canary_in_every_listed_place()
     {
-        string[] places = ["USER", "PASSWORD", "KEYNAME_3c", "PATH_4d", "HOOK", "HOOK_SEGMENT", "USERINFO", "QUERY", "FRAGMENT", "UNCLOSED", "DEFAULT", "ANGLE", "MALFORMED", "XMLUSER", "XMLPASSWORD", "XMLQUERY", "XMLTOKEN"];
+        string[] places = ["USER", "PASSWORD", "KEYNAME_3c", "PATH_4d", "HOOK", "HOOK_SEGMENT", "USERINFO", "QUERY", "FRAGMENT", "UNCLOSED", "DEFAULT", "ANGLE", "MALFORMED", "XMLUSER", "XMLPASSWORD", "XMLQUERY", "XMLTOKEN", "SHELLDEFAULT", "ANGLEREF", "VAULT"];
 
         Assert.Superset(places.Select(p => $"{Canary}_{p}").ToHashSet(), Planted().ToHashSet());
     }
@@ -48,6 +54,25 @@ public sealed partial class SecretLeakTests
     {
         Assert.NotEmpty(_scan.Value.Stderr);
         Assert.DoesNotContain(Canary, _scan.Value.Stderr, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Every_reference_form_is_listed_with_its_name_and_no_value()
+    {
+        var references = _scan.Value.Findings
+            .Where(f => (string?)f["location"]!["filePath"] == "appsettings.References.json")
+            .SelectMany(f => f["references"]!.AsArray())
+            .ToList();
+
+        Assert.Equal(14, references.Count);
+        Assert.Equal(
+            ["environment_variable", "placeholder", "secret_store"],
+            references.Select(r => (string)r!["type"]!).Distinct().Order(StringComparer.Ordinal));
+
+        // Variables set in the analyzer's environment are named, and their values are never looked up.
+        Assert.Superset(
+            _referencedVariables.Where(v => v != "OL_DB_PASSWORD").ToHashSet(),
+            references.Select(r => (string?)r!["name"]).OfType<string>().ToHashSet());
     }
 
     [Fact]

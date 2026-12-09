@@ -142,12 +142,12 @@
 
 **Independent Test**: Every form in Rules §5 is listed as unresolved, even with matching environment variables set to canaries.
 
-- [ ] T051 [US4] Add every reference form in Rules §5 to `tests/fixtures/config-discovery/`, including mixed literal/reference values, defaults containing canaries and `<canary>`; extend `expected-findings.json`
-- [ ] T052 [P] [US4] Write failing tests in `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/Configuration/ReferenceTests.cs`: each form and type, literal versus referenced destination (FR-012), discarded defaults, every name-omission condition (FR-012a), reporting only when the key or surrounding value indicates an endpoint
-- [ ] T053 [US4] Implement `src/analyzer/src/OutboundLens.Analyzer.Configuration/Recognition/ReferenceDetector.cs`
-- [ ] T054 [US4] Use it in `Recognition/ValueRecognizer.cs` and `Masking/FindingFactory.cs` to set status `unresolved` and data-model.md `ConfigurationFinding.references`
-- [ ] T055 [US4] Show unresolved entries with reference type and optional name in `src/webview/src/results/ResultsList.tsx`, with a test in `tests/webview-unit/results-list.test.tsx`
-- [ ] T056 [US4] In `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/SecretLeakTests.cs`, start the analyzer with environment variables named like the fixture references and set to canaries; assert no value appears (SC-003, SC-004)
+- [X] T051 [US4] Add every reference form in Rules §5 to `tests/fixtures/config-discovery/`, including mixed literal/reference values, defaults containing canaries and `<canary>`; extend `expected-findings.json`
+- [X] T052 [P] [US4] Write failing tests in `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/Configuration/ReferenceTests.cs`: each form and type, literal versus referenced destination (FR-012), discarded defaults, every name-omission condition (FR-012a), reporting only when the key or surrounding value indicates an endpoint
+- [X] T053 [US4] Implement `src/analyzer/src/OutboundLens.Analyzer.Configuration/Recognition/ReferenceDetector.cs`
+- [X] T054 [US4] Use it in `Recognition/ValueRecognizer.cs` and `Masking/FindingFactory.cs` to set status `unresolved` and data-model.md `ConfigurationFinding.references`
+- [X] T055 [US4] Show unresolved entries with reference type and optional name in `src/webview/src/results/ResultsList.tsx`, with a test in `tests/webview-unit/results-list.test.tsx`
+- [X] T056 [US4] In `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/SecretLeakTests.cs`, start the analyzer with environment variables named like the fixture references and set to canaries; assert no value appears (SC-003, SC-004)
 
 **Checkpoint**: Nothing that depends on deployment-time values disappears silently.
 

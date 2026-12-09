@@ -17,6 +17,19 @@ const STATUS_TEXT: Record<ConfigurationFinding['status'], string> = {
   unresolved: 'Unresolved',
 };
 
+type Reference = NonNullable<ConfigurationFinding['references']>[number];
+
+const REFERENCE_TEXT: Record<Reference['type'], string> = {
+  environment_variable: 'environment variable',
+  placeholder: 'placeholder',
+  secret_store: 'secret store',
+};
+
+/** "environment variable API_URL", or only the type when the analyzer withheld the name. */
+function referenceText({ type, name }: Reference): string {
+  return name === undefined ? REFERENCE_TEXT[type] : `${REFERENCE_TEXT[type]} ${name}`;
+}
+
 function Finding({
   finding,
   folderName,
@@ -35,6 +48,11 @@ function Finding({
         {finding.environmentVariant && <span className="tag">{finding.environmentVariant}</span>}
       </div>
       <code className="finding-value">{finding.maskedValue}</code>
+      {finding.references && (
+        <div className="finding-source">
+          Refers to: {finding.references.map(referenceText).join(', ')}
+        </div>
+      )}
       <div className="finding-source">
         {folderName !== undefined && <span>{folderName} › </span>}
         <span>{line === undefined ? filePath : `${filePath}:${String(line)}`}</span>

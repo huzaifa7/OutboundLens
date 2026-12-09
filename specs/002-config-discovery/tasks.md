@@ -190,7 +190,7 @@
 
 - [X] T071 Extend `tests/extension-e2e/walking-skeleton.test.ts` (or add `tests/extension-e2e/scan.test.ts`) with one end-to-end scan, keeping the activation-time and health assertions
 - [X] T072 Run `npm run package` and `npm run package:verify`; make sure the VSIX contains the new analyzer library and no fixtures, updating `scripts/package-verify.ts` and its test only if its file list requires it
-- [ ] T073 Run `npm run check` and `npm test`, then the manual walk-through in `quickstart.md`; record the results in `specs/002-config-discovery/evidence/validation.md`, and set the spec status in `spec.md` once delivered
+- [X] T073 Run `npm run check` and `npm test`, then the manual walk-through in `quickstart.md`; record the results in `specs/002-config-discovery/evidence/validation.md`, and set the spec status in `spec.md` once delivered
 
 ---
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Implemented 2026-12-09, awaiting merge ([PR #15](https://github.com/huzaifa7/OutboundLens/pull/15); evidence in [`evidence/`](evidence/))
 
 **Input**: User description: "Feature 1 — Configuration discovery" (OutboundLens Product Requirements, Notion: https://app.notion.com/p/Feature-1-Configuration-discovery-4308326088c2810d9591d96f5a6e61ac)
 

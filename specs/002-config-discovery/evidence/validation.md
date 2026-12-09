@@ -20,6 +20,14 @@
 
 `npm run package` and `npm run package:verify`: passed. The VSIX has 17 entries, includes `OutboundLens.Analyzer.Configuration.dll` and contains no fixtures.
 
+## Manual walk-through
+
+The maintainer ran the walk-through in [quickstart.md](../quickstart.md) on 2026-12-09 and reported that all checks passed: the results list, masking, unresolved references, the Local, inferred and Git-ignored markers, the Problems entry, excluded folders, a log free of secrets and paths, keyboard-only scanning, and light and dark themes. Cancelling by hand was optional (the fixture scans too quickly) and is covered by the automated tests.
+
+## Continuous integration
+
+All checks on [PR #15](https://github.com/huzaifa7/OutboundLens/pull/15) passed at `878990e`, including `build-test` on Ubuntu and Windows, `lint`, CodeQL and dependency review.
+
 ## Success criteria
 
 | Criterion | Evidence |
@@ -32,7 +40,3 @@
 | SC-007: cancel ends the analyzer within 2 s | `PerformanceTests`; host cancel tests in `analyzer-scan.test.ts` |
 | SC-008: one action to results | `scan.test.ts` and `walking-skeleton.test.ts` |
 
-## Not yet validated
-
-- The manual walk-through in [quickstart.md](../quickstart.md), including keyboard-only use and the look of the panel and the progress notification.
-- Linux. The CI run on the pull request covers it.

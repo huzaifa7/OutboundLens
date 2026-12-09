@@ -5,12 +5,15 @@ import {
   type Diagnostic,
   type HostAnalyzerHealth,
   type HostPing,
+  type HostScanResults,
+  type HostScanStatus,
   type WebviewMessage,
   type WebviewPong,
   type WebviewRequestAnalyzerHealth,
 } from '@outboundlens/contracts';
 import type { HealthOutcome } from '../analyzer/analyzer-client.ts';
 import type { Logger } from '../logging/logger.ts';
+import type { ScanController } from '../scan/scan-controller.ts';
 import { createNonce } from './csp.ts';
 import type { WebviewMessageHandlers } from './message-router.ts';
 
@@ -18,6 +21,7 @@ export const PING_TIMEOUT_MS = 10_000;
 
 export interface HostSessionDeps {
   analyzer: { health(): Promise<HealthOutcome> };
+  scan: Pick<ScanController, 'start' | 'status' | 'results' | 'subscribe'>;
   logger: Logger;
   /** Shows an analyzer failure to the user (FR-026). */
   onDiagnostic?: (diagnostic: Diagnostic) => void;
@@ -40,7 +44,8 @@ function deferred(): Deferred {
 
 /**
  * The host side of the Webview conversation (contracts/webview-messages.md): readiness, the validated
- * ping round-trip (FR-028) and analyzer health requests. Every outgoing message is validated first.
+ * ping round-trip (FR-028), analyzer health requests and scans. Every outgoing message is validated
+ * first.
  */
 export class HostSession implements WebviewMessageHandlers {
   private readonly deps: HostSessionDeps;
@@ -54,6 +59,14 @@ export class HostSession implements WebviewMessageHandlers {
 
   constructor(deps: HostSessionDeps) {
     this.deps = deps;
+    deps.scan.subscribe({
+      status: (payload) => {
+        this.sendScanStatus(payload);
+      },
+      results: (payload) => {
+        this.sendScanResults(payload);
+      },
+    });
   }
 
   /** Connects a panel's `postMessage`; a new panel starts a new ready cycle. */
@@ -76,8 +89,19 @@ export class HostSession implements WebviewMessageHandlers {
     return this.lastHealth;
   }
 
+  /** The Webview keeps no state, so each time it loads it is sent the scan status and results again. */
   ready(): void {
     this.readiness.resolve();
+    this.sendScanStatus(this.deps.scan.status());
+    this.sendScanResults(this.deps.scan.results());
+  }
+
+  requestScan(): void {
+    void this.deps.scan.start();
+  }
+
+  cancelScan(): void {
+    // Cancellation arrives with User Story 5.
   }
 
   async ping(): Promise<{ roundTripMs: number }> {
@@ -141,6 +165,14 @@ export class HostSession implements WebviewMessageHandlers {
     if (!outcome.ok) this.deps.onDiagnostic?.(outcome.diagnostic);
     this.lastHealth = reply;
     this.send(reply);
+  }
+
+  private sendScanStatus(payload: HostScanStatus['payload']): void {
+    this.send({ protocolVersion: PROTOCOL_VERSION, type: 'host/scanStatus', payload });
+  }
+
+  private sendScanResults(payload: HostScanResults['payload']): void {
+    this.send({ protocolVersion: PROTOCOL_VERSION, type: 'host/scanResults', payload });
   }
 
   private send(message: WebviewMessage): void {

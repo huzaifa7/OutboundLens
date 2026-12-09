@@ -9,6 +9,7 @@ import { createRedactor } from './logging/redactor.ts';
 import { HostSession } from './panel/host-session.ts';
 import { MessageRouter } from './panel/message-router.ts';
 import { OutboundLensPanel } from './panel/panel.ts';
+import { ScanController } from './scan/scan-controller.ts';
 import type { OutboundLensTestApi } from './test-api.ts';
 
 export type { OutboundLensTestApi } from './test-api.ts';
@@ -83,18 +84,30 @@ export function activate(context: vscode.ExtensionContext): OutboundLensTestApi 
         environment,
       }),
   });
-  const session = new HostSession({
+  const onDiagnostic = (diagnostic: { message: string }): void => {
+    void vscode.window.showErrorMessage(`OutboundLens: ${diagnostic.message}`);
+  };
+  const scan = new ScanController({
     analyzer: client,
+    workspaceFolders: () =>
+      (vscode.workspace.workspaceFolders ?? [])
+        .filter((folder) => folder.uri.scheme === 'file')
+        .map((folder) => ({ name: folder.name, path: folder.uri.fsPath })),
     logger,
-    onDiagnostic: (diagnostic) => {
-      void vscode.window.showErrorMessage(`OutboundLens: ${diagnostic.message}`);
-    },
+    onDiagnostic,
   });
+  const session = new HostSession({ analyzer: client, scan, logger, onDiagnostic });
   const router = new MessageRouter(session, logger);
+  const openPanel = (): void => {
+    OutboundLensPanel.show(context.extensionUri, session, router, logger);
+  };
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('outboundLens.open', () => {
-      OutboundLensPanel.show(context.extensionUri, session, router, logger);
+    vscode.commands.registerCommand('outboundLens.open', openPanel),
+    vscode.commands.registerCommand('outboundLens.scan', () => {
+      openPanel();
+      // Not awaited: the command returns once the scan has started, and the panel follows it.
+      void scan.start();
     }),
   );
   const activationMs = sinceBundleStart();
@@ -107,6 +120,9 @@ export function activate(context: vscode.ExtensionContext): OutboundLensTestApi 
     whenPanelReady: () => session.whenReady(),
     pingWebview: () => session.ping(),
     lastAnalyzerHealth: () => session.lastAnalyzerHealth(),
+    whenScanFinished: () => (scan.status().state === 'running' ? scan.start() : Promise.resolve()),
+    scanStatus: () => scan.status(),
+    scanResults: () => scan.results(),
     injectRawWebviewMessage: (raw) => router.route(raw),
     logOutput: () => [...captured],
     activationMs: () => activationMs,

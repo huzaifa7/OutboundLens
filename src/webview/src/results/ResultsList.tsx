@@ -1,0 +1,101 @@
+import { useId } from 'react';
+import type { ConfigurationFinding } from '@outboundlens/contracts';
+
+const KIND_TEXT: Record<ConfigurationFinding['kind'], string> = {
+  web_address: 'Web address',
+  connection_string: 'Connection string',
+  service_uri: 'Service address',
+  host_port: 'Host',
+  broker_address: 'Message broker',
+  storage_endpoint: 'Storage',
+  unknown: 'Unknown',
+};
+
+const STATUS_TEXT: Record<ConfigurationFinding['status'], string> = {
+  confirmed: 'Confirmed',
+  inferred: 'Inferred',
+  unresolved: 'Unresolved',
+};
+
+function Finding({
+  finding,
+  folderName,
+}: {
+  finding: ConfigurationFinding;
+  folderName: string | undefined;
+}) {
+  const { filePath, line } = finding.location;
+  return (
+    <li className="finding">
+      <div className="finding-heading">
+        <span className="finding-label">{finding.label}</span>
+        <span className="tag">{KIND_TEXT[finding.kind]}</span>
+        <span className="tag">{STATUS_TEXT[finding.status]}</span>
+        {finding.isLocal && <span className="tag">Local</span>}
+        {finding.environmentVariant && <span className="tag">{finding.environmentVariant}</span>}
+      </div>
+      <code className="finding-value">{finding.maskedValue}</code>
+      <div className="finding-source">
+        {folderName !== undefined && <span>{folderName} › </span>}
+        <span>{line === undefined ? filePath : `${filePath}:${String(line)}`}</span>
+        <span> · {finding.configKeyPath}</span>
+      </div>
+    </li>
+  );
+}
+
+function Section({
+  title,
+  findings,
+  folderNames,
+}: {
+  title: string;
+  findings: ConfigurationFinding[];
+  folderNames: string[];
+}) {
+  const headingId = useId();
+  return (
+    <section aria-labelledby={headingId}>
+      <h2 id={headingId}>
+        {title} ({findings.length})
+      </h2>
+      <ul className="findings">
+        {findings.map((finding) => (
+          <Finding
+            key={`${String(finding.workspaceFolder)}:${finding.id}`}
+            finding={finding}
+            folderName={folderNames.length > 1 ? folderNames[finding.workspaceFolder] : undefined}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * The results of a scan (contracts/webview-scan-messages.md, Results view). Everything from the
+ * repository is rendered as React text nodes.
+ */
+export function ResultsList({
+  findings,
+  folderNames,
+}: {
+  findings: ConfigurationFinding[];
+  folderNames: string[];
+}) {
+  if (findings.length === 0) return null;
+  return (
+    <>
+      <Section
+        title="Dependencies"
+        findings={findings.filter((f) => f.status !== 'unresolved')}
+        folderNames={folderNames}
+      />
+      <Section
+        title="Unresolved"
+        findings={findings.filter((f) => f.status === 'unresolved')}
+        folderNames={folderNames}
+      />
+    </>
+  );
+}

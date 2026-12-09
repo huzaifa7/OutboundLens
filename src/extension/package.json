@@ -30,6 +30,10 @@
       {
         "command": "outboundLens.open",
         "title": "OutboundLens: Open"
+      },
+      {
+        "command": "outboundLens.scan",
+        "title": "OutboundLens: Scan Workspace"
       }
     ],
     "configuration": {

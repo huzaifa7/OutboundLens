@@ -1,0 +1,152 @@
+import type {
+  ConfigurationFinding,
+  Diagnostic,
+  ScanResultsPayload,
+  ScanStatusPayload,
+} from '@outboundlens/contracts';
+import type { ScanHandlers, ScanOutcome } from '../analyzer/analyzer-client.ts';
+import { analyzerDiagnostic } from '../analyzer/diagnostics.ts';
+import type { Logger } from '../logging/logger.ts';
+
+/** The most folders one scan request can carry (analyzer-request.schema.json). */
+const MAX_FOLDERS = 50;
+
+export interface ScanFolder {
+  name: string;
+  /** Absolute path. Sent to the analyzer only: never to the Webview or the log. */
+  path: string;
+}
+
+export interface ScanControllerDeps {
+  analyzer: {
+    scan(folderPaths: string[], handlers: ScanHandlers, signal: AbortSignal): Promise<ScanOutcome>;
+  };
+  workspaceFolders: () => readonly ScanFolder[];
+  logger: Logger;
+  /** Shows a failed scan to the user. */
+  onDiagnostic?: (diagnostic: Diagnostic) => void;
+}
+
+export interface ScanListener {
+  status(payload: ScanStatusPayload): void;
+  results(payload: ScanResultsPayload): void;
+}
+
+/**
+ * Owns the scan state (data-model.md ScanState) and the last result. Both are held in memory only:
+ * nothing about a scan is written to editor or Webview storage (FR-016).
+ */
+export class ScanController {
+  private readonly deps: ScanControllerDeps;
+  private readonly listeners = new Set<ScanListener>();
+  private current: ScanStatusPayload = { state: 'idle' };
+  private findings: ConfigurationFinding[] = [];
+  private diagnostics: Diagnostic[] = [];
+  private folderNames: string[] = [];
+  private running: { done: Promise<void>; abort: AbortController } | undefined;
+
+  constructor(deps: ScanControllerDeps) {
+    this.deps = deps;
+  }
+
+  status(): ScanStatusPayload {
+    return this.current;
+  }
+
+  /** Everything held, as a message that replaces what the Webview shows. */
+  results(): ScanResultsPayload {
+    return {
+      reset: true,
+      findings: [...this.findings],
+      diagnostics: [...this.diagnostics],
+      folderNames: [...this.folderNames],
+    };
+  }
+
+  subscribe(listener: ScanListener): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  /** Scans all workspace folders; resolves when the scan ends. While one runs, joins it. */
+  start(): Promise<void> {
+    if (this.running) {
+      this.publishStatus(this.current);
+      return this.running.done;
+    }
+    const folders = this.deps.workspaceFolders().slice(0, MAX_FOLDERS);
+    this.findings = [];
+    this.diagnostics = [];
+    this.folderNames = folders.map((f) => f.name);
+    if (folders.length === 0) {
+      this.publishStatus({ state: 'no_workspace' });
+      this.publishResults(this.results());
+      return Promise.resolve();
+    }
+
+    const abort = new AbortController();
+    this.publishStatus({ state: 'running' });
+    this.publishResults(this.results());
+    const done = this.run(
+      folders.map((f) => f.path),
+      abort.signal,
+    );
+    this.running = { done, abort };
+    return done;
+  }
+
+  private async run(paths: string[], signal: AbortSignal): Promise<void> {
+    let outcome: ScanOutcome;
+    try {
+      outcome = await this.deps.analyzer.scan(
+        paths,
+        {
+          progress: (progress) => {
+            this.publishStatus({ state: 'running', progress });
+          },
+          batch: ({ findings, diagnostics }) => {
+            this.findings.push(...findings);
+            this.diagnostics.push(...diagnostics);
+            this.publishResults({
+              reset: false,
+              findings,
+              diagnostics,
+              folderNames: [...this.folderNames],
+            });
+          },
+        },
+        signal,
+      );
+    } catch (error) {
+      this.deps.logger.error('scan.unexpected_error', {
+        errorType: error instanceof Error ? error.name : typeof error,
+      });
+      outcome = { kind: 'failed', diagnostic: analyzerDiagnostic('analyzer.exit_nonzero') };
+    }
+
+    this.running = undefined;
+    switch (outcome.kind) {
+      case 'completed':
+        this.publishStatus({ state: outcome.summary.state, summary: outcome.summary });
+        break;
+      case 'cancelled':
+        this.publishStatus({ state: 'cancelled' });
+        break;
+      case 'failed':
+        this.publishStatus({ state: 'failed', diagnostic: outcome.diagnostic });
+        this.deps.onDiagnostic?.(outcome.diagnostic);
+        break;
+    }
+  }
+
+  private publishStatus(payload: ScanStatusPayload): void {
+    this.current = payload;
+    for (const listener of this.listeners) listener.status(payload);
+  }
+
+  private publishResults(payload: ScanResultsPayload): void {
+    for (const listener of this.listeners) listener.results(payload);
+  }
+}

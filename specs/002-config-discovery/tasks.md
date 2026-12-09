@@ -83,18 +83,18 @@
 
 ### Extension host
 
-- [ ] T028 [P] [US1] Write failing tests in `tests/extension-unit/analyzer-scan.test.ts` (using `fakes/fake-child.ts`) for every row of the "Host behaviour" table in `contracts/analyzer-scan-protocol.md` except cancel and timeouts
-- [ ] T029 [P] [US1] Write failing tests in `tests/extension-unit/scan-controller.test.ts` for the data-model.md `ScanState` transitions, single running scan, no-workspace state, and resending held results; extend `tests/extension-unit/message-router.test.ts` for the two new Webview-to-host types
-- [ ] T030 [US1] Add `scan()` to `src/extension/src/analyzer/analyzer-client.ts`: send folder paths, validate each notification and the response, check summary counts, never log line contents or paths
-- [ ] T031 [US1] Create `src/extension/src/scan/scan-controller.ts` holding the scan state and results in memory only
-- [ ] T032 [US1] Route the new messages in `src/extension/src/panel/message-router.ts` and `panel/host-session.ts`, resending status and results on `webview/ready`
-- [ ] T033 [US1] Register `outboundLens.scan` ("OutboundLens: Scan Workspace") in `src/extension/package.json` and `src/extension/src/extension.ts`; it opens the panel and starts a scan of all workspace folders; expose what the editor tests need in `src/extension/src/test-api.ts`
+- [X] T028 [P] [US1] Write failing tests in `tests/extension-unit/analyzer-scan.test.ts` (using `fakes/fake-child.ts`) for every row of the "Host behaviour" table in `contracts/analyzer-scan-protocol.md` except cancel and timeouts
+- [X] T029 [P] [US1] Write failing tests in `tests/extension-unit/scan-controller.test.ts` for the data-model.md `ScanState` transitions, single running scan, no-workspace state, and resending held results; extend `tests/extension-unit/message-router.test.ts` for the two new Webview-to-host types
+- [X] T030 [US1] Add `scan()` to `src/extension/src/analyzer/analyzer-client.ts`: send folder paths, validate each notification and the response, check summary counts, never log line contents or paths
+- [X] T031 [US1] Create `src/extension/src/scan/scan-controller.ts` holding the scan state and results in memory only
+- [X] T032 [US1] Route the new messages in `src/extension/src/panel/message-router.ts` and `panel/host-session.ts`, resending status and results on `webview/ready`
+- [X] T033 [US1] Register `outboundLens.scan` ("OutboundLens: Scan Workspace") in `src/extension/package.json` and `src/extension/src/extension.ts`; it opens the panel and starts a scan of all workspace folders; expose what the editor tests need in `src/extension/src/test-api.ts`
 
 ### Results view
 
-- [ ] T034 [US1] Write failing tests in `tests/webview-unit/results-list.test.tsx` per "Results view" in `contracts/webview-scan-messages.md`: sections with counts, all finding fields, "Local" and status as text, folder name only with several folders, repository text rendered as text, keyboard operation, polite announcements
-- [ ] T035 [US1] Create `src/webview/src/results/ResultsList.tsx`, update `src/webview/src/App.tsx` (Scan button, scan states; replace the walking-skeleton subtitle) and `src/webview/src/styles.css` (VS Code theme variables only); keep existing `App.test.tsx` behaviour passing
-- [ ] T036 [US1] Write `tests/extension-integration/scan.test.ts`: open the fixture, run the command, assert the expected findings reach the panel; add the fixture as the launch folder for that suite in `.vscode-test.mjs` without breaking the existing suites
+- [X] T034 [US1] Write failing tests in `tests/webview-unit/results-list.test.tsx` per "Results view" in `contracts/webview-scan-messages.md`: sections with counts, all finding fields, "Local" and status as text, folder name only with several folders, repository text rendered as text, keyboard operation, polite announcements
+- [X] T035 [US1] Create `src/webview/src/results/ResultsList.tsx`, update `src/webview/src/App.tsx` (Scan button, scan states; replace the walking-skeleton subtitle) and `src/webview/src/styles.css` (VS Code theme variables only); keep existing `App.test.tsx` behaviour passing
+- [X] T036 [US1] Write `tests/extension-integration/scan.test.ts`: open the fixture, run the command, assert the expected findings reach the panel; add the fixture as the launch folder for that suite in `.vscode-test.mjs` without breaking the existing suites
 
 **Checkpoint**: Scanning the fixture from the editor lists every expected dependency, all values shown as `***`.
 

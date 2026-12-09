@@ -1,0 +1,17 @@
+{
+  "id": "0123456789abcdef0123456789abcdef",
+  "status": "confirmed",
+  "kind": "connection_string",
+  "label": "orders-db.invalid/Orders",
+  "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+  "location": {
+    "filePath": "src/Api/appsettings.json",
+    "line": 4,
+    "column": 5
+  },
+  "workspaceFolder": 0,
+  "configKeyPath": "ConnectionStrings:OrdersDb",
+  "isLocal": false,
+  "isGitIgnored": false,
+  "rawValue": "x"
+}

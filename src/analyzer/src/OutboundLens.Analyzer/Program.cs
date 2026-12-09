@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
+using OutboundLens.Analyzer.Configuration;
 using OutboundLens.Analyzer.Core;
 using OutboundLens.Analyzer.Core.Handlers;
 using OutboundLens.Analyzer.Core.Protocol;
@@ -8,7 +9,7 @@ namespace OutboundLens.Analyzer;
 
 /// <summary>
 /// The analyzer process (contracts/analyzer-protocol.md): UTF-8 request lines on stdin, one response line per
-/// request on stdout and nothing else there, JSON-lines logs on stderr. Exits 0 when stdin closes. Reads no
+/// request on stdout (preceded for a scan by notification lines) and nothing else there, JSON-lines logs on stderr. Exits 0 when stdin closes. Reads no
 /// environment variables and takes no arguments.
 /// </summary>
 internal static class Program
@@ -27,7 +28,15 @@ internal static class Program
             var health = new HealthHandler(analyzerVersion, Environment.Version.ToString());
             var dispatcher = new RequestDispatcher(
                 health.Handle,
-                ex => logger.Error("request.unhandled_exception", ("exceptionType", ex.GetType().FullName), ("stackTrace", ex.StackTrace)));
+                ex => logger.Error("request.unhandled_exception", ("exceptionType", ex.GetType().FullName), ("stackTrace", ex.StackTrace)),
+                new ConfigurationScanner());
+
+            void WriteLine(byte[] bytes)
+            {
+                stdout.Write(bytes);
+                stdout.WriteByte((byte)'\n');
+                stdout.Flush();
+            }
 
             var handled = 0;
             await foreach (var line in LineReader.ReadLinesAsync(stdin, RequestDispatcher.MaxLineBytes).ConfigureAwait(false))
@@ -38,17 +47,19 @@ internal static class Program
                 }
 
                 var started = Stopwatch.GetTimestamp();
-                var response = line.Oversize ? RequestDispatcher.OversizeLine() : dispatcher.Dispatch(line.Bytes.Span);
-                var bytes = ProtocolSerializer.SerializeToUtf8(response);
-                await stdout.WriteAsync(bytes).ConfigureAwait(false);
-                stdout.WriteByte((byte)'\n');
-                await stdout.FlushAsync().ConfigureAwait(false);
+                var response = line.Oversize
+                    ? RequestDispatcher.OversizeLine()
+                    : dispatcher.Dispatch(line.Bytes.Span, notification => WriteLine(ProtocolSerializer.SerializeToUtf8(notification)));
+                WriteLine(ProtocolSerializer.SerializeToUtf8(response));
                 handled++;
 
+                var scan = response.Result as ScanSummary;
                 logger.Info(
                     "request.handled",
                     ("outcome", response.Error is null ? "result" : "error"),
                     ("errorCode", response.Error?.Code),
+                    ("findings", scan?.FindingCount),
+                    ("diagnostics", scan?.DiagnosticCount),
                     ("durationMs", Stopwatch.GetElapsedTime(started).TotalMilliseconds));
             }
 

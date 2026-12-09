@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:outboundlens:schema:scan-summary:v1",
+  "title": "ScanSummary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "state",
+    "configFilesFound",
+    "filesAnalysed",
+    "filesSkipped",
+    "filesFailed",
+    "findingCount",
+    "diagnosticCount",
+    "durationMs"
+  ],
+  "properties": {
+    "state": {
+      "type": "string",
+      "enum": ["complete", "partial"]
+    },
+    "configFilesFound": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "filesAnalysed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "filesSkipped": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "filesFailed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "findingCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "diagnosticCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "description": "The final result of a configuration scan."
+}

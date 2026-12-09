@@ -1,0 +1,12 @@
+{
+  "protocolVersion": "1.1",
+  "type": "host/scanStatus",
+  "payload": {
+    "state": "running",
+    "progress": {
+      "directoriesVisited": 120,
+      "filesAnalysed": 14,
+      "findingsSoFar": 31
+    }
+  }
+}

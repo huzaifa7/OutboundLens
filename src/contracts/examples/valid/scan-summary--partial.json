@@ -1,0 +1,10 @@
+{
+  "state": "partial",
+  "configFilesFound": 3,
+  "filesAnalysed": 2,
+  "filesSkipped": 0,
+  "filesFailed": 1,
+  "findingCount": 4,
+  "diagnosticCount": 1,
+  "durationMs": 120
+}

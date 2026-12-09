@@ -13,12 +13,12 @@ public sealed record AnalyzerResponse
     public required string? Id { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public HealthResult? Result { get; init; }
+    public AnalyzerResult? Result { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AnalyzerError? Error { get; init; }
 
-    public static AnalyzerResponse Success(string id, HealthResult result) =>
+    public static AnalyzerResponse Success(string id, AnalyzerResult result) =>
         new() { ProtocolVersion = ProtocolVersions.Current, Id = id, Result = result };
 
     public static AnalyzerResponse Failure(string? id, string code, string message, AnalyzerErrorData? data = null) =>

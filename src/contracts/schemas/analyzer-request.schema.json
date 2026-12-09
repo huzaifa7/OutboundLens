@@ -2,30 +2,92 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:outboundlens:schema:analyzer-request:v1",
   "title": "AnalyzerRequest",
-  "description": "Host → analyzer request (contracts/analyzer-protocol.md).",
-  "type": "object",
-  "additionalProperties": false,
-  "required": ["protocolVersion", "id", "method", "params"],
-  "properties": {
-    "protocolVersion": {
-      "type": "string",
-      "pattern": "^\\d+\\.\\d+$",
-      "description": "MAJOR.MINOR protocol version (research R4)."
+  "description": "Host → analyzer request (contracts/analyzer-protocol.md), a discriminated union on method.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/HealthRequest"
     },
-    "id": {
-      "type": "string",
-      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-    },
-    "method": {
-      "type": "string",
-      "enum": ["health"]
-    },
-    "params": {
-      "title": "HealthParams",
+    {
+      "$ref": "#/$defs/ScanConfigurationRequest"
+    }
+  ],
+  "$defs": {
+    "HealthRequest": {
+      "title": "HealthRequest",
       "type": "object",
       "additionalProperties": false,
-      "properties": {},
-      "description": "Empty for health."
+      "required": ["protocolVersion", "id", "method", "params"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "method": {
+          "type": "string",
+          "const": "health"
+        },
+        "params": {
+          "title": "HealthParams",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {},
+          "description": "Empty for health."
+        }
+      }
+    },
+    "ScanConfigurationRequest": {
+      "title": "ScanConfigurationRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "id", "method", "params"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "method": {
+          "type": "string",
+          "const": "scanConfiguration"
+        },
+        "params": {
+          "title": "ScanParams",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["workspaceFolders"],
+          "properties": {
+            "workspaceFolders": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "title": "ScanWorkspaceFolder",
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path"],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "pattern": "^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)",
+                    "description": "Absolute local directory path: the only absolute path in any contract. Never logged."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

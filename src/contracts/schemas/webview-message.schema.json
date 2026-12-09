@@ -18,6 +18,18 @@
     },
     {
       "$ref": "#/$defs/HostAnalyzerHealth"
+    },
+    {
+      "$ref": "#/$defs/WebviewRequestScan"
+    },
+    {
+      "$ref": "#/$defs/WebviewCancelScan"
+    },
+    {
+      "$ref": "#/$defs/HostScanStatus"
+    },
+    {
+      "$ref": "#/$defs/HostScanResults"
     }
   ],
   "$defs": {
@@ -186,6 +198,144 @@
               }
             }
           ]
+        }
+      }
+    },
+    "WebviewRequestScan": {
+      "title": "WebviewRequestScan",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "type", "payload"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "type": {
+          "type": "string",
+          "const": "webview/requestScan"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    "WebviewCancelScan": {
+      "title": "WebviewCancelScan",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "type", "payload"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "type": {
+          "type": "string",
+          "const": "webview/cancelScan"
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        }
+      }
+    },
+    "HostScanStatus": {
+      "title": "HostScanStatus",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "type", "payload"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "type": {
+          "type": "string",
+          "const": "host/scanStatus"
+        },
+        "payload": {
+          "title": "ScanStatusPayload",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state"],
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "idle",
+                "running",
+                "complete",
+                "partial",
+                "cancelled",
+                "failed",
+                "no_workspace"
+              ]
+            },
+            "progress": {
+              "$ref": "urn:outboundlens:schema:analyzer-notification:v1#/$defs/ScanProgress"
+            },
+            "summary": {
+              "$ref": "urn:outboundlens:schema:scan-summary:v1"
+            },
+            "diagnostic": {
+              "$ref": "urn:outboundlens:schema:diagnostic:v1"
+            }
+          }
+        }
+      }
+    },
+    "HostScanResults": {
+      "title": "HostScanResults",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "type", "payload"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "type": {
+          "type": "string",
+          "const": "host/scanResults"
+        },
+        "payload": {
+          "title": "ScanResultsPayload",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reset", "findings", "diagnostics", "folderNames"],
+          "properties": {
+            "reset": {
+              "type": "boolean"
+            },
+            "findings": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:outboundlens:schema:configuration-finding:v1"
+              }
+            },
+            "diagnostics": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:outboundlens:schema:diagnostic:v1"
+              }
+            },
+            "folderNames": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "maxLength": 255
+              }
+            }
+          }
         }
       }
     }

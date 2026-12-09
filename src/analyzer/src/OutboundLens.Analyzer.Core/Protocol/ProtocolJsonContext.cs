@@ -16,9 +16,15 @@ namespace OutboundLens.Analyzer.Core.Protocol;
     WriteIndented = false)]
 [JsonSerializable(typeof(AnalyzerRequest))]
 [JsonSerializable(typeof(AnalyzerResponse))]
+[JsonSerializable(typeof(AnalyzerNotification))]
+[JsonSerializable(typeof(HealthResult))]
+[JsonSerializable(typeof(ScanSummary))]
+[JsonSerializable(typeof(ScanRequestParams))]
+[JsonSerializable(typeof(ConfigurationFinding))]
+[JsonSerializable(typeof(Diagnostic))]
 public sealed partial class ProtocolJsonContext : JsonSerializerContext;
 
-/// <summary>Writes responses as single UTF-8 lines (without the terminating newline).</summary>
+/// <summary>Writes responses and notifications as single UTF-8 lines (without the terminating newline).</summary>
 public static class ProtocolSerializer
 {
     public static byte[] SerializeToUtf8(AnalyzerResponse response) =>
@@ -26,4 +32,10 @@ public static class ProtocolSerializer
 
     public static string SerializeToString(AnalyzerResponse response) =>
         JsonSerializer.Serialize(response, ProtocolJsonContext.Default.AnalyzerResponse);
+
+    public static byte[] SerializeToUtf8(AnalyzerNotification notification) =>
+        JsonSerializer.SerializeToUtf8Bytes(notification, ProtocolJsonContext.Default.AnalyzerNotification);
+
+    public static string SerializeToString(AnalyzerNotification notification) =>
+        JsonSerializer.Serialize(notification, ProtocolJsonContext.Default.AnalyzerNotification);
 }

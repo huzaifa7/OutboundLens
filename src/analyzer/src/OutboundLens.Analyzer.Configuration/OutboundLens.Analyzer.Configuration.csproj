@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Configuration discovery (Feature 1): the only analyzer code that reads workspace files. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>OutboundLens.Analyzer.Configuration</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OutboundLens.Analyzer.Core/OutboundLens.Analyzer.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="OutboundLens.Analyzer.UnitTests" />
+  </ItemGroup>
+</Project>

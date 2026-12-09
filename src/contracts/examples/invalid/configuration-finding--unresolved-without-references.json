@@ -1,0 +1,17 @@
+{
+  "id": "0123456789abcdef0123456789abcdef",
+  "status": "unresolved",
+  "kind": "unknown",
+  "label": "BaseUrl",
+  "maskedValue": "***",
+  "location": {
+    "filePath": "src/Api/appsettings.json",
+    "line": 4,
+    "column": 5
+  },
+  "workspaceFolder": 0,
+  "configKeyPath": "OrdersApi:BaseUrl",
+  "isLocal": false,
+  "isGitIgnored": false,
+  "environmentVariant": "Production"
+}

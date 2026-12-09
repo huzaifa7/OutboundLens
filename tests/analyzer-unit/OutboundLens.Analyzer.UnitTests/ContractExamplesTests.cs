@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using OutboundLens.Analyzer.Core;
 using OutboundLens.Analyzer.Core.Handlers;
 using OutboundLens.Analyzer.Core.Protocol;
+using OutboundLens.Analyzer.Core.Scanning;
 using OutboundLens.Analyzer.Tests.Shared;
 
 namespace OutboundLens.Analyzer.UnitTests;
@@ -16,7 +17,22 @@ public sealed class ContractExamplesTests
 {
     private static readonly string[] _rejectionCodes = [ErrorCodes.ParseError, ErrorCodes.InvalidRequest, ErrorCodes.MethodNotFound];
 
-    private static readonly RequestDispatcher _dispatcher = new(new HealthHandler("0.1.0", Environment.Version.ToString()).Handle);
+    private static readonly RequestDispatcher _dispatcher = new(new HealthHandler("0.1.0", Environment.Version.ToString()).Handle, onUnhandled: null, new EmptyScanner());
+
+    private sealed class EmptyScanner : IConfigurationScanner
+    {
+        public ScanSummary Scan(IReadOnlyList<string> workspaceFolders, IScanSink sink, CancellationToken cancellationToken) => new()
+        {
+            State = "complete",
+            ConfigFilesFound = 0,
+            FilesAnalysed = 0,
+            FilesSkipped = 0,
+            FilesFailed = 0,
+            FindingCount = 0,
+            DiagnosticCount = 0,
+            DurationMs = 0,
+        };
+    }
 
     public static TheoryData<string, string> ValidRequests() => ToTheory(RepoPaths.ExampleLines("valid", "analyzer-request"));
 

@@ -13,5 +13,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../OutboundLens.Analyzer.Core/OutboundLens.Analyzer.Core.csproj" />
+    <ProjectReference Include="../OutboundLens.Analyzer.Configuration/OutboundLens.Analyzer.Configuration.csproj" />
   </ItemGroup>
 </Project>

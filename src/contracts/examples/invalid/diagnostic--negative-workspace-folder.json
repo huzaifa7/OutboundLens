@@ -1,0 +1,12 @@
+{
+  "code": "scan.file_malformed",
+  "severity": "warning",
+  "message": "The file is not valid JSON.",
+  "source": "analyzer",
+  "location": {
+    "filePath": "appsettings.Broken.json",
+    "line": 2,
+    "column": 1
+  },
+  "workspaceFolder": -1
+}

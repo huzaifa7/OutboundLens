@@ -11,6 +11,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/analyzer/src/OutboundLens.Analyzer.Core/OutboundLens.Analyzer.Core.csproj" />
+    <ProjectReference Include="../../../src/analyzer/src/OutboundLens.Analyzer.Configuration/OutboundLens.Analyzer.Configuration.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../analyzer-shared/*.cs" Link="Shared/%(Filename)%(Extension)" />

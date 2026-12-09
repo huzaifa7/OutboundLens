@@ -154,6 +154,10 @@ export class AnalyzerClient {
           abort('analyzer.protocol_mismatch', `analyzer_error:${response.error.code}`);
           return;
         }
+        if (!response.result || !('analyzerVersion' in response.result)) {
+          abort('analyzer.malformed_output', 'wrong_result');
+          return;
+        }
         result = response.result;
       };
 

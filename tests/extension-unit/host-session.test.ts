@@ -69,7 +69,7 @@ describe('HostSession', () => {
     });
 
     session.pong({
-      protocolVersion: '1.0',
+      protocolVersion: '1.1',
       type: 'webview/pong',
       requestId: ID,
       payload: { nonce: 'wrong-wrong-wrong-wrong' },
@@ -78,7 +78,7 @@ describe('HostSession', () => {
       logs.some((l) => l.startsWith('webview.message_rejected') && l.includes('pong_mismatch')),
     ).toBe(true);
     session.pong({
-      protocolVersion: '1.0',
+      protocolVersion: '1.1',
       type: 'webview/pong',
       requestId: ID,
       payload: ping.payload,
@@ -90,14 +90,14 @@ describe('HostSession', () => {
   it('answers a health request with a validated host/analyzerHealth carrying its requestId', async () => {
     const { session, posted } = setup();
     await session.checkAnalyzerHealth({
-      protocolVersion: '1.0',
+      protocolVersion: '1.1',
       type: 'webview/requestAnalyzerHealth',
       requestId: ID,
       payload: {},
     });
     const message = session.lastAnalyzerHealth();
     expect(message).toEqual({
-      protocolVersion: '1.0',
+      protocolVersion: '1.1',
       type: 'host/analyzerHealth',
       requestId: ID,
       payload: { state: 'ok', health },
@@ -115,7 +115,7 @@ describe('HostSession', () => {
     };
     const { session, onDiagnostic } = setup({ ok: false, diagnostic });
     await session.checkAnalyzerHealth({
-      protocolVersion: '1.0',
+      protocolVersion: '1.1',
       type: 'webview/requestAnalyzerHealth',
       payload: {},
     });

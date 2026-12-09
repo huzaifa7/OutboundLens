@@ -2,19 +2,25 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using OutboundLens.Analyzer.Core.Protocol;
+using OutboundLens.Analyzer.Core.Scanning;
 
 namespace OutboundLens.Analyzer.Core;
 
 /// <summary>
-/// Turns one request line into exactly one response (contracts/analyzer-protocol.md). Error messages are
-/// fixed text: nothing from the request except a well-formed UUID <c>id</c> is ever copied into a response.
+/// Turns one request line into exactly one response (contracts/analyzer-protocol.md), preceded for a scan by
+/// notifications. Error messages are fixed text: nothing from the request except a well-formed UUID <c>id</c>
+/// is ever copied into a response.
 /// </summary>
-public sealed partial class RequestDispatcher(Func<HealthResult> health, Action<Exception>? onUnhandled = null)
+public sealed partial class RequestDispatcher(
+    Func<HealthResult> health,
+    Action<Exception>? onUnhandled = null,
+    IConfigurationScanner? scanner = null)
 {
     /// <summary>The longest accepted request line, in UTF-8 bytes, excluding the line terminator.</summary>
     public const int MaxLineBytes = 1024 * 1024;
 
     public const string HealthMethod = "health";
+    public const string ScanConfigurationMethod = "scanConfiguration";
 
     private static class Messages
     {
@@ -32,10 +38,14 @@ public sealed partial class RequestDispatcher(Func<HealthResult> health, Action<
     [GeneratedRegex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\z", RegexOptions.CultureInvariant)]
     private static partial Regex UuidPattern();
 
+    [GeneratedRegex("^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)", RegexOptions.CultureInvariant)]
+    private static partial Regex AbsolutePathPattern();
+
     /// <summary>The response to a line longer than <see cref="MaxLineBytes"/>, which is never parsed.</summary>
     public static AnalyzerResponse OversizeLine() => AnalyzerResponse.Failure(null, ErrorCodes.InvalidRequest, Messages.Oversize);
 
-    public AnalyzerResponse Dispatch(ReadOnlySpan<byte> utf8Line)
+    /// <summary>Handles one request line. A scan's notifications go to <paramref name="notify"/> before this returns.</summary>
+    public AnalyzerResponse Dispatch(ReadOnlySpan<byte> utf8Line, Action<AnalyzerNotification>? notify = null)
     {
         if (utf8Line.Length > MaxLineBytes)
         {
@@ -64,7 +74,7 @@ public sealed partial class RequestDispatcher(Func<HealthResult> health, Action<
                 }
 
                 id = ReadableId(root);
-                return Dispatch(root, id);
+                return Dispatch(root, id, notify ?? (_ => { }));
             }
         }
 #pragma warning disable CA1031 // Any failure must become an internal_error response, never a crash.
@@ -76,7 +86,7 @@ public sealed partial class RequestDispatcher(Func<HealthResult> health, Action<
         }
     }
 
-    private AnalyzerResponse Dispatch(JsonElement root, string? id)
+    private AnalyzerResponse Dispatch(JsonElement root, string? id, Action<AnalyzerNotification> notify)
     {
         AnalyzerRequest? request;
         try
@@ -102,6 +112,11 @@ public sealed partial class RequestDispatcher(Func<HealthResult> health, Action<
                 new AnalyzerErrorData { SupportedVersions = ProtocolVersions.Supported });
         }
 
+        if (scanner is not null && string.Equals(request.Method, ScanConfigurationMethod, StringComparison.Ordinal))
+        {
+            return Scan(scanner, request.Params, id, notify);
+        }
+
         if (!string.Equals(request.Method, HealthMethod, StringComparison.Ordinal))
         {
             return AnalyzerResponse.Failure(id, ErrorCodes.MethodNotFound, Messages.MethodNotFound);
@@ -113,6 +128,52 @@ public sealed partial class RequestDispatcher(Func<HealthResult> health, Action<
         }
 
         return AnalyzerResponse.Success(id, health());
+    }
+
+    private static AnalyzerResponse Scan(IConfigurationScanner scanner, JsonElement @params, string id, Action<AnalyzerNotification> notify)
+    {
+        var folders = ReadFolders(@params);
+        if (folders is null)
+        {
+            return Invalid(id);
+        }
+
+        var sink = new BatchingScanSink(id, notify);
+        var summary = scanner.Scan(folders, sink, CancellationToken.None);
+        sink.Flush();
+        return AnalyzerResponse.Success(id, summary with { FindingCount = sink.FindingCount, DiagnosticCount = sink.DiagnosticCount });
+    }
+
+    /// <summary>The folder paths of a scan request, or null if the params do not match the schema.</summary>
+    private static List<string>? ReadFolders(JsonElement @params)
+    {
+        ScanRequestParams? parsed;
+        try
+        {
+            parsed = @params.Deserialize(ProtocolJsonContext.Default.ScanRequestParams);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+
+        if (parsed is null || parsed.WorkspaceFolders.Count is 0 or > ScanRequestParams.MaxFolders)
+        {
+            return null;
+        }
+
+        var paths = new List<string>(parsed.WorkspaceFolders.Count);
+        foreach (var folder in parsed.WorkspaceFolders)
+        {
+            if (folder is null || folder.Path.Length > ScanRequestParams.MaxPathLength || !AbsolutePathPattern().IsMatch(folder.Path))
+            {
+                return null;
+            }
+
+            paths.Add(folder.Path);
+        }
+
+        return paths;
     }
 
     private static AnalyzerResponse Invalid(string? id) => AnalyzerResponse.Failure(id, ErrorCodes.InvalidRequest, Messages.InvalidRequest);

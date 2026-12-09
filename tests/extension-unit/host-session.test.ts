@@ -6,6 +6,7 @@ import {
   type WebviewMessage,
 } from '@outboundlens/contracts';
 import { HostSession } from '../../src/extension/src/panel/host-session.ts';
+import { ScanController } from '../../src/extension/src/scan/scan-controller.ts';
 import type { HealthOutcome } from '../../src/extension/src/analyzer/analyzer-client.ts';
 import { Logger } from '../../src/extension/src/logging/logger.ts';
 import { createRedactor } from '../../src/extension/src/logging/redactor.ts';
@@ -27,12 +28,25 @@ function setup(outcome: HealthOutcome = { ok: true, health, durationMs: 5 }) {
   };
   const posted: WebviewMessage[] = [];
   const onDiagnostic = vi.fn();
+  const logger = new Logger(
+    { trace: push, debug: push, info: push, warn: push, error: push },
+    createRedactor(),
+  );
+  const scanned: string[][] = [];
+  const scan = new ScanController({
+    analyzer: {
+      scan: (paths) => {
+        scanned.push(paths);
+        return new Promise(() => undefined);
+      },
+    },
+    workspaceFolders: () => [{ name: 'shop', path: '/work/shop' }],
+    logger,
+  });
   const session = new HostSession({
     analyzer: { health: () => Promise.resolve(outcome) },
-    logger: new Logger(
-      { trace: push, debug: push, info: push, warn: push, error: push },
-      createRedactor(),
-    ),
+    scan,
+    logger,
     onDiagnostic,
     newId: () => ID,
     newNonce: () => 'nonce-nonce-nonce-nonce',
@@ -40,10 +54,39 @@ function setup(outcome: HealthOutcome = { ok: true, health, durationMs: 5 }) {
   session.attach((message) => {
     posted.push(message);
   });
-  return { session, posted, logs, onDiagnostic };
+  return { session, posted, logs, onDiagnostic, scan, scanned };
 }
 
 describe('HostSession', () => {
+  it('sends the scan status and held results each time the Webview is ready', () => {
+    const { session, posted } = setup();
+
+    session.ready();
+    session.ready();
+
+    expect(posted.map((m) => m.type)).toEqual([
+      'host/scanStatus',
+      'host/scanResults',
+      'host/scanStatus',
+      'host/scanResults',
+    ]);
+    expect(posted.every((m) => validateWebviewMessage(m))).toBe(true);
+  });
+
+  it('starts a scan on request and posts its state without sending paths', () => {
+    const { session, posted, scanned } = setup();
+
+    session.requestScan();
+
+    expect(scanned).toEqual([['/work/shop']]);
+    expect(posted[0]).toMatchObject({ type: 'host/scanStatus', payload: { state: 'running' } });
+    expect(posted[1]).toMatchObject({
+      type: 'host/scanResults',
+      payload: { reset: true, folderNames: ['shop'] },
+    });
+    expect(JSON.stringify(posted)).not.toContain('/work/shop');
+  });
+
   it('resolves whenReady after webview/ready', async () => {
     const { session } = setup();
     let ready = false;
@@ -69,7 +112,7 @@ describe('HostSession', () => {
     });
 
     session.pong({
-      protocolVersion: '1.0',
+      protocolVersion: '1.1',
       type: 'webview/pong',
       requestId: ID,
       payload: { nonce: 'wrong-wrong-wrong-wrong' },
@@ -78,7 +121,7 @@ describe('HostSession', () => {
       logs.some((l) => l.startsWith('webview.message_rejected') && l.includes('pong_mismatch')),
     ).toBe(true);
     session.pong({
-      protocolVersion: '1.0',
+      protocolVersion: '1.1',
       type: 'webview/pong',
       requestId: ID,
       payload: ping.payload,
@@ -90,14 +133,14 @@ describe('HostSession', () => {
   it('answers a health request with a validated host/analyzerHealth carrying its requestId', async () => {
     const { session, posted } = setup();
     await session.checkAnalyzerHealth({
-      protocolVersion: '1.0',
+      protocolVersion: '1.1',
       type: 'webview/requestAnalyzerHealth',
       requestId: ID,
       payload: {},
     });
     const message = session.lastAnalyzerHealth();
     expect(message).toEqual({
-      protocolVersion: '1.0',
+      protocolVersion: '1.1',
       type: 'host/analyzerHealth',
       requestId: ID,
       payload: { state: 'ok', health },
@@ -115,7 +158,7 @@ describe('HostSession', () => {
     };
     const { session, onDiagnostic } = setup({ ok: false, diagnostic });
     await session.checkAnalyzerHealth({
-      protocolVersion: '1.0',
+      protocolVersion: '1.1',
       type: 'webview/requestAnalyzerHealth',
       payload: {},
     });

@@ -1,0 +1,14 @@
+{
+  "protocolVersion": "1.1",
+  "id": "6f1c2b4e-8a1d-4a53-9a0e-2d6f0e7b9c11",
+  "result": {
+    "state": "partial",
+    "configFilesFound": 3,
+    "filesAnalysed": 2,
+    "filesSkipped": 0,
+    "filesFailed": 1,
+    "findingCount": 4,
+    "diagnosticCount": 1,
+    "durationMs": 120
+  }
+}

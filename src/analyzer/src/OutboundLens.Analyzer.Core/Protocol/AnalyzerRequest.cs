@@ -14,6 +14,6 @@ public sealed record AnalyzerRequest
     /// <summary>Kept as a string so an unknown method is reported as method_not_found, not invalid_request.</summary>
     public required string Method { get; init; }
 
-    /// <summary>Method parameters; <c>{}</c> for health. Checked per method by the dispatcher.</summary>
+    /// <summary>Method parameters; <c>{}</c> for health, <see cref="ScanRequestParams"/> for a scan. Checked per method by the dispatcher.</summary>
     public required JsonElement Params { get; init; }
 }

@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PROTOCOL_VERSION } from '@outboundlens/contracts';
 import type { Bridge } from './bridge.ts';
+import { ResultsList } from './results/ResultsList.tsx';
+import { announcement, NOT_SCANNED, progressText, withResults } from './results/scan-state.ts';
 
 type Status =
   | { kind: 'idle' }
@@ -22,11 +24,14 @@ function statusText(status: Status): string {
 }
 
 /**
- * The F0 walking-skeleton UI. All text is rendered as React text nodes (no raw HTML), styling uses
- * VS Code theme variables only, and status changes are announced politely.
+ * The OutboundLens panel: an analyzer check and a configuration scan with its results. All text is
+ * rendered as React text nodes (no raw HTML), styling uses VS Code theme variables only, and status
+ * changes are announced politely.
  */
 export function App({ bridge }: { bridge: Bridge }) {
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  const [scan, setScan] = useState(NOT_SCANNED);
+  const scanButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const unsubscribe = bridge.subscribe((message) => {
@@ -37,6 +42,16 @@ export function App({ bridge }: { bridge: Bridge }) {
           requestId: message.requestId,
           payload: { nonce: message.payload.nonce },
         });
+        return;
+      }
+      if (message.type === 'host/scanStatus') {
+        const { payload } = message;
+        setScan((view) => ({ ...view, status: payload }));
+        return;
+      }
+      if (message.type === 'host/scanResults') {
+        const { payload } = message;
+        setScan((view) => withResults(view, payload));
         return;
       }
       const { payload } = message;
@@ -64,10 +79,24 @@ export function App({ bridge }: { bridge: Bridge }) {
     });
   };
 
+  const scanning = scan.status.state === 'running';
+  const startScan = (): void => {
+    if (scanning) return;
+    bridge.send({ protocolVersion: PROTOCOL_VERSION, type: 'webview/requestScan', payload: {} });
+  };
+  const cancelScan = (): void => {
+    bridge.send({ protocolVersion: PROTOCOL_VERSION, type: 'webview/cancelScan', payload: {} });
+    // The Cancel button disappears when the scan ends, which would drop focus out of the panel.
+    scanButton.current?.focus();
+  };
+  const progress = progressText(scan);
+
   return (
     <main className="app">
       <h1>OutboundLens</h1>
-      <p className="subtitle">Walking skeleton: no dependency analysis yet.</p>
+      <p className="subtitle">
+        Finds the external dependencies in your configuration files. Nothing leaves this machine.
+      </p>
       {/* aria-disabled, not disabled: a disabled button would drop keyboard focus out of the panel. */}
       <button type="button" onClick={checkAnalyzer} aria-disabled={checking}>
         Check analyzer
@@ -75,6 +104,25 @@ export function App({ bridge }: { bridge: Bridge }) {
       <div role="status" aria-live="polite" className={`status status-${status.kind}`}>
         {statusText(status)}
       </div>
+      <div className="scan-actions">
+        <button ref={scanButton} type="button" onClick={startScan} aria-disabled={scanning}>
+          Scan workspace
+        </button>
+        {scanning && (
+          <button type="button" onClick={cancelScan}>
+            Cancel
+          </button>
+        )}
+      </div>
+      <p aria-live="polite" aria-atomic="true" data-testid="scan-announcement" className="status">
+        {announcement(scan)}
+      </p>
+      {progress !== undefined && <p className="subtitle">{progress}</p>}
+      <ResultsList
+        findings={scan.findings}
+        diagnostics={scan.diagnostics}
+        folderNames={scan.folderNames}
+      />
     </main>
   );
 }

@@ -21,18 +21,24 @@ public sealed class AnalyzerProcessTests
     private static readonly Lazy<IReadOnlyList<Run>> _runs = new(RunAll);
 
     [Fact]
-    public void Every_request_gets_exactly_one_schema_valid_response_line_on_stdout()
+    public void Every_request_gets_exactly_one_schema_valid_response_line_after_any_notifications()
     {
         var runs = _runs.Value;
-        Assert.All(runs, run =>
+        Assert.All(runs, run => Assert.EndsWith("\n", run.Stdout, StringComparison.Ordinal));
+        var lines = runs.Select(run => (run.Name, Lines: run.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries))).ToList();
+        Assert.All(lines, run => Assert.NotEmpty(run.Lines));
+        Assert.All(
+            lines.Where(run => !run.Name.StartsWith("analyzer-request--scan", StringComparison.Ordinal)),
+            run => Assert.Single(run.Lines));
+
+        var responses = ContractOracle.Validate("analyzer-response", lines.Select(run => run.Lines[^1]).ToList());
+        Assert.All(responses.Zip(lines), pair => Assert.True(pair.First.Valid, $"{pair.Second.Name}: {pair.Second.Lines[^1]} → {pair.First.Errors}"));
+
+        var notifications = lines.SelectMany(run => run.Lines[..^1]).ToList();
+        if (notifications.Count > 0)
         {
-            Assert.EndsWith("\n", run.Stdout, StringComparison.Ordinal);
-            Assert.Single(run.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries));
-        });
-
-        var results = ContractOracle.Validate("analyzer-response", runs.Select(run => run.Stdout.TrimEnd('\n')).ToList());
-
-        Assert.All(results.Zip(runs), pair => Assert.True(pair.First.Valid, $"{pair.Second.Name}: {pair.Second.Stdout} → {pair.First.Errors}"));
+            Assert.All(ContractOracle.Validate("analyzer-notification", notifications), r => Assert.True(r.Valid, r.Errors));
+        }
     }
 
     [Fact]

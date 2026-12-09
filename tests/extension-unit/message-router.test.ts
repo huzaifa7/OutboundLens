@@ -14,7 +14,13 @@ function setup() {
   const push = (line: string): void => {
     logs.push(line);
   };
-  const handlers = { ready: vi.fn(), pong: vi.fn(), requestAnalyzerHealth: vi.fn() };
+  const handlers = {
+    ready: vi.fn(),
+    pong: vi.fn(),
+    requestAnalyzerHealth: vi.fn(),
+    requestScan: vi.fn(),
+    cancelScan: vi.fn(),
+  };
   const router = new MessageRouter(
     handlers,
     new Logger({ trace: push, debug: push, info: push, warn: push, error: push }, createRedactor()),
@@ -38,7 +44,13 @@ const requestHealth = {
 describe('MessageRouter (Webview → Host)', () => {
   it('allows exactly the Webview → Host types', () => {
     expect([...WEBVIEW_TO_HOST_TYPES].sort()).toEqual(
-      ['webview/pong', 'webview/ready', 'webview/requestAnalyzerHealth'].sort(),
+      [
+        'webview/cancelScan',
+        'webview/pong',
+        'webview/ready',
+        'webview/requestAnalyzerHealth',
+        'webview/requestScan',
+      ].sort(),
     );
   });
 
@@ -53,6 +65,32 @@ describe('MessageRouter (Webview → Host)', () => {
     expect(handlers.ready).toHaveBeenCalledTimes(1);
     expect(handlers.pong).toHaveBeenCalledWith(pong);
     expect(handlers.requestAnalyzerHealth).toHaveBeenCalledWith(requestHealth);
+  });
+
+  it('routes the scan messages to their handlers', () => {
+    const { router, handlers } = setup();
+    const requestScan = { protocolVersion: '1.1', type: 'webview/requestScan', payload: {} };
+    const cancelScan = { protocolVersion: '1.1', type: 'webview/cancelScan', payload: {} };
+
+    expect(router.route(requestScan)).toEqual({ accepted: true, type: 'webview/requestScan' });
+    expect(router.route(cancelScan)).toEqual({ accepted: true, type: 'webview/cancelScan' });
+
+    expect(handlers.requestScan).toHaveBeenCalledWith(requestScan);
+    expect(handlers.cancelScan).toHaveBeenCalledWith(cancelScan);
+  });
+
+  it('rejects a scan request that tries to choose what to scan', () => {
+    const { router, handlers } = setup();
+
+    expect(
+      router.route({
+        protocolVersion: '1.1',
+        type: 'webview/requestScan',
+        payload: { workspaceFolders: [{ path: CANARY }] },
+      }),
+    ).toEqual({ accepted: false, reason: 'schema' });
+
+    expect(handlers.requestScan).not.toHaveBeenCalled();
   });
 
   it.each<[string, unknown, string]>([

@@ -1,0 +1,1625 @@
+{
+  "protocolVersion": "1.1",
+  "id": "6f1c2b4e-8a1d-4a53-9a0e-2d6f0e7b9c11",
+  "batch": {
+    "findings": [
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      }
+    ],
+    "diagnostics": []
+  }
+}

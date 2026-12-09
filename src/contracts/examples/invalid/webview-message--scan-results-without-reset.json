@@ -1,0 +1,9 @@
+{
+  "protocolVersion": "1.1",
+  "type": "host/scanResults",
+  "payload": {
+    "findings": [],
+    "diagnostics": [],
+    "folderNames": []
+  }
+}

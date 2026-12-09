@@ -26,6 +26,11 @@
     },
     "location": {
       "$ref": "urn:outboundlens:schema:source-location:v1"
+    },
+    "workspaceFolder": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Index of the workspace folder, for diagnostics about a file or directory."
     }
   }
 }

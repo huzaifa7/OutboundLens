@@ -55,3 +55,50 @@ button[aria-disabled='true'] {
   border-left-color: var(--vscode-editorError-foreground);
   color: var(--vscode-errorForeground);
 }
+
+.scan-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.findings {
+  list-style: none;
+  padding: 0;
+}
+
+.finding {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--vscode-panel-border, var(--vscode-textBlockQuote-border));
+  overflow-wrap: anywhere;
+}
+
+.finding-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.finding-label {
+  font-weight: bold;
+}
+
+.tag {
+  padding: 0 0.35rem;
+  border: 1px solid var(--vscode-panel-border, var(--vscode-textBlockQuote-border));
+  border-radius: 2px;
+  color: var(--vscode-descriptionForeground);
+  font-size: 0.9em;
+}
+
+.finding-value {
+  display: block;
+  margin: 0.25rem 0;
+  font-family: var(--vscode-editor-font-family);
+}
+
+.finding-source {
+  color: var(--vscode-descriptionForeground);
+  font-size: 0.9em;
+}

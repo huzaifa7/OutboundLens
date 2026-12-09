@@ -1,0 +1,5 @@
+{
+  "protocolVersion": "1.1",
+  "type": "webview/cancelScan",
+  "payload": {}
+}

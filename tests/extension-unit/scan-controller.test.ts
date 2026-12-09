@@ -1,0 +1,329 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import type {
+  ConfigurationFinding,
+  Diagnostic,
+  ScanProgress,
+  ScanSummary,
+  ScanStatusPayload,
+  ScanResultsPayload,
+} from '@outboundlens/contracts';
+import type {
+  ScanHandlers,
+  ScanOutcome,
+} from '../../src/extension/src/analyzer/analyzer-client.ts';
+import { ScanController, type ScanFolder } from '../../src/extension/src/scan/scan-controller.ts';
+import { Logger } from '../../src/extension/src/logging/logger.ts';
+import { createRedactor } from '../../src/extension/src/logging/redactor.ts';
+
+const finding = (line: number): ConfigurationFinding => ({
+  id: '0123456789abcdef0123456789abcdef',
+  status: 'confirmed',
+  kind: 'web_address',
+  label: 'orders.invalid',
+  maskedValue: 'https://orders.invalid',
+  location: { filePath: 'appsettings.json', line },
+  workspaceFolder: 0,
+  configKeyPath: 'OrdersApi:BaseUrl',
+  isLocal: false,
+  isGitIgnored: false,
+});
+
+const problem: Diagnostic = {
+  code: 'scan.file_malformed',
+  severity: 'warning',
+  message: 'The file could not be parsed.',
+  source: 'analyzer',
+  workspaceFolder: 0,
+};
+
+const summary: ScanSummary = {
+  state: 'complete',
+  configFilesFound: 1,
+  filesAnalysed: 1,
+  filesSkipped: 0,
+  filesFailed: 0,
+  findingCount: 2,
+  diagnosticCount: 1,
+  durationMs: 12,
+};
+
+interface Run {
+  paths: readonly string[];
+  handlers: ScanHandlers;
+  signal: AbortSignal;
+  finish(outcome: ScanOutcome): void;
+}
+
+interface Notification {
+  cancel: () => void;
+  reports: ScanProgress[];
+  closed: boolean;
+}
+
+function setup(folders: ScanFolder[] = [{ name: 'shop', path: '/work/shop' }]) {
+  const runs: Run[] = [];
+  const statuses: ScanStatusPayload[] = [];
+  const results: ScanResultsPayload[] = [];
+  const onDiagnostic = vi.fn();
+  const notifications: Notification[] = [];
+  const controller = new ScanController({
+    analyzer: {
+      scan: (paths, handlers, signal) =>
+        new Promise<ScanOutcome>((finish) => {
+          runs.push({ paths, handlers, signal, finish });
+        }),
+    },
+    workspaceFolders: () => folders,
+    logger: new Logger(
+      {
+        trace: () => undefined,
+        debug: () => undefined,
+        info: () => undefined,
+        warn: () => undefined,
+        error: () => undefined,
+      },
+      createRedactor(),
+    ),
+    onDiagnostic,
+    showProgress: (cancel) => {
+      const notification: Notification = { cancel, reports: [], closed: false };
+      notifications.push(notification);
+      return {
+        report: (progress) => notification.reports.push(progress),
+        close: () => {
+          notification.closed = true;
+        },
+      };
+    },
+  });
+  controller.subscribe({
+    status: (payload) => statuses.push(payload),
+    results: (payload) => results.push(payload),
+  });
+  const run = (index = 0): Run => {
+    const found = runs[index];
+    if (!found) throw new Error('no scan was started');
+    return found;
+  };
+  return { controller, runs, run, statuses, results, onDiagnostic, folders, notifications };
+}
+
+describe('ScanController', () => {
+  it('starts idle with nothing to show', () => {
+    const { controller } = setup();
+
+    expect(controller.status()).toEqual({ state: 'idle' });
+    expect(controller.results()).toEqual({
+      reset: true,
+      findings: [],
+      diagnostics: [],
+      folderNames: [],
+    });
+  });
+
+  it('scans every workspace folder and clears the view first', () => {
+    const { controller, run, statuses, results } = setup([
+      { name: 'shop', path: '/work/shop' },
+      { name: 'billing', path: '/work/billing' },
+    ]);
+
+    void controller.start();
+
+    expect(run().paths).toEqual(['/work/shop', '/work/billing']);
+    expect(statuses).toEqual([{ state: 'running' }]);
+    expect(results).toEqual([
+      { reset: true, findings: [], diagnostics: [], folderNames: ['shop', 'billing'] },
+    ]);
+  });
+
+  it('publishes progress and each batch, then the final state', async () => {
+    const { controller, run, statuses, results } = setup();
+    const done = controller.start();
+    const progress = { directoriesVisited: 1, filesAnalysed: 1, findingsSoFar: 1 };
+
+    run().handlers.batch({ findings: [finding(1)], diagnostics: [] });
+    run().handlers.progress(progress);
+    run().handlers.batch({ findings: [finding(2)], diagnostics: [problem] });
+    run().finish({ kind: 'completed', summary });
+    await done;
+
+    expect(statuses).toEqual([
+      { state: 'running' },
+      { state: 'running', progress },
+      { state: 'complete', summary },
+    ]);
+    expect(results.slice(1)).toEqual([
+      { reset: false, findings: [finding(1)], diagnostics: [], folderNames: ['shop'] },
+      { reset: false, findings: [finding(2)], diagnostics: [problem], folderNames: ['shop'] },
+    ]);
+    expect(controller.status()).toEqual({ state: 'complete', summary });
+    expect(controller.results()).toEqual({
+      reset: true,
+      findings: [finding(1), finding(2)],
+      diagnostics: [problem],
+      folderNames: ['shop'],
+    });
+  });
+
+  it('takes the partial state from the summary', async () => {
+    const { controller, run } = setup();
+    const done = controller.start();
+
+    run().finish({ kind: 'completed', summary: { ...summary, state: 'partial' } });
+    await done;
+
+    expect(controller.status().state).toBe('partial');
+  });
+
+  it('keeps what arrived when a scan fails, and shows why', async () => {
+    const { controller, run, onDiagnostic } = setup();
+    const diagnostic: Diagnostic = {
+      code: 'analyzer.exit_nonzero',
+      severity: 'error',
+      message: 'Stopped.',
+      source: 'extension',
+    };
+    const done = controller.start();
+
+    run().handlers.batch({ findings: [finding(1)], diagnostics: [] });
+    run().finish({ kind: 'failed', diagnostic });
+    await done;
+
+    expect(controller.status()).toEqual({ state: 'failed', diagnostic });
+    expect(controller.results().findings).toHaveLength(1);
+    expect(onDiagnostic).toHaveBeenCalledWith(diagnostic);
+  });
+
+  it('runs only one scan at a time', async () => {
+    const { controller, runs, run } = setup();
+
+    const first = controller.start();
+    const second = controller.start();
+
+    expect(runs).toHaveLength(1);
+    run().finish({ kind: 'completed', summary });
+    await Promise.all([first, second]);
+  });
+
+  it('clears the previous result when a new scan starts', async () => {
+    const { controller, run } = setup();
+    const first = controller.start();
+    run().handlers.batch({ findings: [finding(1)], diagnostics: [problem] });
+    run().finish({ kind: 'completed', summary });
+    await first;
+
+    void controller.start();
+
+    expect(controller.status()).toEqual({ state: 'running' });
+    expect(controller.results().findings).toEqual([]);
+    expect(controller.results().diagnostics).toEqual([]);
+  });
+
+  it('reports that no folder is open, and scans once one is', () => {
+    const { controller, runs, statuses, folders } = setup([]);
+
+    void controller.start();
+
+    expect(runs).toHaveLength(0);
+    expect(statuses).toEqual([{ state: 'no_workspace' }]);
+
+    folders.push({ name: 'shop', path: '/work/shop' });
+    void controller.start();
+
+    expect(runs).toHaveLength(1);
+    expect(controller.status().state).toBe('running');
+  });
+
+  it('cancels the running scan, keeping what arrived and showing no error', async () => {
+    const { controller, run, onDiagnostic } = setup();
+    const done = controller.start();
+    run().handlers.batch({ findings: [finding(1)], diagnostics: [] });
+
+    controller.cancel();
+    expect(run().signal.aborted).toBe(true);
+    run().finish({ kind: 'cancelled' });
+    await done;
+
+    expect(controller.status()).toEqual({ state: 'cancelled' });
+    expect(controller.results().findings).toHaveLength(1);
+    expect(onDiagnostic).not.toHaveBeenCalled();
+  });
+
+  it('ignores a cancel when nothing is running', () => {
+    const { controller, statuses } = setup();
+
+    controller.cancel();
+
+    expect(statuses).toEqual([]);
+  });
+
+  it('shows a progress notification while running', () => {
+    const { controller, run, notifications } = setup();
+    void controller.start();
+    void controller.start();
+    const progress = { directoriesVisited: 1, filesAnalysed: 1, findingsSoFar: 1 };
+
+    run().handlers.progress(progress);
+
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0]?.reports).toEqual([progress]);
+    expect(notifications[0]?.closed).toBe(false);
+  });
+
+  it('cancels from the notification', () => {
+    const { controller, run, notifications } = setup();
+    void controller.start();
+
+    notifications[0]?.cancel();
+
+    expect(run().signal.aborted).toBe(true);
+  });
+
+  it.each<ScanOutcome>([
+    { kind: 'completed', summary },
+    { kind: 'cancelled' },
+    {
+      kind: 'failed',
+      diagnostic: { code: 'x', severity: 'error', message: 'No.', source: 'extension' },
+    },
+  ])('closes the notification when the scan ends: $kind', async (outcome) => {
+    const { controller, run, notifications } = setup();
+    const done = controller.start();
+
+    run().finish(outcome);
+    await done;
+
+    expect(notifications[0]?.closed).toBe(true);
+  });
+
+  it('has no way to write to editor storage, and neither does the rest of the host (FR-016)', () => {
+    const source = join(import.meta.dirname, '../../src/extension/src');
+    const files = readdirSync(source, { recursive: true, encoding: 'utf8' }).filter((f) =>
+      f.endsWith('.ts'),
+    );
+
+    expect(files.length).toBeGreaterThan(5);
+    for (const file of files) {
+      expect(readFileSync(join(source, file), 'utf8'), file).not.toMatch(
+        /\b(globalState|workspaceState|storageUri|globalStorageUri|secrets\.store|writeFile)\b/,
+      );
+    }
+  });
+
+  it('stops publishing to a listener that unsubscribes', () => {
+    const { controller, statuses } = setup();
+    const extra: ScanStatusPayload[] = [];
+    const unsubscribe = controller.subscribe({
+      status: (payload) => extra.push(payload),
+      results: () => undefined,
+    });
+
+    unsubscribe();
+    void controller.start();
+
+    expect(extra).toEqual([]);
+    expect(statuses).toHaveLength(1);
+  });
+});

@@ -2,9 +2,11 @@ import {
   PROTOCOL_VERSION,
   protocolMajor,
   validateWebviewMessage,
+  type WebviewCancelScan,
   type WebviewPong,
   type WebviewReady,
   type WebviewRequestAnalyzerHealth,
+  type WebviewRequestScan,
 } from '@outboundlens/contracts';
 import type { Logger } from '../logging/logger.ts';
 
@@ -13,14 +15,23 @@ export const WEBVIEW_TO_HOST_TYPES = [
   'webview/ready',
   'webview/pong',
   'webview/requestAnalyzerHealth',
+  'webview/requestScan',
+  'webview/cancelScan',
 ] as const;
 
-export type WebviewToHostMessage = WebviewReady | WebviewPong | WebviewRequestAnalyzerHealth;
+export type WebviewToHostMessage =
+  | WebviewReady
+  | WebviewPong
+  | WebviewRequestAnalyzerHealth
+  | WebviewRequestScan
+  | WebviewCancelScan;
 
 export interface WebviewMessageHandlers {
   ready(message: WebviewReady): void;
   pong(message: WebviewPong): void;
   requestAnalyzerHealth(message: WebviewRequestAnalyzerHealth): void;
+  requestScan(message: WebviewRequestScan): void;
+  cancelScan(message: WebviewCancelScan): void;
 }
 
 export type RejectionReason = 'not_object' | 'type_not_allowed' | 'schema' | 'protocol_version';
@@ -69,6 +80,12 @@ export class MessageRouter {
         break;
       case 'webview/requestAnalyzerHealth':
         this.handlers.requestAnalyzerHealth(message);
+        break;
+      case 'webview/requestScan':
+        this.handlers.requestScan(message);
+        break;
+      case 'webview/cancelScan':
+        this.handlers.cancelScan(message);
         break;
     }
     return { accepted: true, type: message.type };

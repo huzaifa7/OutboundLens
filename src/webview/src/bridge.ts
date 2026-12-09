@@ -4,9 +4,13 @@ import {
   validateWebviewMessage,
   type HostAnalyzerHealth,
   type HostPing,
+  type HostScanResults,
+  type HostScanStatus,
+  type WebviewCancelScan,
   type WebviewPong,
   type WebviewReady,
   type WebviewRequestAnalyzerHealth,
+  type WebviewRequestScan,
 } from '@outboundlens/contracts';
 
 /** What `acquireVsCodeApi()` provides that the Webview uses. */
@@ -14,11 +18,21 @@ export interface VsCodeApi {
   postMessage(message: unknown): void;
 }
 
-export type HostToWebviewMessage = HostPing | HostAnalyzerHealth;
-export type WebviewToHostMessage = WebviewReady | WebviewPong | WebviewRequestAnalyzerHealth;
+export type HostToWebviewMessage = HostPing | HostAnalyzerHealth | HostScanStatus | HostScanResults;
+export type WebviewToHostMessage =
+  | WebviewReady
+  | WebviewPong
+  | WebviewRequestAnalyzerHealth
+  | WebviewRequestScan
+  | WebviewCancelScan;
 
 /** The Host → Webview allow-list (contracts/webview-messages.md). */
-export const HOST_TO_WEBVIEW_TYPES = ['host/ping', 'host/analyzerHealth'] as const;
+export const HOST_TO_WEBVIEW_TYPES = [
+  'host/ping',
+  'host/analyzerHealth',
+  'host/scanStatus',
+  'host/scanResults',
+] as const;
 
 export interface Bridge {
   send(message: WebviewToHostMessage): void;

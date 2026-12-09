@@ -20,6 +20,13 @@ export default defineConfig([
     ...common,
     label: 'extension-integration',
     files: 'out/editor-tests/extension-integration/**/*.test.cjs',
+    // The folder the scan tests analyse; the other tests do not depend on it.
+    workspaceFolder: 'tests/fixtures/config-discovery',
   },
-  { ...common, label: 'extension-e2e', files: 'out/editor-tests/extension-e2e/**/*.test.cjs' },
+  {
+    ...common,
+    label: 'extension-e2e',
+    files: 'out/editor-tests/extension-e2e/**/*.test.cjs',
+    workspaceFolder: 'tests/fixtures/config-discovery',
+  },
 ]);

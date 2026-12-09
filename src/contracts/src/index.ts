@@ -11,18 +11,21 @@ export type { ValidationError, Validator } from './generated/validators.js';
 export * from './generated/validators.js';
 
 /** The protocol version spoken by this build (research R4). */
-export const PROTOCOL_VERSION = '1.0';
+export const PROTOCOL_VERSION = '1.1';
 
 export const SCHEMA_NAMES = [
+  'analyzer-notification',
   'analyzer-request',
   'analyzer-response',
   'application',
   'attribution',
   'category',
   'confidence',
+  'configuration-finding',
   'diagnostic',
   'external-dependency',
   'health-result',
+  'scan-summary',
   'source-evidence',
   'source-location',
   'webview-message',
@@ -32,15 +35,18 @@ export type SchemaName = (typeof SCHEMA_NAMES)[number];
 
 /** Every validator, keyed by schema name (the file name without `.schema.json`). */
 export const validators: Record<SchemaName, Validator<unknown>> = {
+  'analyzer-notification': generated.validateAnalyzerNotification,
   'analyzer-request': generated.validateAnalyzerRequest,
   'analyzer-response': generated.validateAnalyzerResponse,
   application: generated.validateApplication,
   attribution: generated.validateAttribution,
   category: generated.validateCategory,
   confidence: generated.validateConfidence,
+  'configuration-finding': generated.validateConfigurationFinding,
   diagnostic: generated.validateDiagnostic,
   'external-dependency': generated.validateExternalDependency,
   'health-result': generated.validateHealthResult,
+  'scan-summary': generated.validateScanSummary,
   'source-evidence': generated.validateSourceEvidence,
   'source-location': generated.validateSourceLocation,
   'webview-message': generated.validateWebviewMessage,

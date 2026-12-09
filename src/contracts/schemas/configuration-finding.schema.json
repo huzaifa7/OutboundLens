@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:outboundlens:schema:configuration-finding:v1",
+  "title": "ConfigurationFinding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "status",
+    "kind",
+    "label",
+    "maskedValue",
+    "location",
+    "workspaceFolder",
+    "configKeyPath",
+    "isLocal",
+    "isGitIgnored"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "status": {
+      "$ref": "urn:outboundlens:schema:confidence:v1"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "web_address",
+        "connection_string",
+        "service_uri",
+        "host_port",
+        "broker_address",
+        "storage_endpoint",
+        "unknown"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "maskedValue": {
+      "type": "string",
+      "maxLength": 1024,
+      "description": "Masked; never a raw value."
+    },
+    "location": {
+      "$ref": "urn:outboundlens:schema:source-location:v1"
+    },
+    "workspaceFolder": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "configKeyPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "environmentVariant": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "isLocal": {
+      "type": "boolean"
+    },
+    "isGitIgnored": {
+      "type": "boolean"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "title": "ConfigurationReference",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["environment_variable", "placeholder", "secret_store"]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      }
+    }
+  },
+  "description": "One external value, or one unresolved reference, found in configuration.",
+  "if": {
+    "properties": {
+      "status": {
+        "const": "unresolved"
+      }
+    },
+    "required": ["status"]
+  },
+  "then": {
+    "required": ["references"],
+    "properties": {
+      "references": {
+        "type": "array",
+        "minItems": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "protocolVersion": "1.1",
+  "type": "webview/requestScan",
+  "payload": {
+    "path": "/etc"
+  }
+}

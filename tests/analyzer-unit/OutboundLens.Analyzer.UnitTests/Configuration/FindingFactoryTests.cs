@@ -22,20 +22,28 @@ public sealed class FindingFactoryTests
             endpointIndex);
 
     [Fact]
-    public void The_value_is_wholly_masked_and_the_label_is_the_key_name()
+    public void No_secret_in_the_value_leaves_the_factory()
     {
-        var finding = Create(["OrdersApi", "BaseUrl"], $"https://user:{Secret}@orders.invalid/{Secret}");
+        var finding = Create(["OrdersApi", "BaseUrl"], $"https://user:{Secret}@orders.invalid/{Secret}?k={Secret}");
 
-        Assert.Equal("***", finding.MaskedValue);
-        Assert.Equal("BaseUrl", finding.Label);
+        Assert.Equal("https://***@orders.invalid/***?***", finding.MaskedValue);
+        Assert.Equal("orders.invalid", finding.Label);
         Assert.Equal("OrdersApi:BaseUrl", finding.ConfigKeyPath);
-        Assert.DoesNotContain("orders.invalid", JsonSerializer.Serialize(finding, ProtocolJsonContext.Default.ConfigurationFinding), StringComparison.Ordinal);
+        Assert.DoesNotContain(Secret, JsonSerializer.Serialize(finding, ProtocolJsonContext.Default.ConfigurationFinding), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_value_that_cannot_be_masked_is_unknown_and_wholly_masked()
+    {
+        var finding = Create(["OrdersApi", "BaseUrl"], Secret);
+
+        Assert.Equal(("unknown", "inferred", "***", "BaseUrl"), (finding.Kind, finding.Status, finding.MaskedValue, finding.Label));
     }
 
     [Fact]
     public void The_label_of_an_array_item_is_the_last_named_segment()
     {
-        Assert.Equal("Brokers", Create(["Kafka", "Brokers", "1"], "b.invalid:9092").Label);
+        Assert.Equal("Brokers", Create(["Kafka", "Brokers", "1"], "not a url").Label);
     }
 
     [Fact]
@@ -80,15 +88,13 @@ public sealed class FindingFactoryTests
     }
 
     [Theory]
-    [InlineData("https://user:password@internal.invalid/path")]
-    [InlineData("\\\\fileserver\\share")]
     [InlineData("sk_live_4eC39HqLjWZwgvBa12")]
     [InlineData("abcdefghijklmnopqrstuvwxyzabcdef")]
     [InlineData("sk%5Flive%5F4eC39HqLjWZwgvBa12")]
-    public void A_url_or_token_like_key_segment_is_masked_in_the_key_path_and_label(string segment)
+    public void A_token_like_key_segment_is_masked_in_the_key_path_and_label(string segment)
     {
         var inMiddle = Create(["Tenants", segment, "Url"], "https://a.invalid");
-        var atEnd = Create(["Tenants", segment], "https://a.invalid");
+        var atEnd = Create(["Tenants", segment], "not a url");
 
         Assert.Equal("Tenants:***:Url", inMiddle.ConfigKeyPath);
         Assert.Equal("Tenants:***", atEnd.ConfigKeyPath);

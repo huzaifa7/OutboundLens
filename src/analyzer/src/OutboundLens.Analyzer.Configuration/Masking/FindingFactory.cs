@@ -13,37 +13,57 @@ namespace OutboundLens.Analyzer.Configuration.Masking;
 /// </summary>
 internal static class FindingFactory
 {
+    private const int MaxValueLength = 1024;
     private const int MaxKeyPathLength = 512;
     private const int MaxLabelLength = 200;
     private const string EmptyKey = "(empty)";
 
     public static ConfigurationFinding Create(FindingSource source, ConfigEntry entry, RecognizedEndpoint endpoint, int endpointIndex)
     {
-        var segments = entry.KeySegments.Select(MaskKeySegment).ToList();
+        var segments = entry.KeySegments.Select(KeyPathMasker.MaskSegment).ToList();
         var keyPath = Truncate(NotEmpty(string.Join(entry.KeySeparator, segments)), MaxKeyPathLength);
+        var masked = TryMask(endpoint, string.Join(' ', entry.KeySegments));
 
         return new ConfigurationFinding
         {
             Id = Id(source, keyPath, entry, endpointIndex),
-            Status = endpoint.Status,
-            Kind = endpoint.Kind,
-            Label = Truncate(NotEmpty(KeyName(segments)), MaxLabelLength),
-            MaskedValue = TokenRules.Mask,
+            Status = masked is null ? "inferred" : endpoint.Status,
+            Kind = masked is null ? "unknown" : endpoint.Kind,
+            Label = Truncate(masked?.Label ?? NotEmpty(KeyName(segments)), MaxLabelLength),
+            MaskedValue = Truncate(masked?.Value ?? TokenRules.Mask, MaxValueLength),
             Location = new SourceLocation { FilePath = source.FilePath, Line = entry.Line, Column = entry.Column },
             WorkspaceFolder = source.WorkspaceFolder,
             ConfigKeyPath = keyPath,
             EnvironmentVariant = source.EnvironmentVariant,
-            IsLocal = endpoint.IsLocal,
+            IsLocal = masked is not null && endpoint.IsLocal,
             IsGitIgnored = source.IsGitIgnored,
         };
     }
 
-    private static string MaskKeySegment(string segment) =>
-        segment.Contains("://", StringComparison.Ordinal)
-        || segment.StartsWith(@"\\", StringComparison.Ordinal)
-        || TokenRules.IsTokenLike(segment)
-            ? TokenRules.Mask
-            : segment;
+    /// <summary>Null if the value cannot be masked with confidence, so nothing of it may be shown.</summary>
+    private static MaskedText? TryMask(RecognizedEndpoint endpoint, string keyPath)
+    {
+        try
+        {
+            return endpoint.Form switch
+            {
+                EndpointForm.ConnectionString => ConnectionStringMasker.Mask(endpoint.Value),
+                EndpointForm.CacheConnectionString => ConnectionStringMasker.MaskCache(endpoint.Value),
+                EndpointForm.Url => UrlText.TryParse(endpoint.Value, out var url)
+                    ? AddressMasker.Url(url, keyPath, labelResource: endpoint.Kind != "web_address")
+                    : null,
+                EndpointForm.Host => HostEntryText.TryParse(endpoint.Value, out var entry) ? AddressMasker.Host(entry) : null,
+                EndpointForm.Share => AddressMasker.Share(endpoint.Value),
+                _ => null,
+            };
+        }
+#pragma warning disable CA1031 // Whatever goes wrong while masking, the value must not be shown.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            return null;
+        }
+    }
 
     /// <summary>The last segment that is not an array index.</summary>
     private static string KeyName(List<string> segments) =>

@@ -17,7 +17,8 @@ public sealed class ConfigurationScanTests
             (string?)finding["kind"],
             (string?)finding["status"],
             (bool?)finding["isLocal"],
-            (string?)finding["environmentVariant"]);
+            (string?)finding["environmentVariant"],
+            (string?)finding["maskedValue"]);
 
     [Fact]
     public void Every_expected_dependency_is_found_and_nothing_else()
@@ -44,8 +45,13 @@ public sealed class ConfigurationScanTests
         Assert.All(ContractOracle.Validate("analyzer-response", [scan.Lines[^1]]), r => Assert.True(r.Valid, r.Errors));
         Assert.Equal(scan.Findings.Count, (int)scan.Summary["findingCount"]!);
         Assert.Equal(scan.Diagnostics.Count, (int)scan.Summary["diagnosticCount"]!);
-        Assert.Equal("complete", (string?)scan.Summary["state"]);
-        Assert.Equal((int)scan.Summary["configFilesFound"]!, (int)scan.Summary["filesAnalysed"]!);
+        // The fixture holds one deliberately broken file.
+        Assert.Equal("partial", (string?)scan.Summary["state"]);
+        Assert.Equal(1, (int)scan.Summary["filesFailed"]!);
+        Assert.Equal((int)scan.Summary["configFilesFound"]!, (int)scan.Summary["filesAnalysed"]! + 1);
+        var diagnostic = Assert.Single(scan.Diagnostics);
+        Assert.Equal("scan.file_malformed", (string?)diagnostic["code"]);
+        Assert.Equal("appsettings.Broken.json", (string?)diagnostic["location"]!["filePath"]);
     }
 
     [Fact]

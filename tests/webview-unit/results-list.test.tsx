@@ -1,6 +1,6 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   ConfigurationFinding,
   ScanResultsPayload,
@@ -188,6 +188,31 @@ describe('scan results view', () => {
 
     results({ findings: [] });
     expect(screen.queryAllByRole('listitem')).toEqual([]);
+  });
+
+  it('never persists results in the Webview (FR-016)', () => {
+    const setState = vi.fn();
+    const vscode = Object.assign(new FakeVsCode(), { setState, getState: vi.fn() });
+    const storage = vi.spyOn(Storage.prototype, 'setItem');
+    render(<App bridge={createBridge(vscode)} />);
+
+    act(() => {
+      vscode.deliver({
+        protocolVersion: '1.1',
+        type: 'host/scanResults',
+        payload: { reset: true, findings: [finding()], diagnostics: [], folderNames: ['shop'] },
+      });
+      vscode.deliver({
+        protocolVersion: '1.1',
+        type: 'host/scanStatus',
+        payload: { state: 'complete', summary },
+      });
+    });
+
+    expect(screen.getByRole('listitem')).toBeTruthy();
+    expect(setState).not.toHaveBeenCalled();
+    expect(storage).not.toHaveBeenCalled();
+    storage.mockRestore();
   });
 
   it('renders text from the repository as text, never as markup', () => {

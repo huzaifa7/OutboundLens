@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type {
   ConfigurationFinding,
@@ -214,6 +216,20 @@ describe('ScanController', () => {
 
     expect(runs).toHaveLength(1);
     expect(controller.status().state).toBe('running');
+  });
+
+  it('has no way to write to editor storage, and neither does the rest of the host (FR-016)', () => {
+    const source = join(import.meta.dirname, '../../src/extension/src');
+    const files = readdirSync(source, { recursive: true, encoding: 'utf8' }).filter((f) =>
+      f.endsWith('.ts'),
+    );
+
+    expect(files.length).toBeGreaterThan(5);
+    for (const file of files) {
+      expect(readFileSync(join(source, file), 'utf8'), file).not.toMatch(
+        /\b(globalState|workspaceState|storageUri|globalStorageUri|secrets\.store|writeFile)\b/,
+      );
+    }
   });
 
   it('stops publishing to a listener that unsubscribes', () => {

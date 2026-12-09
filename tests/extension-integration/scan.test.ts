@@ -11,10 +11,11 @@ interface Expected {
   keyPath: string;
   kind: string;
   status: string;
+  maskedValue: string;
 }
 
 const describeFinding = (f: Expected): string =>
-  [f.file, f.line, f.keyPath, f.kind, f.status].join('|');
+  [f.file, f.line, f.keyPath, f.kind, f.status, f.maskedValue].join('|');
 
 const asExpected = (f: ConfigurationFinding): Expected => ({
   file: f.location.filePath,
@@ -22,6 +23,7 @@ const asExpected = (f: ConfigurationFinding): Expected => ({
   keyPath: f.configKeyPath,
   kind: f.kind,
   status: f.status,
+  maskedValue: f.maskedValue,
 });
 
 describe('workspace scan', () => {
@@ -38,7 +40,8 @@ describe('workspace scan', () => {
     await api.whenScanFinished();
 
     const status = api.scanStatus();
-    assert.equal(status.state, 'complete', JSON.stringify(status));
+    // The fixture holds one deliberately broken file.
+    assert.equal(status.state, 'partial', JSON.stringify(status));
     const results = api.scanResults();
     assert.ok(
       validateWebviewMessage({
@@ -61,7 +64,15 @@ describe('workspace scan', () => {
     const log = api.logOutput().join('\n');
 
     assert.match(log, /analyzer\.scan /);
-    for (const forbidden of ['appsettings', 'OrdersApi', '.invalid', 'fixture-password']) {
+    const root = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? 'config-discovery';
+    for (const forbidden of [
+      root,
+      'appsettings',
+      'OrdersApi',
+      '.invalid',
+      'fixture-password',
+      'OUTBOUNDLENS_CANARY',
+    ]) {
       assert.ok(!log.includes(forbidden), `the log contains ${forbidden}`);
     }
   });

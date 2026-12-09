@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using OutboundLens.Analyzer.Configuration.Masking;
 using OutboundLens.Analyzer.Configuration.Parsing;
 
 namespace OutboundLens.Analyzer.Configuration.Recognition;
@@ -30,23 +31,25 @@ internal static partial class ValueRecognizer
 
     private static readonly HashSet<string> _cacheOptions = new(StringComparer.OrdinalIgnoreCase) { "password", "ssl", "abortConnect" };
 
-    [GeneratedRegex("^(?<scheme>[A-Za-z][A-Za-z0-9+.-]*)://", RegexOptions.CultureInvariant)]
-    private static partial Regex SchemePattern();
-
     [GeneratedRegex("^([A-Za-z]:[\\\\/]|/|\\.{1,2}/|\\.\\.\\\\|~|file:)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex FilePathPattern();
 
     public static IReadOnlyList<RecognizedEndpoint> Recognize(ConfigEntry entry)
     {
         var value = entry.Value.Trim();
-        if (value.Length is 0 or > MaxValueLength || KeyRules.IsNeverReported(entry))
+        if (value.Length == 0 || KeyRules.IsNeverReported(entry))
         {
             return [];
         }
 
         var endpointKey = KeyRules.IsEndpointKey(entry.KeySegments);
 
-        if (ReadConnectionString(value) is { } connection)
+        if (value.Length > MaxValueLength)
+        {
+            return endpointKey || BeginsLikeAddress(value) ? [Unparsed(value)] : [];
+        }
+
+        if (ReadConnectionString(value, endpointKey) is { } connection)
         {
             return connection;
         }
@@ -63,10 +66,10 @@ internal static partial class ValueRecognizer
 
         if (value.StartsWith(@"\\", StringComparison.Ordinal))
         {
-            return IsShare(value) ? [Confirmed("storage_endpoint", false, value)] : [];
+            return IsShare(value) ? [Confirmed("storage_endpoint", false, value, EndpointForm.Share)] : [];
         }
 
-        if (SchemePattern().IsMatch(value))
+        if (UrlText.SchemeOf(value) is not null)
         {
             return ReadUris(value, endpointKey);
         }
@@ -76,19 +79,40 @@ internal static partial class ValueRecognizer
             return brokers;
         }
 
-        if (endpointKey)
+        if (!endpointKey)
         {
-            var hostNameKey = KeyRules.IsHostNameKey(entry.KeySegments);
-            return ReadHostList(value, "host_port", h => IsHost(h, hostNameKey)) ?? [];
+            return [];
         }
 
-        return [];
+        var hostNameKey = KeyRules.IsHostNameKey(entry.KeySegments);
+        if (ReadHostList(value, "host_port", h => IsHost(h, hostNameKey)) is { } hosts)
+        {
+            return hosts;
+        }
+
+        // Something with credentials in it that does not parse as an address.
+        return value.Contains('@', StringComparison.Ordinal) ? [Unparsed(value)] : [];
     }
 
-    private static RecognizedEndpoint Confirmed(string kind, bool isLocal, string value) => new(kind, "confirmed", isLocal, value);
+    private static RecognizedEndpoint Confirmed(string kind, bool isLocal, string value, EndpointForm form) =>
+        new(kind, "confirmed", isLocal, value, form);
 
-    /// <summary>Null if the value is not a connection string; empty if it is one with only a local file.</summary>
-    private static List<RecognizedEndpoint>? ReadConnectionString(string value)
+    private static RecognizedEndpoint Unparsed(string value) => new("unknown", "inferred", false, value, EndpointForm.Unparsed);
+
+    /// <summary>Starts with <c>scheme://</c>, <c>\\</c> or a server field name followed by <c>=</c>.</summary>
+    private static bool BeginsLikeAddress(string value)
+    {
+        if (UrlText.SchemeOf(value) is not null || value.StartsWith(@"\\", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        var equals = value.IndexOf('=', StringComparison.Ordinal);
+        return equals > 0 && ConnectionStringText.IsServerName(value[..equals].Trim());
+    }
+
+    /// <summary>Null if the value is not a connection string; empty if it is one that is not to be reported.</summary>
+    private static List<RecognizedEndpoint>? ReadConnectionString(string value, bool endpointKey)
     {
         var servers = ConnectionStringText.Split(value)
             .Where(p => p.Value is not null && ConnectionStringText.IsServerName(p.Name))
@@ -104,7 +128,13 @@ internal static partial class ValueRecognizer
             return [];
         }
 
-        return [Confirmed("connection_string", IsLocalServer(server), value)];
+        // One that cannot be parsed is listed only if the key or its beginning says it is an address.
+        if (!endpointKey && !BeginsLikeAddress(value) && ConnectionStringMasker.Mask(value) is null)
+        {
+            return [];
+        }
+
+        return [Confirmed("connection_string", IsLocalServer(server), value, EndpointForm.ConnectionString)];
     }
 
     private static bool IsFileDataSource(string server) =>
@@ -121,9 +151,9 @@ internal static partial class ValueRecognizer
             return true;
         }
 
-        if (SchemePattern().IsMatch(server))
+        if (UrlText.SchemeOf(server) is not null)
         {
-            return Uri.TryCreate(server, UriKind.Absolute, out var uri) && HostText.IsLocalName(uri.Host);
+            return UrlText.TryParse(server, out var url) && url.Hosts.All(h => h.IsLocal);
         }
 
         var text = server.StartsWith("tcp:", StringComparison.OrdinalIgnoreCase) ? server[4..] : server;
@@ -159,7 +189,8 @@ internal static partial class ValueRecognizer
         }
 
         var suffix = "," + string.Join(',', options);
-        return [.. entries.Zip(hosts, (text, host) => Confirmed("connection_string", host.IsLocal, text + suffix))];
+        return [.. entries.Zip(hosts, (text, host) =>
+            Confirmed("connection_string", host.IsLocal, text + suffix, EndpointForm.CacheConnectionString))];
     }
 
     /// <summary>A UNC path with a real server name, not a device path.</summary>
@@ -172,7 +203,7 @@ internal static partial class ValueRecognizer
     private static List<RecognizedEndpoint> ReadUris(string value, bool endpointKey)
     {
         var parts = value.Split([',', ';'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length > 1 && parts.All(p => SchemePattern().Match(p) is { Success: true } m && _webSchemes.Contains(m.Groups["scheme"].Value)))
+        if (parts.Length > 1 && parts.All(p => UrlText.SchemeOf(p) is { } scheme && _webSchemes.Contains(scheme)))
         {
             return [.. parts.SelectMany(p => ReadUri(p, endpointKey))];
         }
@@ -182,48 +213,30 @@ internal static partial class ValueRecognizer
 
     private static List<RecognizedEndpoint> ReadUri(string value, bool endpointKey)
     {
-        var match = SchemePattern().Match(value);
-        var scheme = match.Groups["scheme"].Value;
-        var rest = value[match.Length..];
-
-        if (_webSchemes.Contains(scheme))
-        {
-            if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Host.Length == 0)
-            {
-                return [];
-            }
-
-            var isLocal = HostText.IsLocalName(uri.Host);
-            if (scheme.StartsWith("http", StringComparison.OrdinalIgnoreCase)
-                && _storageHostSuffixes.Any(s => uri.Host.EndsWith(s, StringComparison.OrdinalIgnoreCase)))
-            {
-                return [Confirmed("storage_endpoint", isLocal, value)];
-            }
-
-            return [new RecognizedEndpoint("web_address", endpointKey ? "confirmed" : "inferred", isLocal, value)];
-        }
-
-        if (_storageSchemes.Contains(scheme))
-        {
-            return rest.Length > 0 && rest[0] != '/' ? [Confirmed("storage_endpoint", false, value)] : [];
-        }
-
-        if (!_serviceSchemes.Contains(scheme))
+        var scheme = UrlText.SchemeOf(value)!;
+        var isWeb = _webSchemes.Contains(scheme);
+        var isStorage = _storageSchemes.Contains(scheme);
+        if (!isWeb && !isStorage && !_serviceSchemes.Contains(scheme))
         {
             return [];
         }
 
-        // Parsed by hand: these addresses may list several hosts, which Uri rejects.
-        var end = rest.AsSpan().IndexOfAny('/', '?', '#');
-        var authority = end < 0 ? rest : rest[..end];
-        var hosts = authority[(authority.LastIndexOf('@') + 1)..].Split(',', StringSplitOptions.RemoveEmptyEntries);
-        if (hosts.Length == 0)
+        if (!UrlText.TryParse(value, out var url) || (isWeb && url.Hosts.Count > 1))
         {
-            return [];
+            return [Unparsed(value)];
         }
 
-        var allLocal = hosts.All(h => HostText.TryParse(h, out var parsed) && parsed.IsLocal);
-        return [Confirmed("service_uri", allLocal, value)];
+        var isLocal = url.Hosts.All(h => h.IsLocal);
+        if (isStorage
+            || (scheme.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                && _storageHostSuffixes.Any(s => url.Hosts[0].Host.EndsWith(s, StringComparison.OrdinalIgnoreCase))))
+        {
+            return [Confirmed("storage_endpoint", isLocal, value, EndpointForm.Url)];
+        }
+
+        return isWeb
+            ? [new RecognizedEndpoint("web_address", endpointKey ? "confirmed" : "inferred", isLocal, value)]
+            : [Confirmed("service_uri", isLocal, value, EndpointForm.Url)];
     }
 
     private static bool IsHost(HostText host, bool hostNameKey)
@@ -245,15 +258,23 @@ internal static partial class ValueRecognizer
     /// <summary>One finding per comma-separated entry, or null unless every entry qualifies.</summary>
     private static List<RecognizedEndpoint>? ReadHostList(string value, string kind, Func<HostText, bool> qualifies)
     {
+        var parts = value.Split(',', StringSplitOptions.TrimEntries);
+        var hasUserInfo = value.Contains('@', StringComparison.Ordinal);
         var found = new List<RecognizedEndpoint>();
-        foreach (var part in value.Split(',', StringSplitOptions.TrimEntries))
+        foreach (var part in parts)
         {
-            if (!HostText.TryParse(part, out var host) || !qualifies(host))
+            if (!HostEntryText.TryParse(part, out var entry) || !qualifies(entry.Host))
             {
                 return null;
             }
 
-            found.Add(Confirmed(kind, host.IsLocal, part));
+            // Next to credentials, a part with no "@" could be a piece of a password containing a comma.
+            if (hasUserInfo && !entry.HasUserInfo && !(entry.Host.IsDottedName || entry.Host.IsIpAddress))
+            {
+                return null;
+            }
+
+            found.Add(Confirmed(kind, entry.Host.IsLocal, part, EndpointForm.Host));
         }
 
         return found;

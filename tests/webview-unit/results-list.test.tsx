@@ -324,6 +324,15 @@ describe('scan results view', () => {
     expect(announcement().textContent).toBe(text);
   });
 
+  it('says in text when a result comes from a Git-ignored file', () => {
+    const { results } = renderApp();
+
+    results({ findings: [finding({ isGitIgnored: true }), unresolved] });
+
+    expect(within(section(/^Dependencies/)).getByText('Git-ignored')).toBeTruthy();
+    expect(within(section(/^Unresolved/)).queryByText('Git-ignored')).toBeNull();
+  });
+
   it('never persists results in the Webview (FR-016)', () => {
     const setState = vi.fn();
     const vscode = Object.assign(new FakeVsCode(), { setState, getState: vi.fn() });

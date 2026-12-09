@@ -102,10 +102,11 @@ public sealed class ConfigurationScanner : IConfigurationScanner
             run.Sink.Add(ScanDiagnostics.Create(ScanDiagnostics.FolderUnreadable, folder, directory));
         }
 
+        var ignored = GitIgnoreProbe.IgnoredFiles(root, [.. walk.Files.Select(f => f.RelativePath)], cancellationToken);
         foreach (var file in walk.Files)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            ScanFile(file, folder, run);
+            ScanFile(file, new FindingSource(folder, file.RelativePath, file.EnvironmentVariant, ignored.Contains(file.RelativePath)), run);
             if (run.LimitReached)
             {
                 return;
@@ -115,8 +116,9 @@ public sealed class ConfigurationScanner : IConfigurationScanner
         }
     }
 
-    private void ScanFile(ConfigFile file, int folder, Run run)
+    private void ScanFile(ConfigFile file, FindingSource source, Run run)
     {
+        var folder = source.WorkspaceFolder;
         IReadOnlyList<ConfigEntry>? entries;
         try
         {
@@ -150,7 +152,7 @@ public sealed class ConfigurationScanner : IConfigurationScanner
         run.Found++;
         try
         {
-            if (Report(entries, file, folder, run))
+            if (Report(entries, source, run))
             {
                 run.Analysed++;
             }
@@ -162,9 +164,8 @@ public sealed class ConfigurationScanner : IConfigurationScanner
     }
 
     /// <summary>Sends the file's findings. False if the finding limit stopped it part way.</summary>
-    private bool Report(IReadOnlyList<ConfigEntry> entries, ConfigFile file, int folder, Run run)
+    private bool Report(IReadOnlyList<ConfigEntry> entries, FindingSource source, Run run)
     {
-        var source = new FindingSource(folder, file.RelativePath, file.EnvironmentVariant, IsGitIgnored: false);
         foreach (var entry in entries)
         {
             var endpoints = ValueRecognizer.Recognize(entry);

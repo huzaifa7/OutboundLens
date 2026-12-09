@@ -176,8 +176,8 @@
 
 ### Git-ignored files (FR-005a, FR-013a)
 
-- [ ] T065 Write failing tests in `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/GitIgnoreTests.cs` using temporary repositories: ignored file marked, tracked file not marked, no repository or no Git gives no mark, and a repository that sets `core.fsmonitor` and `core.hooksPath` to a marker script never runs it
-- [ ] T066 Implement `src/analyzer/src/OutboundLens.Analyzer.Configuration/Files/GitIgnoreProbe.cs` exactly as research R6; set data-model.md `ConfigurationFinding.isGitIgnored` in `ConfigurationScanner.cs`; show the "Git-ignored" text tag in `src/webview/src/results/ResultsList.tsx` with a webview test
+- [X] T065 Write failing tests in `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/GitIgnoreTests.cs` using temporary repositories: ignored file marked, tracked file not marked, no repository or no Git gives no mark, and a repository that sets `core.fsmonitor` and `core.hooksPath` to a marker script never runs it
+- [X] T066 Implement `src/analyzer/src/OutboundLens.Analyzer.Configuration/Files/GitIgnoreProbe.cs` exactly as research R6; set data-model.md `ConfigurationFinding.isGitIgnored` in `ConfigurationScanner.cs`; show the "Git-ignored" text tag in `src/webview/src/results/ResultsList.tsx` with a webview test
 
 ### Documentation
 

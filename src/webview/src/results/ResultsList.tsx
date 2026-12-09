@@ -45,6 +45,7 @@ function Finding({
         <span className="tag">{KIND_TEXT[finding.kind]}</span>
         <span className="tag">{STATUS_TEXT[finding.status]}</span>
         {finding.isLocal && <span className="tag">Local</span>}
+        {finding.isGitIgnored && <span className="tag">Git-ignored</span>}
         {finding.environmentVariant && <span className="tag">{finding.environmentVariant}</span>}
       </div>
       <code className="finding-value">{finding.maskedValue}</code>

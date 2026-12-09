@@ -60,34 +60,34 @@ On Linux, run the whole suite with `xvfb-run -a npm test`.
 
 ## Folder map
 
-| Path                           | Responsibility                                                                                                                                                                           |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/extension/`               | The VS Code extension host (TypeScript): command, Webview panel, message router, analyzer client, logging. It is bundled to `dist/extension.js`, and the VSIX is built from this folder. |
-| `src/webview/`                 | The Webview UI (React 19), bundled into `src/extension/dist/webview/`                                                                                                                    |
-| `src/contracts/`               | The versioned contracts: canonical JSON Schemas (`schemas/`), conformance examples (`examples/`) and generated types and validators (`src/generated/`)                                   |
-| `src/analyzer/`                | The .NET analyzer: `OutboundLens.Analyzer.slnx`, the process (`src/OutboundLens.Analyzer`) and the pure core (`src/OutboundLens.Analyzer.Core`)                                          |
-| `tests/extension-unit/`        | Vitest unit tests for the extension host modules and the contracts                                                                                                                       |
-| `tests/webview-unit/`          | Vitest and React Testing Library tests for the Webview                                                                                                                                   |
-| `tests/extension-integration/` | Tests run inside VS Code against the real extension and analyzer                                                                                                                         |
-| `tests/extension-e2e/`         | The walking skeleton end to end: command → Webview → analyzer                                                                                                                            |
-| `tests/editor-support/`        | Shared helpers for the editor test suites. `tests/build-editor-tests.mjs` bundles those suites to CommonJS.                                                                              |
-| `tests/analyzer-unit/`         | xUnit v3 unit tests for the analyzer core                                                                                                                                                |
-| `tests/analyzer-integration/`  | xUnit v3 tests that run the published analyzer process                                                                                                                                   |
-| `tests/analyzer-shared/`       | Helpers linked into both analyzer test projects                                                                                                                                          |
-| `tests/scripts-unit/`          | Vitest tests for the scripts and for repository policy (workflows, dependencies, fixtures, manifest, scope)                                                                              |
-| `tests/fixtures/`              | Sample .NET repositories used as analysis inputs. They contain synthetic data only, are isolated from the build, and are excluded from CodeQL, Dependabot, ESLint and Prettier.          |
-| `scripts/`                     | Repository automation: prerequisite checks, aggregate commands, contract generation, packaging, and GitHub provisioning and verification                                                 |
-| `.github/workflows/`           | CI, CodeQL and dependency review                                                                                                                                                         |
-| `.github/dependabot.yml`       | Dependency update automation                                                                                                                                                             |
-| `docs/`                        | Developer, governance and decision documentation (`adr/`, `governance/`)                                                                                                                 |
-| `specs/`, `.specify/`          | Spec Kit artefacts: specification, plan, tasks and evidence                                                                                                                              |
-| `artifacts/`                   | Packaging output (`*.vsix`). Git ignores it.                                                                                                                                             |
+| Path                           | Responsibility                                                                                                                                                                                                       |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/extension/`               | The VS Code extension host (TypeScript): command, Webview panel, message router, analyzer client, logging. It is bundled to `dist/extension.js`, and the VSIX is built from this folder.                             |
+| `src/webview/`                 | The Webview UI (React 19), bundled into `src/extension/dist/webview/`                                                                                                                                                |
+| `src/contracts/`               | The versioned contracts: canonical JSON Schemas (`schemas/`), conformance examples (`examples/`) and generated types and validators (`src/generated/`)                                                               |
+| `src/analyzer/`                | The .NET analyzer: `OutboundLens.Analyzer.slnx`, the process (`src/OutboundLens.Analyzer`), the pure core (`src/OutboundLens.Analyzer.Core`) and configuration discovery (`src/OutboundLens.Analyzer.Configuration`) |
+| `tests/extension-unit/`        | Vitest unit tests for the extension host modules and the contracts                                                                                                                                                   |
+| `tests/webview-unit/`          | Vitest and React Testing Library tests for the Webview                                                                                                                                                               |
+| `tests/extension-integration/` | Tests run inside VS Code against the real extension and analyzer                                                                                                                                                     |
+| `tests/extension-e2e/`         | The walking skeleton end to end: command → Webview → analyzer                                                                                                                                                        |
+| `tests/editor-support/`        | Shared helpers for the editor test suites. `tests/build-editor-tests.mjs` bundles those suites to CommonJS.                                                                                                          |
+| `tests/analyzer-unit/`         | xUnit v3 unit tests for the analyzer core                                                                                                                                                                            |
+| `tests/analyzer-integration/`  | xUnit v3 tests that run the published analyzer process                                                                                                                                                               |
+| `tests/analyzer-shared/`       | Helpers linked into both analyzer test projects                                                                                                                                                                      |
+| `tests/scripts-unit/`          | Vitest tests for the scripts and for repository policy (workflows, dependencies, fixtures, manifest, scope)                                                                                                          |
+| `tests/fixtures/`              | Sample .NET repositories used as analysis inputs. They contain synthetic data only, are isolated from the build, and are excluded from CodeQL, Dependabot, ESLint and Prettier.                                      |
+| `scripts/`                     | Repository automation: prerequisite checks, aggregate commands, contract generation, packaging, and GitHub provisioning and verification                                                                             |
+| `.github/workflows/`           | CI, CodeQL and dependency review                                                                                                                                                                                     |
+| `.github/dependabot.yml`       | Dependency update automation                                                                                                                                                                                         |
+| `docs/`                        | Developer, governance and decision documentation (`adr/`, `governance/`)                                                                                                                                             |
+| `specs/`, `.specify/`          | Spec Kit artefacts: specification, plan, tasks and evidence                                                                                                                                                          |
+| `artifacts/`                   | Packaging output (`*.vsix`). Git ignores it.                                                                                                                                                                         |
 
 ## Running and debugging the extension
 
 1. Run `npm run build` once. The launch configuration also runs it as its pre-launch task.
 2. In VS Code, open **Run and Debug** and start **Run OutboundLens** (`.vscode/launch.json`). It launches an Extension Development Host with `--extensionDevelopmentPath=src/extension`.
-3. In the new window, run **OutboundLens: Open**, then press **Check analyzer**.
+3. In the new window, run **OutboundLens: Scan Workspace** with a folder open, for example `tests/fixtures/config-discovery`. See [configuration-discovery.md](configuration-discovery.md).
 4. Logs appear in the **OutboundLens** output channel. They contain metadata only, and sensitive values are redacted.
 
 The extension is disabled in Restricted Mode, so trust the folder you open in the development host.
@@ -98,7 +98,7 @@ The extension starts the analyzer with an explicit environment and never passes 
 
 | Variable                                             | Why                                               |
 | ---------------------------------------------------- | ------------------------------------------------- |
-| `PATH`                                               | To find `dotnet`                                  |
+| `PATH`                                               | To find `dotnet`, and `git` for ignored files     |
 | `DOTNET_ROOT`, `DOTNET_ROOT(x86)`, `DOTNET_ROOT_X64` | To locate the .NET runtime                        |
 | `TEMP`, `TMP`, `TMPDIR`                              | A temporary directory                             |
 | `HOME`, `USERPROFILE`, `LOCALAPPDATA`                | User profile directories the runtime host expects |

@@ -18,12 +18,13 @@ Expected: all seven harnesses pass.
 
 ## 2. Manual walk-through
 
-1. Press F5 to launch the Extension Development Host and open `tests/fixtures/config-discovery`.
-2. Run **OutboundLens: Scan Workspace**.
+1. So that one file is Git-ignored, copy `tests/fixtures/config-discovery/appsettings.json` to `appsettings.Local.json` beside it, and add that path to `.git/info/exclude`. Do this before scanning, and remove both afterwards.
+2. Press F5 to launch the Extension Development Host and open `tests/fixtures/config-discovery`.
+3. Run **OutboundLens: Scan Workspace**.
 
 | Check | Expected | Covers |
 |---|---|---|
-| Results list | Matches `expected-findings.json` in the fixture | SC-001, SC-002 |
+| Results list | Matches `expected-findings.json` in the fixture, plus the copy made in step 1 | SC-001, SC-002 |
 | Connection string and webhook entries | Server and host visible; passwords and webhook path show `***` | SC-003 |
 | Search the OutboundLens output log for `OUTBOUNDLENS_CANARY` | No matches | SC-003 |
 | `${…}` and `%…%` entries | Under **Unresolved**, with names only | SC-004 |

@@ -181,10 +181,10 @@
 
 ### Documentation
 
-- [ ] T067 [P] Write `docs/configuration-discovery.md`: supported files, recognition rules, exclusions, limits, masking, and known limitations including what masking can miss (FR-022) and the imported-`.props` limitation (research R5)
-- [ ] T068 [P] Write `docs/adr/0002-configuration-scan-protocol.md` recording the "Changes to Feature 0 decisions" table in plan.md
-- [ ] T069 [P] Update `docs/governance/architecture.md` (protocol 1.1, streaming, new library, Git use) and `README.md`, `src/extension/README.md` and `docs/development.md` for the scan command; tell the user that the Notion architecture page needs the same change
-- [ ] T070 [P] Update `specs/002-config-discovery/quickstart.md` so the Git-ignored check says to create `appsettings.Local.json` and ignore it before scanning
+- [X] T067 [P] Write `docs/configuration-discovery.md`: supported files, recognition rules, exclusions, limits, masking, and known limitations including what masking can miss (FR-022) and the imported-`.props` limitation (research R5)
+- [X] T068 [P] Write `docs/adr/0002-configuration-scan-protocol.md` recording the "Changes to Feature 0 decisions" table in plan.md
+- [X] T069 [P] Update `docs/governance/architecture.md` (protocol 1.1, streaming, new library, Git use) and `README.md`, `src/extension/README.md` and `docs/development.md` for the scan command; tell the user that the Notion architecture page needs the same change
+- [X] T070 [P] Update `specs/002-config-discovery/quickstart.md` so the Git-ignored check says to create `appsettings.Local.json` and ignore it before scanning
 
 ### Final verification
 

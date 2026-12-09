@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type {
   ConfigurationFinding,
   Diagnostic,
+  ScanProgress,
   ScanSummary,
   ScanStatusPayload,
   ScanResultsPayload,
@@ -55,11 +56,18 @@ interface Run {
   finish(outcome: ScanOutcome): void;
 }
 
+interface Notification {
+  cancel: () => void;
+  reports: ScanProgress[];
+  closed: boolean;
+}
+
 function setup(folders: ScanFolder[] = [{ name: 'shop', path: '/work/shop' }]) {
   const runs: Run[] = [];
   const statuses: ScanStatusPayload[] = [];
   const results: ScanResultsPayload[] = [];
   const onDiagnostic = vi.fn();
+  const notifications: Notification[] = [];
   const controller = new ScanController({
     analyzer: {
       scan: (paths, handlers, signal) =>
@@ -79,6 +87,16 @@ function setup(folders: ScanFolder[] = [{ name: 'shop', path: '/work/shop' }]) {
       createRedactor(),
     ),
     onDiagnostic,
+    showProgress: (cancel) => {
+      const notification: Notification = { cancel, reports: [], closed: false };
+      notifications.push(notification);
+      return {
+        report: (progress) => notification.reports.push(progress),
+        close: () => {
+          notification.closed = true;
+        },
+      };
+    },
   });
   controller.subscribe({
     status: (payload) => statuses.push(payload),
@@ -89,7 +107,7 @@ function setup(folders: ScanFolder[] = [{ name: 'shop', path: '/work/shop' }]) {
     if (!found) throw new Error('no scan was started');
     return found;
   };
-  return { controller, runs, run, statuses, results, onDiagnostic, folders };
+  return { controller, runs, run, statuses, results, onDiagnostic, folders, notifications };
 }
 
 describe('ScanController', () => {
@@ -216,6 +234,68 @@ describe('ScanController', () => {
 
     expect(runs).toHaveLength(1);
     expect(controller.status().state).toBe('running');
+  });
+
+  it('cancels the running scan, keeping what arrived and showing no error', async () => {
+    const { controller, run, onDiagnostic } = setup();
+    const done = controller.start();
+    run().handlers.batch({ findings: [finding(1)], diagnostics: [] });
+
+    controller.cancel();
+    expect(run().signal.aborted).toBe(true);
+    run().finish({ kind: 'cancelled' });
+    await done;
+
+    expect(controller.status()).toEqual({ state: 'cancelled' });
+    expect(controller.results().findings).toHaveLength(1);
+    expect(onDiagnostic).not.toHaveBeenCalled();
+  });
+
+  it('ignores a cancel when nothing is running', () => {
+    const { controller, statuses } = setup();
+
+    controller.cancel();
+
+    expect(statuses).toEqual([]);
+  });
+
+  it('shows a progress notification while running', () => {
+    const { controller, run, notifications } = setup();
+    void controller.start();
+    void controller.start();
+    const progress = { directoriesVisited: 1, filesAnalysed: 1, findingsSoFar: 1 };
+
+    run().handlers.progress(progress);
+
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0]?.reports).toEqual([progress]);
+    expect(notifications[0]?.closed).toBe(false);
+  });
+
+  it('cancels from the notification', () => {
+    const { controller, run, notifications } = setup();
+    void controller.start();
+
+    notifications[0]?.cancel();
+
+    expect(run().signal.aborted).toBe(true);
+  });
+
+  it.each<ScanOutcome>([
+    { kind: 'completed', summary },
+    { kind: 'cancelled' },
+    {
+      kind: 'failed',
+      diagnostic: { code: 'x', severity: 'error', message: 'No.', source: 'extension' },
+    },
+  ])('closes the notification when the scan ends: $kind', async (outcome) => {
+    const { controller, run, notifications } = setup();
+    const done = controller.start();
+
+    run().finish(outcome);
+    await done;
+
+    expect(notifications[0]?.closed).toBe(true);
   });
 
   it('has no way to write to editor storage, and neither does the rest of the host (FR-016)', () => {

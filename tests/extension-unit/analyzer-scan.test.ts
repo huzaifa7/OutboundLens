@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   AnalyzerRequest,
   ConfigurationFinding,
@@ -83,11 +83,15 @@ function harness(
     progress: [],
     batches: [],
   };
-  const scan = (): Promise<ScanOutcome> =>
-    client.scan([FOLDER], {
-      progress: (p) => received.progress.push(p),
-      batch: (b) => received.batches.push(b),
-    });
+  const scan = (signal?: AbortSignal): Promise<ScanOutcome> =>
+    client.scan(
+      [FOLDER],
+      {
+        progress: (p) => received.progress.push(p),
+        batch: (b) => received.batches.push(b),
+      },
+      signal,
+    );
   return { scan, children, killTree, logs, received };
 }
 
@@ -229,5 +233,114 @@ describe('AnalyzerClient.scan', () => {
     for (const forbidden of ['secret-shop', 'appsettings', 'OrdersApi', 'orders.invalid']) {
       expect(logged).not.toContain(forbidden);
     }
+  });
+});
+
+/** An analyzer that says nothing until the test makes it. */
+const silent = (): void => undefined;
+
+describe('AnalyzerClient.scan cancellation', () => {
+  it('kills the process tree and keeps what had arrived', async () => {
+    const h = harness((child) => {
+      child.stdout(batchLine);
+    });
+    const abort = new AbortController();
+    const outcome = h.scan(abort.signal);
+    await vi.waitFor(() => {
+      expect(h.received.batches).toHaveLength(1);
+    });
+
+    abort.abort();
+
+    await expect(outcome).resolves.toEqual({ kind: 'cancelled' });
+    expect(h.killTree).toHaveBeenCalledWith(4242);
+  });
+
+  it('passes nothing on after cancelling', async () => {
+    const h = harness(silent);
+    const abort = new AbortController();
+    const outcome = h.scan(abort.signal);
+    await vi.waitFor(() => {
+      expect(h.children).toHaveLength(1);
+    });
+
+    abort.abort();
+    h.children[0]?.stdout(batchLine).close(null);
+
+    await expect(outcome).resolves.toEqual({ kind: 'cancelled' });
+    expect(h.received.batches).toEqual([]);
+  });
+
+  it('starts nothing if cancelled before the process starts', async () => {
+    const h = harness(silent);
+    const abort = new AbortController();
+    abort.abort();
+
+    await expect(h.scan(abort.signal)).resolves.toEqual({ kind: 'cancelled' });
+    expect(h.children).toEqual([]);
+  });
+});
+
+describe('AnalyzerClient.scan timeouts', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function started(): Promise<{
+    h: ReturnType<typeof harness>;
+    outcome: Promise<ScanOutcome>;
+  }> {
+    vi.useFakeTimers();
+    const h = harness(silent);
+    const outcome = h.scan();
+    await vi.advanceTimersByTimeAsync(0);
+    return { h, outcome };
+  }
+
+  it('stops an analyzer that has sent nothing for 30 s', async () => {
+    const { h, outcome } = await started();
+
+    await vi.advanceTimersByTimeAsync(29_999);
+    expect(h.killTree).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+
+    expectFailure(await outcome, 'analyzer.timeout');
+    expect(h.killTree).toHaveBeenCalledWith(4242);
+  });
+
+  it('waits another 30 s after each output', async () => {
+    const { h, outcome } = await started();
+
+    for (let i = 0; i < 4; i++) {
+      await vi.advanceTimersByTimeAsync(20_000);
+      h.children[0]?.stdout(progressLine);
+    }
+    expect(h.killTree).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    expectFailure(await outcome, 'analyzer.timeout');
+  });
+
+  it('stops a scan that is still going after 10 minutes', async () => {
+    const { h, outcome } = await started();
+
+    for (let elapsed = 20_000; elapsed < 600_000; elapsed += 20_000) {
+      await vi.advanceTimersByTimeAsync(20_000);
+      h.children[0]?.stdout(progressLine);
+    }
+    expect(h.killTree).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(20_000);
+
+    expectFailure(await outcome, 'analyzer.timeout');
+    expect(h.killTree).toHaveBeenCalledTimes(1);
+  });
+
+  it('says which limit was hit', async () => {
+    const { outcome } = await started();
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    const result = await outcome;
+
+    expect(result.kind === 'failed' && result.diagnostic.message).toContain('30 seconds');
   });
 });

@@ -24,6 +24,9 @@ export const ANALYZER_TIMEOUT_MS = 15_000;
 /** The longest a configuration scan may take in total (research R2). */
 export const SCAN_TIMEOUT_MS = 10 * 60_000;
 
+/** A scan that sends nothing for this long is stopped (research R2). */
+export const SCAN_IDLE_TIMEOUT_MS = 30_000;
+
 export type HealthOutcome =
   { ok: true; health: HealthResult; durationMs: number } | { ok: false; diagnostic: Diagnostic };
 
@@ -53,6 +56,17 @@ interface Conversation {
 }
 
 type ExchangeResult = { ok: true } | { ok: false; diagnostic: Diagnostic; reason: string };
+
+/** When to give up on the analyzer. */
+interface Limits {
+  timeoutMs: number;
+  /** Also give up after this long without output. */
+  idleTimeoutMs?: number;
+  /** The user cancelling. */
+  signal?: AbortSignal | undefined;
+}
+
+const CANCELLED = 'cancelled';
 
 const malformed = (reason: string): Rejection => ({ code: 'analyzer.malformed_output', reason });
 
@@ -121,7 +135,7 @@ export class AnalyzerClient {
         },
         isComplete: () => result !== undefined,
       },
-      this.options.timeoutMs ?? ANALYZER_TIMEOUT_MS,
+      { timeoutMs: this.options.timeoutMs ?? ANALYZER_TIMEOUT_MS },
     );
     const durationMs = Math.round(now() - started);
     if (exchange.ok && result) {
@@ -148,9 +162,14 @@ export class AnalyzerClient {
 
   /**
    * Scans the folders for configuration (contracts/analyzer-scan-protocol.md). Paths go to the
-   * analyzer and nowhere else; the log gets counts, durations and outcomes only.
+   * analyzer and nowhere else; the log gets counts, durations and outcomes only. Aborting the
+   * signal kills the analyzer, which writes nothing, so that is safe at any moment.
    */
-  async scan(folderPaths: string[], handlers: ScanHandlers): Promise<ScanOutcome> {
+  async scan(
+    folderPaths: string[],
+    handlers: ScanHandlers,
+    signal?: AbortSignal,
+  ): Promise<ScanOutcome> {
     const { logger } = this.options;
     const now = this.options.now ?? (() => performance.now());
     const started = now();
@@ -159,6 +178,7 @@ export class AnalyzerClient {
       logger.warn('analyzer.scan_failed', { code: runtime.diagnostic.code, reason: 'runtime' });
       return { kind: 'failed', diagnostic: runtime.diagnostic };
     }
+    if (signal?.aborted) return { kind: 'cancelled' };
 
     const id = (this.options.newId ?? randomUUID)();
     let summary: ScanSummary | undefined;
@@ -217,7 +237,7 @@ export class AnalyzerClient {
         },
         isComplete: () => summary !== undefined,
       },
-      SCAN_TIMEOUT_MS,
+      { timeoutMs: SCAN_TIMEOUT_MS, idleTimeoutMs: SCAN_IDLE_TIMEOUT_MS, signal },
     );
     const durationMs = Math.round(now() - started);
     if (exchange.ok && summary) {
@@ -231,6 +251,16 @@ export class AnalyzerClient {
       return { kind: 'completed', summary };
     }
     const failure = exchange.ok ? noResponse() : exchange;
+    if (failure.reason === CANCELLED) {
+      logger.info('analyzer.scan', {
+        requestId: id,
+        outcome: CANCELLED,
+        findings,
+        diagnostics,
+        durationMs,
+      });
+      return { kind: 'cancelled' };
+    }
     logger.warn('analyzer.scan_failed', {
       requestId: id,
       code: failure.diagnostic.code,
@@ -247,27 +277,54 @@ export class AnalyzerClient {
     command: string,
     request: AnalyzerRequest,
     conversation: Conversation,
-    timeoutMs: number,
+    { timeoutMs, idleTimeoutMs, signal }: Limits,
   ): Promise<ExchangeResult> {
     const { logger, killTree } = this.options;
     return new Promise((resolve) => {
       let settled = false;
       let child: ChildProcessLike | undefined;
-      const timeout: { timer?: ReturnType<typeof setTimeout> } = {};
+      const timers: {
+        total?: ReturnType<typeof setTimeout>;
+        idle?: ReturnType<typeof setTimeout>;
+      } = {};
 
       const finish = (outcome: ExchangeResult): void => {
         if (settled) return;
         settled = true;
-        if (timeout.timer !== undefined) clearTimeout(timeout.timer);
+        clearTimeout(timers.total);
+        clearTimeout(timers.idle);
+        signal?.removeEventListener('abort', cancel);
         resolve(outcome);
       };
       const fail = (code: AnalyzerDiagnosticCode, reason: string, detail?: string): void => {
         finish({ ok: false, diagnostic: analyzerDiagnostic(code, detail), reason });
       };
-      const abort = (code: AnalyzerDiagnosticCode, reason: string): void => {
-        if (settled) return;
+      const kill = (): void => {
         if (child?.pid !== undefined) killTree(child.pid);
-        fail(code, reason);
+      };
+      const abort = (code: AnalyzerDiagnosticCode, reason: string, message?: string): void => {
+        if (settled) return;
+        kill();
+        const diagnostic = analyzerDiagnostic(code);
+        finish({
+          ok: false,
+          diagnostic: message ? { ...diagnostic, message } : diagnostic,
+          reason,
+        });
+      };
+      const cancel = (): void => {
+        abort('analyzer.exit_nonzero', CANCELLED);
+      };
+      const waitForOutput = (): void => {
+        if (idleTimeoutMs === undefined || settled) return;
+        clearTimeout(timers.idle);
+        timers.idle = setTimeout(() => {
+          abort(
+            'analyzer.timeout',
+            'idle_timeout',
+            scanTimeoutMessage('sent nothing', idleTimeoutMs),
+          );
+        }, idleTimeoutMs);
       };
 
       const onLine = (text: string): void => {
@@ -311,11 +368,20 @@ export class AnalyzerClient {
         return;
       }
 
-      timeout.timer = setTimeout(() => {
-        abort('analyzer.timeout', 'timeout');
+      timers.total = setTimeout(() => {
+        abort(
+          'analyzer.timeout',
+          'timeout',
+          idleTimeoutMs === undefined
+            ? undefined
+            : scanTimeoutMessage('had not finished', timeoutMs),
+        );
       }, timeoutMs);
+      waitForOutput();
+      signal?.addEventListener('abort', cancel);
 
       child.onStdout((chunk) => {
+        waitForOutput();
         handleStdout(stdout.push(chunk));
       });
       child.onStderr((chunk) => {
@@ -344,6 +410,11 @@ export class AnalyzerClient {
       child.endInput();
     });
   }
+}
+
+function scanTimeoutMessage(what: string, ms: number): string {
+  const limit = ms < 60_000 ? `${String(ms / 1000)} seconds` : `${String(ms / 60_000)} minutes`;
+  return `The scan was stopped because the OutboundLens analyzer ${what} after ${limit}. Results found before then are shown.`;
 }
 
 function noResponse(): { ok: false; diagnostic: Diagnostic; reason: string } {

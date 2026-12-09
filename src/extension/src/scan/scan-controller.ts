@@ -1,6 +1,7 @@
 import type {
   ConfigurationFinding,
   Diagnostic,
+  ScanProgress,
   ScanResultsPayload,
   ScanStatusPayload,
 } from '@outboundlens/contracts';
@@ -17,6 +18,12 @@ export interface ScanFolder {
   path: string;
 }
 
+/** Progress shown outside the panel while a scan runs. */
+export interface ScanNotification {
+  report(progress: ScanProgress): void;
+  close(): void;
+}
+
 export interface ScanControllerDeps {
   analyzer: {
     scan(folderPaths: string[], handlers: ScanHandlers, signal: AbortSignal): Promise<ScanOutcome>;
@@ -25,6 +32,8 @@ export interface ScanControllerDeps {
   logger: Logger;
   /** Shows a failed scan to the user. */
   onDiagnostic?: (diagnostic: Diagnostic) => void;
+  /** Opens the progress notification; `cancel` is its Cancel button. */
+  showProgress?: (cancel: () => void) => ScanNotification;
 }
 
 export interface ScanListener {
@@ -97,13 +106,22 @@ export class ScanController {
     return done;
   }
 
+  /** Stops the running scan, if any. What it has found so far is kept. */
+  cancel(): void {
+    this.running?.abort.abort();
+  }
+
   private async run(paths: string[], signal: AbortSignal): Promise<void> {
+    const notification = this.deps.showProgress?.(() => {
+      this.cancel();
+    });
     let outcome: ScanOutcome;
     try {
       outcome = await this.deps.analyzer.scan(
         paths,
         {
           progress: (progress) => {
+            notification?.report(progress);
             this.publishStatus({ state: 'running', progress });
           },
           batch: ({ findings, diagnostics }) => {
@@ -127,6 +145,7 @@ export class ScanController {
     }
 
     this.running = undefined;
+    notification?.close();
     switch (outcome.kind) {
       case 'completed':
         this.publishStatus({ state: outcome.summary.state, summary: outcome.summary });

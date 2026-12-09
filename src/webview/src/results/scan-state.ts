@@ -45,7 +45,9 @@ export function announcement({ status, findings }: ScanView): string {
     case 'running':
       return 'Scanning…';
     case 'complete':
-      return `Scan complete: ${counts(findings)}.`;
+      return status.summary?.configFilesFound === 0
+        ? 'Scan complete: no configuration files found.'
+        : `Scan complete: ${counts(findings)}.`;
     case 'partial':
       return `Scan finished with problems, so results may be incomplete: ${counts(findings)}.`;
     case 'cancelled':

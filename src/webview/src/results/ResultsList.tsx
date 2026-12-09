@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { ConfigurationFinding } from '@outboundlens/contracts';
+import type { ConfigurationFinding, Diagnostic } from '@outboundlens/contracts';
 
 const KIND_TEXT: Record<ConfigurationFinding['kind'], string> = {
   web_address: 'Web address',
@@ -90,18 +90,84 @@ function Section({
   );
 }
 
+const SEVERITY_TEXT: Record<Diagnostic['severity'], string> = {
+  error: 'Error',
+  warning: 'Warning',
+  info: 'Information',
+};
+
+function Problem({
+  diagnostic,
+  folderName,
+}: {
+  diagnostic: Diagnostic;
+  folderName: string | undefined;
+}) {
+  const { location } = diagnostic;
+  const place =
+    location &&
+    (location.line === undefined
+      ? location.filePath
+      : `${location.filePath}:${String(location.line)}`);
+  return (
+    <li className="finding">
+      <div className="finding-heading">
+        <span className="tag">{SEVERITY_TEXT[diagnostic.severity]}</span>
+        <span>{diagnostic.message}</span>
+      </div>
+      {(place !== undefined || folderName !== undefined) && (
+        <div className="finding-source">
+          {folderName !== undefined && place !== undefined ? `${folderName} › ` : folderName}
+          {place}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function Problems({
+  diagnostics,
+  folderNames,
+}: {
+  diagnostics: Diagnostic[];
+  folderNames: string[];
+}) {
+  const headingId = useId();
+  return (
+    <section aria-labelledby={headingId}>
+      <h2 id={headingId}>Problems ({diagnostics.length})</h2>
+      <ul className="findings">
+        {diagnostics.map((diagnostic, index) => (
+          <Problem
+            // Diagnostics have no id, and the list only ever grows or is replaced.
+            key={index}
+            diagnostic={diagnostic}
+            folderName={
+              folderNames.length > 1 && diagnostic.workspaceFolder !== undefined
+                ? folderNames[diagnostic.workspaceFolder]
+                : undefined
+            }
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /**
  * The results of a scan (contracts/webview-scan-messages.md, Results view). Everything from the
  * repository is rendered as React text nodes.
  */
 export function ResultsList({
   findings,
+  diagnostics,
   folderNames,
 }: {
   findings: ConfigurationFinding[];
+  diagnostics: Diagnostic[];
   folderNames: string[];
 }) {
-  if (findings.length === 0) return null;
+  if (findings.length === 0 && diagnostics.length === 0) return null;
   return (
     <>
       <Section
@@ -114,6 +180,7 @@ export function ResultsList({
         findings={findings.filter((f) => f.status === 'unresolved')}
         folderNames={folderNames}
       />
+      <Problems diagnostics={diagnostics} folderNames={folderNames} />
     </>
   );
 }

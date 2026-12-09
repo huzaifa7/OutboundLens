@@ -21,7 +21,7 @@ export const PING_TIMEOUT_MS = 10_000;
 
 export interface HostSessionDeps {
   analyzer: { health(): Promise<HealthOutcome> };
-  scan: Pick<ScanController, 'start' | 'status' | 'results' | 'subscribe'>;
+  scan: Pick<ScanController, 'start' | 'cancel' | 'status' | 'results' | 'subscribe'>;
   logger: Logger;
   /** Shows an analyzer failure to the user (FR-026). */
   onDiagnostic?: (diagnostic: Diagnostic) => void;
@@ -101,7 +101,7 @@ export class HostSession implements WebviewMessageHandlers {
   }
 
   cancelScan(): void {
-    // Cancellation arrives with User Story 5.
+    this.deps.scan.cancel();
   }
 
   async ping(): Promise<{ roundTripMs: number }> {

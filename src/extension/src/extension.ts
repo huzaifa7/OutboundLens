@@ -9,7 +9,7 @@ import { createRedactor } from './logging/redactor.ts';
 import { HostSession } from './panel/host-session.ts';
 import { MessageRouter } from './panel/message-router.ts';
 import { OutboundLensPanel } from './panel/panel.ts';
-import { ScanController } from './scan/scan-controller.ts';
+import { ScanController, type ScanNotification } from './scan/scan-controller.ts';
 import type { OutboundLensTestApi } from './test-api.ts';
 
 export type { OutboundLensTestApi } from './test-api.ts';
@@ -50,6 +50,37 @@ function captureSink(channel: LogSink, lines: string[]): LogSink {
     error: tee((m) => {
       channel.error(m);
     }),
+  };
+}
+
+/** A cancellable notification that stays open until the scan closes it. */
+function showScanProgress(cancel: () => void): ScanNotification {
+  let report: ((message: string) => void) | undefined;
+  let close = (): void => undefined;
+  const closed = new Promise<void>((resolve) => {
+    close = resolve;
+  });
+  void vscode.window.withProgress(
+    {
+      location: vscode.ProgressLocation.Notification,
+      title: 'OutboundLens: scanning configuration',
+      cancellable: true,
+    },
+    (progress, token) => {
+      report = (message) => {
+        progress.report({ message });
+      };
+      token.onCancellationRequested(cancel);
+      return closed;
+    },
+  );
+  return {
+    report: ({ filesAnalysed, findingsSoFar }) => {
+      report?.(`${String(filesAnalysed)} files analysed, ${String(findingsSoFar)} results`);
+    },
+    close: () => {
+      close();
+    },
   };
 }
 
@@ -95,6 +126,7 @@ export function activate(context: vscode.ExtensionContext): OutboundLensTestApi 
         .map((folder) => ({ name: folder.name, path: folder.uri.fsPath })),
     logger,
     onDiagnostic,
+    showProgress: showScanProgress,
   });
   const session = new HostSession({ analyzer: client, scan, logger, onDiagnostic });
   const router = new MessageRouter(session, logger);

@@ -159,14 +159,14 @@
 
 **Independent Test**: A fixture with malformed, oversized and valid files gives all valid results, one diagnostic per bad file and a "partial" state; cancelling stops within 2 s.
 
-- [ ] T057 [P] [US5] Write failing tests in `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/Configuration/DiagnosticTests.cs` for every code in data-model.md "Diagnostic" and every limit in Rules §7, `partial` state (`ScanSummary.state`), messages without file content, and progress at least every 500 ms
-- [ ] T058 [P] [US5] Write failing tests in `tests/extension-unit/analyzer-scan.test.ts` and `scan-controller.test.ts` for cancel (process tree killed, findings kept, no error shown), the 30 s no-output timeout and the 10 min cap (research R2); and that a cancellable progress notification is shown while running and closed when the scan ends (put the notification behind an injected interface)
-- [ ] T059 [US5] Implement per-file error handling, diagnostics, limits and progress in `ConfigurationScanner.cs` and `Files/WorkspaceWalker.cs`; set data-model.md `Diagnostic.code`, `Diagnostic.severity` and `Diagnostic.workspaceFolder`
-- [ ] T060 [US5] Implement cancel and the two timeouts in `src/extension/src/analyzer/analyzer-client.ts` and `scan/scan-controller.ts`
-- [ ] T061 [US5] Show a cancellable progress notification from `src/extension/src/scan/scan-controller.ts` (wired in `extension.ts`); handle `webview/cancelScan`
-- [ ] T062 [US5] Add to `src/webview/src/results/ResultsList.tsx` the **Problems** section, Cancel button and the partial, cancelled, failed, no-configuration-files and no-folder states, with tests in `tests/webview-unit/results-list.test.tsx`; show the folder name on a problem when there are several folders
-- [ ] T063 [US5] Write `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/ResilienceTests.cs`: generate bad files in a temporary directory (malformed, over 5 MB, too deep, DTD, unreadable where the OS allows) beside valid ones and assert SC-005
-- [ ] T064 [US5] Write `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/PerformanceTests.cs`: 10,000 generated files with 200 configuration files complete in under 30 s (SC-006); killing a running scan ends the process within 2 s (SC-007)
+- [X] T057 [P] [US5] Write failing tests in `tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/Configuration/DiagnosticTests.cs` for every code in data-model.md "Diagnostic" and every limit in Rules §7, `partial` state (`ScanSummary.state`), messages without file content, and progress at least every 500 ms
+- [X] T058 [P] [US5] Write failing tests in `tests/extension-unit/analyzer-scan.test.ts` and `scan-controller.test.ts` for cancel (process tree killed, findings kept, no error shown), the 30 s no-output timeout and the 10 min cap (research R2); and that a cancellable progress notification is shown while running and closed when the scan ends (put the notification behind an injected interface)
+- [X] T059 [US5] Implement per-file error handling, diagnostics, limits and progress in `ConfigurationScanner.cs` and `Files/WorkspaceWalker.cs`; set data-model.md `Diagnostic.code`, `Diagnostic.severity` and `Diagnostic.workspaceFolder`
+- [X] T060 [US5] Implement cancel and the two timeouts in `src/extension/src/analyzer/analyzer-client.ts` and `scan/scan-controller.ts`
+- [X] T061 [US5] Show a cancellable progress notification from `src/extension/src/scan/scan-controller.ts` (wired in `extension.ts`); handle `webview/cancelScan`
+- [X] T062 [US5] Add to `src/webview/src/results/ResultsList.tsx` the **Problems** section, Cancel button and the partial, cancelled, failed, no-configuration-files and no-folder states, with tests in `tests/webview-unit/results-list.test.tsx`; show the folder name on a problem when there are several folders
+- [X] T063 [US5] Write `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/ResilienceTests.cs`: generate bad files in a temporary directory (malformed, over 5 MB, too deep, DTD, unreadable where the OS allows) beside valid ones and assert SC-005
+- [X] T064 [US5] Write `tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/PerformanceTests.cs`: 10,000 generated files with 200 configuration files complete in under 30 s (SC-006); killing a running scan ends the process within 2 s (SC-007)
 
 **Checkpoint**: All five stories work.
 

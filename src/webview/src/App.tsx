@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PROTOCOL_VERSION } from '@outboundlens/contracts';
 import type { Bridge } from './bridge.ts';
 import { ResultsList } from './results/ResultsList.tsx';
@@ -31,6 +31,7 @@ function statusText(status: Status): string {
 export function App({ bridge }: { bridge: Bridge }) {
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [scan, setScan] = useState(NOT_SCANNED);
+  const scanButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const unsubscribe = bridge.subscribe((message) => {
@@ -83,6 +84,11 @@ export function App({ bridge }: { bridge: Bridge }) {
     if (scanning) return;
     bridge.send({ protocolVersion: PROTOCOL_VERSION, type: 'webview/requestScan', payload: {} });
   };
+  const cancelScan = (): void => {
+    bridge.send({ protocolVersion: PROTOCOL_VERSION, type: 'webview/cancelScan', payload: {} });
+    // The Cancel button disappears when the scan ends, which would drop focus out of the panel.
+    scanButton.current?.focus();
+  };
   const progress = progressText(scan);
 
   return (
@@ -99,15 +105,24 @@ export function App({ bridge }: { bridge: Bridge }) {
         {statusText(status)}
       </div>
       <div className="scan-actions">
-        <button type="button" onClick={startScan} aria-disabled={scanning}>
+        <button ref={scanButton} type="button" onClick={startScan} aria-disabled={scanning}>
           Scan workspace
         </button>
+        {scanning && (
+          <button type="button" onClick={cancelScan}>
+            Cancel
+          </button>
+        )}
       </div>
       <p aria-live="polite" aria-atomic="true" data-testid="scan-announcement" className="status">
         {announcement(scan)}
       </p>
       {progress !== undefined && <p className="subtitle">{progress}</p>}
-      <ResultsList findings={scan.findings} folderNames={scan.folderNames} />
+      <ResultsList
+        findings={scan.findings}
+        diagnostics={scan.diagnostics}
+        folderNames={scan.folderNames}
+      />
     </main>
   );
 }

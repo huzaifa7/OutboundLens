@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   ConfigurationFinding,
+  Diagnostic,
   ScanResultsPayload,
   ScanStatusPayload,
 } from '@outboundlens/contracts';
@@ -221,6 +222,106 @@ describe('scan results view', () => {
       'Refers to: environment variable API_URL, placeholder, secret store Key Vault reference',
     );
     expect(screen.getByRole('heading', { name: 'Unresolved (1)' })).toBeTruthy();
+  });
+
+  const malformed: Diagnostic = {
+    code: 'scan.file_malformed',
+    severity: 'warning',
+    message: 'The file could not be parsed.',
+    source: 'analyzer',
+    location: { filePath: 'appsettings.Broken.json', line: 4 },
+    workspaceFolder: 1,
+  };
+
+  it('lists problems with their severity, reason and location', () => {
+    const { results } = renderApp();
+
+    results({ diagnostics: [malformed], folderNames: ['shop'] });
+
+    const problems = section(/^Problems \(1\)/);
+    expect(within(problems).getByRole('listitem').textContent).toBe(
+      'WarningThe file could not be parsed.appsettings.Broken.json:4',
+    );
+  });
+
+  it('names the folder of a problem when there are several folders', () => {
+    const { results } = renderApp();
+
+    results({ diagnostics: [malformed], folderNames: ['shop', 'billing'] });
+
+    expect(section(/^Problems/).textContent).toContain('billing › appsettings.Broken.json:4');
+  });
+
+  it('shows a problem that has no file', () => {
+    const { results } = renderApp();
+
+    results({
+      diagnostics: [
+        {
+          code: 'scan.result_limit_reached',
+          severity: 'warning',
+          message: 'Stopped.',
+          source: 'analyzer',
+        },
+      ],
+    });
+
+    expect(within(section(/^Problems/)).getByRole('listitem').textContent).toBe('WarningStopped.');
+  });
+
+  it('offers Cancel only while scanning, and keeps keyboard focus in the panel', async () => {
+    const user = userEvent.setup();
+    const { vscode, status } = renderApp();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+
+    status({ state: 'running' });
+    screen.getByRole('button', { name: 'Cancel' }).focus();
+    await user.keyboard('{Enter}');
+
+    expect(vscode.ofType('webview/cancelScan')).toEqual([
+      { protocolVersion: '1.1', type: 'webview/cancelScan', payload: {} },
+    ]);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Scan workspace' }));
+    status({ state: 'cancelled' });
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+  });
+
+  it.each<[string, ScanStatusPayload, string]>([
+    [
+      'no configuration files',
+      { state: 'complete', summary: { ...summary, configFilesFound: 0, findingCount: 0 } },
+      'Scan complete: no configuration files found.',
+    ],
+    [
+      'a partial scan',
+      { state: 'partial', summary: { ...summary, state: 'partial' } },
+      'Scan finished with problems, so results may be incomplete: 0 dependencies, 0 unresolved.',
+    ],
+    [
+      'a cancelled scan',
+      { state: 'cancelled' },
+      'Scan cancelled: 0 dependencies, 0 unresolved found before it stopped.',
+    ],
+    [
+      'a failed scan',
+      {
+        state: 'failed',
+        diagnostic: {
+          code: 'analyzer.timeout',
+          severity: 'error',
+          message: 'It took too long.',
+          source: 'extension',
+        },
+      },
+      'Scan failed. It took too long.',
+    ],
+    ['no open folder', { state: 'no_workspace' }, 'Open a folder to scan it.'],
+  ])('announces %s', (_name, payload, text) => {
+    const { status } = renderApp();
+
+    status(payload);
+
+    expect(announcement().textContent).toBe(text);
   });
 
   it('never persists results in the Webview (FR-016)', () => {

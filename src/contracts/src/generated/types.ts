@@ -23,12 +23,19 @@ export type Confidence = 'confirmed' | 'inferred' | 'unresolved';
  */
 export type WorkspacePath = string;
 /**
+ * Provider names go in ExternalDependency.provider.
+ *
+ * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
+ * via the `definition` "Category".
+ */
+export type Category = 'http-api' | 'database' | 'messaging' | 'cache' | 'storage' | 'other';
+/**
  * Host → analyzer request (contracts/analyzer-protocol.md), a discriminated union on method.
  *
  * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
  * via the `definition` "AnalyzerRequest".
  */
-export type AnalyzerRequest = HealthRequest | ScanConfigurationRequest;
+export type AnalyzerRequest = HealthRequest | ScanConfigurationRequest | ScanWorkspaceRequest;
 /**
  * Analyzer → host response: exactly one of result or error. id is null only with error.
  *
@@ -44,13 +51,6 @@ export type AnalyzerResponse1 =
       [k: string]: unknown | undefined;
     };
 /**
- * Provider names go in ExternalDependency.provider.
- *
- * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
- * via the `definition` "Category".
- */
-export type Category = 'http-api' | 'database' | 'messaging' | 'cache' | 'storage' | 'other';
-/**
  * Host ↔ Webview message allow-list (contracts/webview-messages.md): a discriminated union on type.
  *
  * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
@@ -64,6 +64,7 @@ export type WebviewMessage =
   | HostAnalyzerHealth
   | WebviewRequestScan
   | WebviewCancelScan
+  | WebviewOpenSource
   | HostScanStatus
   | HostScanResults;
 export type AnalyzerHealthPayload = AnalyzerHealthOk | AnalyzerHealthError;
@@ -95,6 +96,10 @@ export interface ScanBatch {
    * @maxItems 100
    */
   findings: ConfigurationFinding[];
+  /**
+   * @maxItems 100
+   */
+  sourceFindings?: SourceFinding[];
   /**
    * @maxItems 100
    */
@@ -143,6 +148,62 @@ export interface SourceLocation {
 }
 export interface ConfigurationReference {
   type: 'environment_variable' | 'placeholder' | 'secret_store';
+  name?: string;
+}
+/**
+ * One reference to something external, found in production source code.
+ *
+ * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
+ * via the `definition` "SourceFinding".
+ */
+export interface SourceFinding {
+  id: string;
+  groupKey: string;
+  status: Confidence;
+  category: Category;
+  literalType:
+    | 'web_address'
+    | 'connection_string'
+    | 'service_uri'
+    | 'host_port'
+    | 'broker_address'
+    | 'storage_endpoint'
+    | 'unknown'
+    | 'none';
+  label: string;
+  /**
+   * Masked; never a raw value.
+   */
+  maskedValue: string;
+  patternId: string;
+  /**
+   * Fixed text from the pattern catalogue; never source text.
+   */
+  api: string;
+  location: CodeLocation;
+  declaredAt?: CodeLocation;
+  workspaceFolder: number;
+  containingType?: string;
+  containingMember?: string;
+  isLocal: boolean;
+  isGitIgnored: boolean;
+  reference?: SourceReference;
+}
+/**
+ * A source location that always has a line and a column.
+ *
+ * This interface was referenced by `SourceFinding`'s JSON-Schema
+ * via the `definition` "CodeLocation".
+ */
+export interface CodeLocation {
+  filePath: WorkspacePath;
+  line: number;
+  column: number;
+  endLine?: number;
+  endColumn?: number;
+}
+export interface SourceReference {
+  type: 'configuration_key' | 'environment_variable' | 'expression';
   name?: string;
 }
 /**
@@ -198,6 +259,15 @@ export interface ScanWorkspaceFolder {
    */
   path: string;
 }
+export interface ScanWorkspaceRequest {
+  /**
+   * MAJOR.MINOR protocol version (research R4).
+   */
+  protocolVersion: string;
+  id: string;
+  method: 'scanWorkspace';
+  params: ScanParams;
+}
 export interface AnalyzerResponse2 {
   /**
    * MAJOR.MINOR protocol version (research R4).
@@ -235,7 +305,7 @@ export interface HealthResult {
   capabilities: [];
 }
 /**
- * The final result of a configuration scan.
+ * The final result of a configuration or workspace scan.
  *
  * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
  * via the `definition` "ScanSummary".
@@ -243,6 +313,7 @@ export interface HealthResult {
 export interface ScanSummary {
   state: 'complete' | 'partial';
   configFilesFound: number;
+  sourceFilesFound?: number;
   filesAnalysed: number;
   filesSkipped: number;
   filesFailed: number;
@@ -424,6 +495,22 @@ export interface WebviewCancelScan {
   type: 'webview/cancelScan';
   payload: {};
 }
+export interface WebviewOpenSource {
+  /**
+   * MAJOR.MINOR protocol version (research R4).
+   */
+  protocolVersion: string;
+  type: 'webview/openSource';
+  payload: OpenSourcePayload;
+}
+/**
+ * Names a held finding. The Webview never sends a path or a position.
+ */
+export interface OpenSourcePayload {
+  workspaceFolder: number;
+  findingId: string;
+  target: 'use' | 'declaration';
+}
 export interface HostScanStatus {
   /**
    * MAJOR.MINOR protocol version (research R4).
@@ -449,6 +536,7 @@ export interface HostScanResults {
 export interface ScanResultsPayload {
   reset: boolean;
   findings: ConfigurationFinding[];
+  sourceFindings: SourceFinding[];
   diagnostics: Diagnostic[];
   /**
    * @maxItems 50

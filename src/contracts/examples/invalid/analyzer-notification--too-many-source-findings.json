@@ -1,0 +1,2636 @@
+{
+  "protocolVersion": "1.2",
+  "id": "6f1c2b4e-8a1d-4a53-9a0e-2d6f0e7b9c11",
+  "batch": {
+    "findings": [],
+    "sourceFindings": [
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      },
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      }
+    ],
+    "diagnostics": []
+  }
+}

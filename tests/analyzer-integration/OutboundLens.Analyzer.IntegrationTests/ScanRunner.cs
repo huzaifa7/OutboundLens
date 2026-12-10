@@ -6,7 +6,7 @@ using OutboundLens.Analyzer.Tests.Shared;
 
 namespace OutboundLens.Analyzer.IntegrationTests;
 
-/// <summary>Runs one <c>scanConfiguration</c> request through the published analyzer, as the host does.</summary>
+/// <summary>Runs one scan request through the published analyzer, as the host does.</summary>
 internal static class ScanRunner
 {
     private const string Id = "6f1c2b4e-8a1d-4a53-9a0e-2d6f0e7b9c11";
@@ -17,19 +17,30 @@ internal static class ScanRunner
 
         public IReadOnlyList<JsonObject> Findings => BatchItems("findings");
 
+        public IReadOnlyList<JsonObject> SourceFindings => BatchItems("sourceFindings");
+
         public IReadOnlyList<JsonObject> Diagnostics => BatchItems("diagnostics");
 
         public JsonObject Summary => Parse(Lines[^1])["result"]!.AsObject();
 
         private List<JsonObject> BatchItems(string name) =>
-            [.. Notifications.Where(n => n["batch"] is not null).SelectMany(n => n["batch"]![name]!.AsArray()).Select(item => item!.AsObject())];
+            [.. Notifications.Where(n => n["batch"] is not null).SelectMany(n => n["batch"]![name]?.AsArray() ?? []).Select(item => item!.AsObject())];
 
         private static JsonObject Parse(string line) => JsonNode.Parse(line)!.AsObject();
     }
 
+    public const string ConfigurationMethod = "scanConfiguration";
+
+    public const string WorkspaceMethod = "scanWorkspace";
+
     public static string FixtureRoot => Path.Combine(RepoPaths.Root, "tests", "fixtures", "config-discovery");
 
-    public static Process Start(IReadOnlyList<string> folders, IReadOnlyDictionary<string, string>? environment = null)
+    public static string SourceFixtureRoot => Path.Combine(RepoPaths.Root, "tests", "fixtures", "source-discovery");
+
+    public static Process Start(
+        IReadOnlyList<string> folders,
+        IReadOnlyDictionary<string, string>? environment = null,
+        string method = ConfigurationMethod)
     {
         Assert.True(File.Exists(RepoPaths.PublishedAnalyzer), $"Published analyzer not found at {RepoPaths.PublishedAnalyzer}; run `npm run build` first.");
         var start = new ProcessStartInfo("dotnet")
@@ -51,9 +62,9 @@ internal static class ScanRunner
         var process = Process.Start(start) ?? throw new InvalidOperationException("dotnet did not start");
         var request = JsonSerializer.Serialize(new
         {
-            protocolVersion = "1.1",
+            protocolVersion = "1.2",
             id = Id,
-            method = "scanConfiguration",
+            method,
             @params = new { workspaceFolders = folders.Select(path => new { path }) },
         });
         process.StandardInput.BaseStream.Write(Encoding.UTF8.GetBytes(request + "\n"));
@@ -61,9 +72,13 @@ internal static class ScanRunner
         return process;
     }
 
-    public static Scan Run(IReadOnlyList<string> folders, IReadOnlyDictionary<string, string>? environment = null, int timeoutMs = 60_000)
+    public static Scan Run(
+        IReadOnlyList<string> folders,
+        IReadOnlyDictionary<string, string>? environment = null,
+        int timeoutMs = 60_000,
+        string method = ConfigurationMethod)
     {
-        using var process = Start(folders, environment);
+        using var process = Start(folders, environment, method);
         var stdoutTask = process.StandardOutput.ReadToEndAsync();
         var stderrTask = process.StandardError.ReadToEndAsync();
         if (!process.WaitForExit(timeoutMs))

@@ -21,6 +21,7 @@ namespace OutboundLens.Analyzer.Core.Protocol;
 [JsonSerializable(typeof(ScanSummary))]
 [JsonSerializable(typeof(ScanRequestParams))]
 [JsonSerializable(typeof(ConfigurationFinding))]
+[JsonSerializable(typeof(SourceFinding))]
 [JsonSerializable(typeof(Diagnostic))]
 public sealed partial class ProtocolJsonContext : JsonSerializerContext;
 

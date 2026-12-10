@@ -7,7 +7,9 @@ import {
   type HostPing,
   type HostScanResults,
   type HostScanStatus,
+  type OpenSourcePayload,
   type WebviewMessage,
+  type WebviewOpenSource,
   type WebviewPong,
   type WebviewRequestAnalyzerHealth,
 } from '@outboundlens/contracts';
@@ -22,6 +24,7 @@ export const PING_TIMEOUT_MS = 10_000;
 export interface HostSessionDeps {
   analyzer: { health(): Promise<HealthOutcome> };
   scan: Pick<ScanController, 'start' | 'cancel' | 'status' | 'results' | 'subscribe'>;
+  sourceOpener: { open(payload: OpenSourcePayload): Promise<void> };
   logger: Logger;
   /** Shows an analyzer failure to the user (FR-026). */
   onDiagnostic?: (diagnostic: Diagnostic) => void;
@@ -102,6 +105,10 @@ export class HostSession implements WebviewMessageHandlers {
 
   cancelScan(): void {
     this.deps.scan.cancel();
+  }
+
+  openSource(message: WebviewOpenSource): void {
+    void this.deps.sourceOpener.open(message.payload);
   }
 
   async ping(): Promise<{ roundTripMs: number }> {

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as vscode from 'vscode';
 import { validateWebviewMessage, type ConfigurationFinding } from '@outboundlens/contracts';
-import { openOutboundLens } from '../editor-support/harness.ts';
+import { openOutboundLens, waitFor } from '../editor-support/harness.ts';
 
 interface Expected {
   file: string;
@@ -45,7 +45,7 @@ describe('workspace scan', () => {
     const results = api.scanResults();
     assert.ok(
       validateWebviewMessage({
-        protocolVersion: '1.1',
+        protocolVersion: '1.2',
         type: 'host/scanResults',
         payload: results,
       }),
@@ -59,6 +59,39 @@ describe('workspace scan', () => {
     await api.pingWebview();
   });
 
+  it('opens the code behind a source reference at its line and column', async () => {
+    const api = await openOutboundLens();
+    const reference = api
+      .scanResults()
+      .sourceFindings.find((f) => f.location.filePath === 'SourceSample/Client.cs');
+    assert.ok(reference?.declaredAt, 'the fixture has a reference with a declaration');
+
+    for (const [target, location] of [
+      ['use', reference.location],
+      ['declaration', reference.declaredAt],
+    ] as const) {
+      const outcome = api.injectRawWebviewMessage({
+        protocolVersion: '1.2',
+        type: 'webview/openSource',
+        payload: { workspaceFolder: reference.workspaceFolder, findingId: reference.id, target },
+      });
+      assert.ok(outcome.accepted);
+
+      const cursor = await waitFor(
+        () => {
+          const editor = vscode.window.activeTextEditor;
+          return editor?.document.uri.fsPath.endsWith('Client.cs') &&
+            editor.selection.active.line === location.line - 1
+            ? editor.selection.active
+            : undefined;
+        },
+        10_000,
+        `the editor at the ${target}`,
+      );
+      assert.equal(cursor.character, location.column - 1);
+    }
+  });
+
   it('keeps paths, keys and values out of the log (FR-016a)', async () => {
     const api = await openOutboundLens();
     const log = api.logOutput().join('\n');
@@ -68,6 +101,8 @@ describe('workspace scan', () => {
     for (const forbidden of [
       root,
       'appsettings',
+      'Client.cs',
+      'SourceSample',
       'OrdersApi',
       '.invalid',
       'fixture-password',

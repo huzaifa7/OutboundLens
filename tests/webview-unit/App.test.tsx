@@ -22,7 +22,7 @@ describe('App', () => {
   it('sends webview/ready once on mount', () => {
     const vscode = renderApp();
     expect(vscode.ofType('webview/ready')).toEqual([
-      { protocolVersion: '1.1', type: 'webview/ready', payload: {} },
+      { protocolVersion: '1.2', type: 'webview/ready', payload: {} },
     ]);
   });
 
@@ -38,7 +38,7 @@ describe('App', () => {
     });
     expect(vscode.ofType('webview/pong')).toEqual([
       {
-        protocolVersion: '1.1',
+        protocolVersion: '1.2',
         type: 'webview/pong',
         requestId: ID,
         payload: { nonce: 'abcdefghijklmnop' },
@@ -74,7 +74,7 @@ describe('App', () => {
 
     const [request] = vscode.ofType('webview/requestAnalyzerHealth');
     expect(request).toMatchObject({
-      protocolVersion: '1.1',
+      protocolVersion: '1.2',
       type: 'webview/requestAnalyzerHealth',
       payload: {},
     });

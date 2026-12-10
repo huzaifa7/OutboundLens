@@ -21,7 +21,7 @@ import type { RuntimeLocation } from './runtime-locator.ts';
 /** The analyzer is killed (with its process tree) if it has not finished within this time (FR-026). */
 export const ANALYZER_TIMEOUT_MS = 15_000;
 
-/** The longest a configuration scan may take in total (research R2). */
+/** The longest a scan may take in total (research R2). */
 export const SCAN_TIMEOUT_MS = 10 * 60_000;
 
 /** A scan that sends nothing for this long is stopped (research R2). */
@@ -161,7 +161,7 @@ export class AnalyzerClient {
   }
 
   /**
-   * Scans the folders for configuration (contracts/analyzer-scan-protocol.md). Paths go to the
+   * Scans the folders' configuration and source code (analyzer-workspace-scan-protocol.md). Paths go to the
    * analyzer and nowhere else; the log gets counts, durations and outcomes only. Aborting the
    * signal kills the analyzer, which writes nothing, so that is safe at any moment.
    */
@@ -189,7 +189,7 @@ export class AnalyzerClient {
       {
         protocolVersion: PROTOCOL_VERSION,
         id,
-        method: 'scanConfiguration',
+        method: 'scanWorkspace',
         params: {
           workspaceFolders: folderPaths.map((path) => ({ path })) as [
             { path: string },
@@ -205,7 +205,8 @@ export class AnalyzerClient {
             if (message.id !== id) return malformed('id_mismatch');
             if (message.progress) handlers.progress(message.progress);
             if (message.batch) {
-              findings += message.batch.findings.length;
+              findings +=
+                message.batch.findings.length + (message.batch.sourceFindings?.length ?? 0);
               diagnostics += message.batch.diagnostics.length;
               handlers.batch(message.batch);
             }

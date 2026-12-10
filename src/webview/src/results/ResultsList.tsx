@@ -1,5 +1,7 @@
 import { useId } from 'react';
-import type { ConfigurationFinding, Diagnostic } from '@outboundlens/contracts';
+import type { ConfigurationFinding, Diagnostic, SourceFinding } from '@outboundlens/contracts';
+import { SourceReferences, type OpenSource } from './SourceReferences.tsx';
+import { STATUS_TEXT } from './text.ts';
 
 const KIND_TEXT: Record<ConfigurationFinding['kind'], string> = {
   web_address: 'Web address',
@@ -9,12 +11,6 @@ const KIND_TEXT: Record<ConfigurationFinding['kind'], string> = {
   broker_address: 'Message broker',
   storage_endpoint: 'Storage',
   unknown: 'Unknown',
-};
-
-const STATUS_TEXT: Record<ConfigurationFinding['status'], string> = {
-  confirmed: 'Confirmed',
-  inferred: 'Inferred',
-  unresolved: 'Unresolved',
 };
 
 type Reference = NonNullable<ConfigurationFinding['references']>[number];
@@ -161,14 +157,18 @@ function Problems({
  */
 export function ResultsList({
   findings,
+  sourceFindings,
   diagnostics,
   folderNames,
+  onOpenSource,
 }: {
   findings: ConfigurationFinding[];
+  sourceFindings: SourceFinding[];
   diagnostics: Diagnostic[];
   folderNames: string[];
+  onOpenSource: OpenSource;
 }) {
-  if (findings.length === 0 && diagnostics.length === 0) return null;
+  if (findings.length === 0 && sourceFindings.length === 0 && diagnostics.length === 0) return null;
   return (
     <>
       <Section
@@ -181,6 +181,7 @@ export function ResultsList({
         findings={findings.filter((f) => f.status === 'unresolved')}
         folderNames={folderNames}
       />
+      <SourceReferences findings={sourceFindings} folderNames={folderNames} onOpen={onOpenSource} />
       <Problems diagnostics={diagnostics} folderNames={folderNames} />
     </>
   );

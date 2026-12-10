@@ -71,6 +71,13 @@
             "$ref": "urn:outboundlens:schema:configuration-finding:v1"
           }
         },
+        "sourceFindings": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "urn:outboundlens:schema:source-finding:v1"
+          }
+        },
         "diagnostics": {
           "type": "array",
           "maxItems": 100,

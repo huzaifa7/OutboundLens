@@ -12,6 +12,7 @@ internal static class ScanDiagnostics
     public const string XmlDtdRejected = "scan.xml_dtd_rejected";
     public const string FolderUnreadable = "scan.folder_unreadable";
     public const string ResultLimitReached = "scan.result_limit_reached";
+    public const string SourceSyntaxErrors = "scan.source_syntax_errors";
 
     private static readonly Dictionary<string, string> _messages = new(StringComparer.Ordinal)
     {
@@ -22,7 +23,15 @@ internal static class ScanDiagnostics
         [XmlDtdRejected] = "The XML file has a document type declaration, which is not allowed, so it was not analysed.",
         [FolderUnreadable] = "A folder could not be read, so nothing in it was analysed.",
         [ResultLimitReached] = "The scan stopped after 10,000 results. Open a smaller folder to see the rest.",
+        [SourceSyntaxErrors] = "The file has syntax errors, so some references in it may be missing. Fix them and scan again.",
     };
+
+    /// <summary>The same problem as <see cref="FileTooDeep"/>, whose limit for source code is a different one.</summary>
+    public static Diagnostic SourceTooDeep(int workspaceFolder, string filePath) =>
+        Create(FileTooDeep, workspaceFolder, filePath) with
+        {
+            Message = "The code in the file is nested too deeply to analyse safely, so it was not analysed.",
+        };
 
     public static Diagnostic Create(string code, int? workspaceFolder = null, string? filePath = null, int? line = null, int? column = null) => new()
     {

@@ -28,6 +28,7 @@ function setup(outcome: HealthOutcome = { ok: true, health, durationMs: 5 }) {
   };
   const posted: WebviewMessage[] = [];
   const onDiagnostic = vi.fn();
+  const openSource = vi.fn(() => Promise.resolve());
   const logger = new Logger(
     { trace: push, debug: push, info: push, warn: push, error: push },
     createRedactor(),
@@ -46,6 +47,7 @@ function setup(outcome: HealthOutcome = { ok: true, health, durationMs: 5 }) {
   const session = new HostSession({
     analyzer: { health: () => Promise.resolve(outcome) },
     scan,
+    sourceOpener: { open: openSource },
     logger,
     onDiagnostic,
     newId: () => ID,
@@ -54,7 +56,7 @@ function setup(outcome: HealthOutcome = { ok: true, health, durationMs: 5 }) {
   session.attach((message) => {
     posted.push(message);
   });
-  return { session, posted, logs, onDiagnostic, scan, scanned };
+  return { session, posted, logs, onDiagnostic, openSource, scan, scanned };
 }
 
 describe('HostSession', () => {
@@ -112,7 +114,7 @@ describe('HostSession', () => {
     });
 
     session.pong({
-      protocolVersion: '1.1',
+      protocolVersion: '1.2',
       type: 'webview/pong',
       requestId: ID,
       payload: { nonce: 'wrong-wrong-wrong-wrong' },
@@ -121,7 +123,7 @@ describe('HostSession', () => {
       logs.some((l) => l.startsWith('webview.message_rejected') && l.includes('pong_mismatch')),
     ).toBe(true);
     session.pong({
-      protocolVersion: '1.1',
+      protocolVersion: '1.2',
       type: 'webview/pong',
       requestId: ID,
       payload: ping.payload,
@@ -133,14 +135,14 @@ describe('HostSession', () => {
   it('answers a health request with a validated host/analyzerHealth carrying its requestId', async () => {
     const { session, posted } = setup();
     await session.checkAnalyzerHealth({
-      protocolVersion: '1.1',
+      protocolVersion: '1.2',
       type: 'webview/requestAnalyzerHealth',
       requestId: ID,
       payload: {},
     });
     const message = session.lastAnalyzerHealth();
     expect(message).toEqual({
-      protocolVersion: '1.1',
+      protocolVersion: '1.2',
       type: 'host/analyzerHealth',
       requestId: ID,
       payload: { state: 'ok', health },
@@ -158,7 +160,7 @@ describe('HostSession', () => {
     };
     const { session, onDiagnostic } = setup({ ok: false, diagnostic });
     await session.checkAnalyzerHealth({
-      protocolVersion: '1.1',
+      protocolVersion: '1.2',
       type: 'webview/requestAnalyzerHealth',
       payload: {},
     });
@@ -176,5 +178,14 @@ describe('HostSession', () => {
     void session.whenReady().then(() => (ready = true));
     await Promise.resolve();
     expect(ready).toBe(false);
+  });
+
+  it('passes a request to open source on to the opener', () => {
+    const { session, openSource } = setup();
+    const payload = { workspaceFolder: 0, findingId: 'a'.repeat(32), target: 'use' as const };
+
+    session.openSource({ protocolVersion: '1.2', type: 'webview/openSource', payload });
+
+    expect(openSource).toHaveBeenCalledWith(payload);
   });
 });

@@ -45,9 +45,10 @@ Columns: **Package** · **Purpose and justification** · **Licence** · **Mainte
 
 ## NuGet
 
-| Package    | Purpose and justification                                                                                                                                                                                                      | Licence    | Maintenance                        | Deprecated | Known advisories | Reviewed   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ---------------------------------- | ---------- | ---------------- | ---------- |
-| `xunit.v3` | Test framework for the analyzer-unit and analyzer-integration projects (research R15), run on Microsoft.Testing.Platform so no separate VSTest adapter or Microsoft.NET.Test.Sdk is needed. Test projects only; never shipped. | Apache-2.0 | 4.0.4, released 2026-12-04; active | No         | None             | 2026-12-08 |
+| Package                         | Purpose and justification                                                                                                                                                                                                      | Licence    | Maintenance                                    | Deprecated | Known advisories | Reviewed   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ---------------------------------------------- | ---------- | ---------------- | ---------- |
+| `Microsoft.CodeAnalysis.CSharp` | C# parser and semantic model for source-code discovery (F2 research R1). Used only by `OutboundLens.Analyzer.Source`; MSBuild workspaces are not used. Shipped in the VSIX.                                                    | MIT        | 5.12.0, released 2026-11-13; Microsoft, active | No         | None             | 2026-12-10 |
+| `xunit.v3`                      | Test framework for the analyzer-unit and analyzer-integration projects (research R15), run on Microsoft.Testing.Platform so no separate VSTest adapter or Microsoft.NET.Test.Sdk is needed. Test projects only; never shipped. | Apache-2.0 | 4.0.4, released 2026-12-04; active             | No         | None             | 2026-12-08 |
 
 ## GitHub Actions
 

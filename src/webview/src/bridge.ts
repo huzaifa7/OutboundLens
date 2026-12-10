@@ -7,6 +7,7 @@ import {
   type HostScanResults,
   type HostScanStatus,
   type WebviewCancelScan,
+  type WebviewOpenSource,
   type WebviewPong,
   type WebviewReady,
   type WebviewRequestAnalyzerHealth,
@@ -24,7 +25,8 @@ export type WebviewToHostMessage =
   | WebviewPong
   | WebviewRequestAnalyzerHealth
   | WebviewRequestScan
-  | WebviewCancelScan;
+  | WebviewCancelScan
+  | WebviewOpenSource;
 
 /** The Host → Webview allow-list (contracts/webview-messages.md). */
 export const HOST_TO_WEBVIEW_TYPES = [

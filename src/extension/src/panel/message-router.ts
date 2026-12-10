@@ -3,6 +3,7 @@ import {
   protocolMajor,
   validateWebviewMessage,
   type WebviewCancelScan,
+  type WebviewOpenSource,
   type WebviewPong,
   type WebviewReady,
   type WebviewRequestAnalyzerHealth,
@@ -17,6 +18,7 @@ export const WEBVIEW_TO_HOST_TYPES = [
   'webview/requestAnalyzerHealth',
   'webview/requestScan',
   'webview/cancelScan',
+  'webview/openSource',
 ] as const;
 
 export type WebviewToHostMessage =
@@ -24,7 +26,8 @@ export type WebviewToHostMessage =
   | WebviewPong
   | WebviewRequestAnalyzerHealth
   | WebviewRequestScan
-  | WebviewCancelScan;
+  | WebviewCancelScan
+  | WebviewOpenSource;
 
 export interface WebviewMessageHandlers {
   ready(message: WebviewReady): void;
@@ -32,6 +35,7 @@ export interface WebviewMessageHandlers {
   requestAnalyzerHealth(message: WebviewRequestAnalyzerHealth): void;
   requestScan(message: WebviewRequestScan): void;
   cancelScan(message: WebviewCancelScan): void;
+  openSource(message: WebviewOpenSource): void;
 }
 
 export type RejectionReason = 'not_object' | 'type_not_allowed' | 'schema' | 'protocol_version';
@@ -86,6 +90,9 @@ export class MessageRouter {
         break;
       case 'webview/cancelScan':
         this.handlers.cancelScan(message);
+        break;
+      case 'webview/openSource':
+        this.handlers.openSource(message);
         break;
     }
     return { accepted: true, type: message.type };

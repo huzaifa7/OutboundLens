@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Source-code discovery (Feature 2): the only analyzer code that uses Roslyn. Parses; never builds or runs. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>OutboundLens.Analyzer.Source</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OutboundLens.Analyzer.Core/OutboundLens.Analyzer.Core.csproj" />
+    <ProjectReference Include="../OutboundLens.Analyzer.Configuration/OutboundLens.Analyzer.Configuration.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="OutboundLens.Analyzer.UnitTests" />
+  </ItemGroup>
+</Project>

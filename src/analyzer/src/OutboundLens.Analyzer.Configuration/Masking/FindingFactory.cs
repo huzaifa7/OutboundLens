@@ -22,7 +22,7 @@ internal static class FindingFactory
     {
         var segments = entry.KeySegments.Select(KeyPathMasker.MaskSegment).ToList();
         var keyPath = Truncate(NotEmpty(string.Join(entry.KeySeparator, segments)), MaxKeyPathLength);
-        var masked = TryMask(endpoint, string.Join(' ', entry.KeySegments));
+        var masked = EndpointMasker.TryMask(endpoint, string.Join(' ', entry.KeySegments));
 
         var unresolved = endpoint.Status == "unresolved";
         var value = masked?.Value ?? TokenRules.Mask;
@@ -55,39 +55,6 @@ internal static class FindingFactory
             IsLocal = masked is not null && endpoint.IsLocal,
             IsGitIgnored = source.IsGitIgnored,
         };
-    }
-
-    /// <summary>Null if the value cannot be masked with confidence, so nothing of it may be shown.</summary>
-    private static MaskedText? TryMask(RecognizedEndpoint endpoint, string keyPath)
-    {
-        try
-        {
-            return endpoint.Form switch
-            {
-                EndpointForm.ConnectionString => ConnectionStringMasker.Mask(endpoint.Value),
-                EndpointForm.CacheConnectionString => ConnectionStringMasker.MaskCache(endpoint.Value),
-                EndpointForm.Url => UrlText.TryParse(endpoint.Value, out var url)
-                    ? AddressMasker.Url(url, keyPath, labelResource: endpoint.Kind != "web_address")
-                    : null,
-                EndpointForm.Host => HostEntryText.TryParse(endpoint.Value, out var entry) ? AddressMasker.Host(entry) : null,
-                EndpointForm.Share => AddressMasker.Share(endpoint.Value),
-                EndpointForm.Reference => MaskReference(endpoint),
-                _ => null,
-            };
-        }
-#pragma warning disable CA1031 // Whatever goes wrong while masking, the value must not be shown.
-        catch (Exception)
-#pragma warning restore CA1031
-        {
-            return null;
-        }
-    }
-
-    /// <summary>The leading reference; any text after it is masked.</summary>
-    private static MaskedText MaskReference(RecognizedEndpoint endpoint)
-    {
-        var first = endpoint.References![0].Token;
-        return new MaskedText(endpoint.Value == first ? first : first + TokenRules.Mask, null);
     }
 
     /// <summary>The last segment that is not an array index.</summary>

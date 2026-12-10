@@ -1,0 +1,19 @@
+{
+  "id": "1123456789abcdef0123456789abcdef",
+  "groupKey": "eedcba9876543210fedcba9876543210",
+  "status": "unresolved",
+  "category": "database",
+  "literalType": "none",
+  "label": "ConnectionStrings:OrdersDb",
+  "maskedValue": "",
+  "patternId": "db.sqlConnection",
+  "api": "new SqlConnection",
+  "location": {
+    "filePath": "src/Api/OrdersRepository.cs",
+    "line": 20,
+    "column": 44
+  },
+  "workspaceFolder": 0,
+  "isLocal": false,
+  "isGitIgnored": false
+}

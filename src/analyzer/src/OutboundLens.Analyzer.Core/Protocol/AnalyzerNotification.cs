@@ -26,12 +26,15 @@ public sealed record ScanProgress
     public required int FindingsSoFar { get; init; }
 }
 
-/// <summary>Findings and diagnostics, at most 100 of each.</summary>
+/// <summary>Configuration findings, source findings and diagnostics, at most 100 of each.</summary>
 public sealed record ScanBatch
 {
     public const int MaxItems = 100;
 
     public required IReadOnlyList<ConfigurationFinding> Findings { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<SourceFinding>? SourceFindings { get; init; }
 
     public required IReadOnlyList<Diagnostic> Diagnostics { get; init; }
 }

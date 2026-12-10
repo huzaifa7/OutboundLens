@@ -5,6 +5,7 @@ using OutboundLens.Analyzer.Core;
 using OutboundLens.Analyzer.Core.Handlers;
 using OutboundLens.Analyzer.Core.Protocol;
 using OutboundLens.Analyzer.Core.Scanning;
+using OutboundLens.Analyzer.Source;
 using OutboundLens.Analyzer.Tests.Shared;
 
 namespace OutboundLens.Analyzer.UnitTests;
@@ -17,7 +18,7 @@ public sealed class ContractExamplesTests
 {
     private static readonly string[] _rejectionCodes = [ErrorCodes.ParseError, ErrorCodes.InvalidRequest, ErrorCodes.MethodNotFound];
 
-    private static readonly RequestDispatcher _dispatcher = new(new HealthHandler("0.1.0", Environment.Version.ToString()).Handle, onUnhandled: null, new EmptyScanner());
+    private static readonly RequestDispatcher _dispatcher = new(new HealthHandler("0.1.0", Environment.Version.ToString()).Handle, onUnhandled: null, new EmptyScanner(), new SourceScanner());
 
     private sealed class EmptyScanner : IConfigurationScanner
     {

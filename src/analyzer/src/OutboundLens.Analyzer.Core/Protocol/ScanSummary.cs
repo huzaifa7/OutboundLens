@@ -1,11 +1,15 @@
 namespace OutboundLens.Analyzer.Core.Protocol;
 
-/// <summary>The final result of a configuration scan (scan-summary.schema.json).</summary>
+/// <summary>The final result of a configuration or workspace scan (scan-summary.schema.json).</summary>
 public sealed record ScanSummary : AnalyzerResult
 {
     public required string State { get; init; }
 
     public required int ConfigFilesFound { get; init; }
+
+    /// <summary>Production source files found; only a workspace scan has it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? SourceFilesFound { get; init; }
 
     public required int FilesAnalysed { get; init; }
 

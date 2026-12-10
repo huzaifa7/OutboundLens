@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PROTOCOL_VERSION } from '@outboundlens/contracts';
+import { PROTOCOL_VERSION, type OpenSourcePayload } from '@outboundlens/contracts';
 import type { Bridge } from './bridge.ts';
 import { ResultsList } from './results/ResultsList.tsx';
 import { announcement, NOT_SCANNED, progressText, withResults } from './results/scan-state.ts';
@@ -24,7 +24,7 @@ function statusText(status: Status): string {
 }
 
 /**
- * The OutboundLens panel: an analyzer check and a configuration scan with its results. All text is
+ * The OutboundLens panel: an analyzer check and a workspace scan with its results. All text is
  * rendered as React text nodes (no raw HTML), styling uses VS Code theme variables only, and status
  * changes are announced politely.
  */
@@ -89,13 +89,17 @@ export function App({ bridge }: { bridge: Bridge }) {
     // The Cancel button disappears when the scan ends, which would drop focus out of the panel.
     scanButton.current?.focus();
   };
+  const openSource = (payload: OpenSourcePayload): void => {
+    bridge.send({ protocolVersion: PROTOCOL_VERSION, type: 'webview/openSource', payload });
+  };
   const progress = progressText(scan);
 
   return (
     <main className="app">
       <h1>OutboundLens</h1>
       <p className="subtitle">
-        Finds the external dependencies in your configuration files. Nothing leaves this machine.
+        Finds the external dependencies in your configuration and source code. Nothing leaves this
+        machine.
       </p>
       {/* aria-disabled, not disabled: a disabled button would drop keyboard focus out of the panel. */}
       <button type="button" onClick={checkAnalyzer} aria-disabled={checking}>
@@ -120,8 +124,10 @@ export function App({ bridge }: { bridge: Bridge }) {
       {progress !== undefined && <p className="subtitle">{progress}</p>}
       <ResultsList
         findings={scan.findings}
+        sourceFindings={scan.sourceFindings}
         diagnostics={scan.diagnostics}
         folderNames={scan.folderNames}
+        onOpenSource={openSource}
       />
     </main>
   );

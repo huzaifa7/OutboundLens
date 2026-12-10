@@ -5,6 +5,7 @@ import type {
   ScanBatch,
   ScanProgress,
   ScanSummary,
+  SourceFinding,
 } from '@outboundlens/contracts';
 import {
   AnalyzerClient,
@@ -32,6 +33,22 @@ const finding: ConfigurationFinding = {
   isGitIgnored: false,
 };
 
+const sourceFinding: SourceFinding = {
+  id: '1123456789abcdef0123456789abcdef',
+  groupKey: '1123456789abcdef0123456789abcdef',
+  status: 'confirmed',
+  category: 'http-api',
+  literalType: 'web_address',
+  label: 'orders.invalid',
+  maskedValue: 'https://orders.invalid',
+  patternId: 'http.baseAddress',
+  api: 'HttpClient.BaseAddress',
+  location: { filePath: 'src/Api/Orders.cs', line: 3, column: 5 },
+  workspaceFolder: 0,
+  isLocal: false,
+  isGitIgnored: false,
+};
+
 const progress: ScanProgress = { directoriesVisited: 2, filesAnalysed: 1, findingsSoFar: 1 };
 
 const summary: ScanSummary = {
@@ -46,7 +63,7 @@ const summary: ScanSummary = {
 };
 
 const line = (body: object, id = ID): string =>
-  `${JSON.stringify({ protocolVersion: '1.1', id, ...body })}\n`;
+  `${JSON.stringify({ protocolVersion: '1.2', id, ...body })}\n`;
 
 const batchLine = line({ batch: { findings: [finding], diagnostics: [] } });
 const progressLine = line({ progress });
@@ -108,15 +125,15 @@ function expectFailure(outcome: ScanOutcome, code: string): void {
 }
 
 describe('AnalyzerClient.scan', () => {
-  it('sends the folder paths in a scanConfiguration request', async () => {
+  it('sends the folder paths in a scanWorkspace request', async () => {
     const h = harness(output(resultLine.replace('"findingCount":1', '"findingCount":0')));
     await h.scan();
 
     const request = JSON.parse(h.children[0]?.written.join('') ?? '') as AnalyzerRequest;
     expect(request).toEqual({
-      protocolVersion: '1.1',
+      protocolVersion: '1.2',
       id: ID,
-      method: 'scanConfiguration',
+      method: 'scanWorkspace',
       params: { workspaceFolders: [{ path: FOLDER }] },
     });
     expect(h.children[0]?.inputEnded).toBe(true);
@@ -130,6 +147,21 @@ describe('AnalyzerClient.scan', () => {
     expect(h.received.progress).toEqual([progress]);
     expect(h.received.batches).toEqual([{ findings: [finding], diagnostics: [] }]);
     expect(h.killTree).not.toHaveBeenCalled();
+  });
+
+  it('counts source findings as well as configuration findings', async () => {
+    const batch = { findings: [finding], sourceFindings: [sourceFinding], diagnostics: [] };
+    const h = harness(output(line({ batch }), line({ result: { ...summary, findingCount: 2 } })));
+
+    await expect(h.scan()).resolves.toMatchObject({ kind: 'completed' });
+    expect(h.received.batches).toEqual([batch]);
+  });
+
+  it('fails as malformed output when source findings are missing from the count', async () => {
+    const batch = { findings: [finding], sourceFindings: [sourceFinding], diagnostics: [] };
+    const h = harness(output(line({ batch }), resultLine));
+
+    expectFailure(await h.scan(), 'analyzer.malformed_output');
   });
 
   it('copes with lines split across chunks', async () => {

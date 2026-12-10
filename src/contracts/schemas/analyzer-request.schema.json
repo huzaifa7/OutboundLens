@@ -9,6 +9,9 @@
     },
     {
       "$ref": "#/$defs/ScanConfigurationRequest"
+    },
+    {
+      "$ref": "#/$defs/ScanWorkspaceRequest"
     }
   ],
   "$defs": {
@@ -86,6 +89,30 @@
               }
             }
           }
+        }
+      }
+    },
+    "ScanWorkspaceRequest": {
+      "title": "ScanWorkspaceRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "id", "method", "params"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "method": {
+          "type": "string",
+          "const": "scanWorkspace"
+        },
+        "params": {
+          "$ref": "#/$defs/ScanConfigurationRequest/properties/params"
         }
       }
     }

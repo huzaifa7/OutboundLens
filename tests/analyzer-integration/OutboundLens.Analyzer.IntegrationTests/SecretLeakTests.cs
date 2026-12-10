@@ -4,7 +4,8 @@ namespace OutboundLens.Analyzer.IntegrationTests;
 
 /// <summary>
 /// SC-003: secrets planted in values, key names, reference defaults, placeholders, URL paths, user
-/// information, malformed files and the environment appear nowhere in the analyzer's output.
+/// information, malformed files and the environment appear nowhere in the analyzer's output. Feature 2
+/// SC-005 adds the places in source code.
 /// </summary>
 public sealed partial class SecretLeakTests
 {
@@ -24,8 +25,23 @@ public sealed partial class SecretLeakTests
             .Append("SAMPLE")
             .ToDictionary(name => name, name => $"{Canary}_VALUE_OF_{name.Replace('-', '_')}")));
 
+    private static readonly Lazy<ScanRunner.Scan> _sourceScan = new(() => ScanRunner.Run(
+        [ScanRunner.SourceFixtureRoot],
+        SourceFiles()
+            .SelectMany(file => EnvironmentRead().Matches(File.ReadAllText(file)).Select(m => m.Groups[1].Value))
+            .Append(Canary)
+            .Distinct()
+            .ToDictionary(name => name, name => $"{Canary}_VALUE_OF_{name}"),
+        method: ScanRunner.WorkspaceMethod));
+
     [GeneratedRegex("OUTBOUNDLENS_CANARY[A-Za-z0-9_]*")]
     private static partial Regex PlantedCanary();
+
+    [GeneratedRegex("""GetEnvironmentVariable\("([A-Za-z0-9_]+)"\)""")]
+    private static partial Regex EnvironmentRead();
+
+    private static IEnumerable<string> SourceFiles() =>
+        Directory.EnumerateFiles(ScanRunner.SourceFixtureRoot, "*.cs", SearchOption.AllDirectories);
 
     /// <summary>Every canary written into the fixture, so a new one is checked without editing this test.</summary>
     private static IEnumerable<string> Planted() =>
@@ -73,6 +89,17 @@ public sealed partial class SecretLeakTests
         Assert.Superset(
             _referencedVariables.Where(v => v != "OL_DB_PASSWORD").ToHashSet(),
             references.Select(r => (string?)r!["name"]).OfType<string>().ToHashSet());
+    }
+
+    [Fact]
+    public void No_canary_appears_in_the_output_of_a_source_scan()
+    {
+        var scan = _sourceScan.Value;
+
+        Assert.Contains(scan.SourceFindings, f => (string?)f["location"]!["filePath"] == "Secrets/PlantedSecrets.cs");
+        Assert.DoesNotContain(Canary, scan.Stdout, StringComparison.OrdinalIgnoreCase);
+        Assert.NotEmpty(scan.Stderr);
+        Assert.DoesNotContain(Canary, scan.Stderr, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

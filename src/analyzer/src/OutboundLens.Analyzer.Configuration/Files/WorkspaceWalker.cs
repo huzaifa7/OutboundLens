@@ -2,6 +2,9 @@ using System.Text.RegularExpressions;
 
 namespace OutboundLens.Analyzer.Configuration.Files;
 
+/// <summary>The files a walk kept, how many directories it listed and which it could not.</summary>
+internal sealed record DirectoryWalk<T>(IReadOnlyList<T> Files, int DirectoriesVisited, IReadOnlyList<string> UnreadableDirectories);
+
 /// <summary>
 /// Finds configuration files under a workspace folder (discovery rules sections 1 and 2). Excluded
 /// directories are never entered, directory links are never followed, and a file link is read only if its
@@ -27,8 +30,40 @@ internal static partial class WorkspaceWalker
 
     public static WalkResult Walk(string root, Action? onDirectory = null, CancellationToken cancellationToken = default)
     {
+        var walk = Walk(
+            root,
+            Match,
+            IsExcludedDirectory,
+            entries => entries.OfType<FileInfo>().Any(TestProjectDetector.IsTestProject),
+            onDirectory,
+            cancellationToken);
+        return new WalkResult(walk.Files, walk.DirectoriesVisited, walk.UnreadableDirectories);
+    }
+
+    /// <summary>Build output, packages, third-party code and tool folders, which no scan enters.</summary>
+    public static bool IsExcludedDirectory(DirectoryInfo directory) => _excludedDirectories.Contains(directory.Name);
+
+    /// <summary>
+    /// Walks a workspace folder with the link and path rules every scan shares.
+    /// </summary>
+    /// <param name="root">The workspace folder.</param>
+    /// <param name="match">What to keep for a file, given its relative path; null to leave the file out.</param>
+    /// <param name="excludeDirectory">Whether never to enter a directory.</param>
+    /// <param name="skipContents">Whether, having listed a directory, to ignore everything in and under it.</param>
+    /// <param name="onDirectory">Called for each directory listed.</param>
+    /// <param name="cancellationToken">Stops the walk.</param>
+    /// <returns>The files in ordinal order of relative path.</returns>
+    public static DirectoryWalk<T> Walk<T>(
+        string root,
+        Func<FileInfo, string, T?> match,
+        Func<DirectoryInfo, bool> excludeDirectory,
+        Func<FileSystemInfo[], bool>? skipContents,
+        Action? onDirectory,
+        CancellationToken cancellationToken)
+        where T : class
+    {
         var fullRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
-        var files = new List<ConfigFile>();
+        var files = new List<(string RelativePath, T File)>();
         var unreadable = new List<string>();
         var visited = 0;
         var pending = new Stack<(DirectoryInfo Directory, string Prefix)>();
@@ -51,7 +86,7 @@ internal static partial class WorkspaceWalker
             visited++;
             onDirectory?.Invoke();
 
-            if (entries.OfType<FileInfo>().Any(file => TestProjectDetector.IsTestProject(file)))
+            if (skipContents?.Invoke(entries) == true)
             {
                 continue;
             }
@@ -66,21 +101,21 @@ internal static partial class WorkspaceWalker
 
                 if (entry is DirectoryInfo directory)
                 {
-                    if (directory.LinkTarget is null && !_excludedDirectories.Contains(directory.Name))
+                    if (directory.LinkTarget is null && !excludeDirectory(directory))
                     {
                         pending.Push((directory, relativePath + "/"));
                     }
                 }
-                else if (entry is FileInfo file && Match(file, relativePath) is { } found && (file.LinkTarget is null || TargetsInside(file, fullRoot)))
+                else if (entry is FileInfo file && match(file, relativePath) is { } found && (file.LinkTarget is null || TargetsInside(file, fullRoot)))
                 {
-                    files.Add(found);
+                    files.Add((relativePath, found));
                 }
             }
         }
 
         files.Sort((a, b) => string.CompareOrdinal(a.RelativePath, b.RelativePath));
         unreadable.Sort(StringComparer.Ordinal);
-        return new WalkResult(files, visited, unreadable);
+        return new DirectoryWalk<T>([.. files.Select(f => f.File)], visited, unreadable);
     }
 
     private static ConfigFile? Match(FileInfo file, string relativePath)

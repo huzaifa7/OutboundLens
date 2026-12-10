@@ -151,7 +151,7 @@ internal static partial class ReferenceDetector
     }
 
     /// <summary>The name if it is plainly a name, and not something that could be a secret (FR-012a).</summary>
-    private static string? Allowed(string name) =>
+    public static string? Allowed(string name) =>
         name.Length is > 0 and <= MaxNameLength
         && PlainName().IsMatch(name)
         && !LongRun().Matches(name).Any(run => run.Length >= LongRunLength && Masking.TokenRules.HasLettersAndDigits(run.Value))

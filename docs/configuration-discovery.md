@@ -88,7 +88,7 @@ A file that cannot be read or parsed is listed under **Problems**, and the scan 
 ## Known limitations
 
 - A test project is recognised from its own project file. A setting that comes only from an imported `.props` file, such as `Directory.Build.props`, is not seen.
-- Only configuration files are read. Addresses written in source code are not found yet.
+- Addresses written in source code are covered by [source discovery](source-discovery.md), and are not yet combined with these results.
 - Results are not grouped or assigned to applications yet.
 - Git ignore status is left unmarked if Git is not installed, the folder is not a repository, or Git does not answer within 10 seconds.
 

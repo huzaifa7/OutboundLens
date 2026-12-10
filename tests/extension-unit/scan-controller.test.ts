@@ -8,6 +8,7 @@ import type {
   ScanSummary,
   ScanStatusPayload,
   ScanResultsPayload,
+  SourceFinding,
 } from '@outboundlens/contracts';
 import type {
   ScanHandlers,
@@ -26,6 +27,22 @@ const finding = (line: number): ConfigurationFinding => ({
   location: { filePath: 'appsettings.json', line },
   workspaceFolder: 0,
   configKeyPath: 'OrdersApi:BaseUrl',
+  isLocal: false,
+  isGitIgnored: false,
+});
+
+const sourceFinding = (line: number): SourceFinding => ({
+  id: '1123456789abcdef0123456789abcdef',
+  groupKey: '1123456789abcdef0123456789abcdef',
+  status: 'confirmed',
+  category: 'database',
+  literalType: 'connection_string',
+  label: 'db.invalid/Orders',
+  maskedValue: 'Server=db.invalid;Database=Orders',
+  patternId: 'db.sqlServer',
+  api: 'new SqlConnection',
+  location: { filePath: 'Orders.cs', line, column: 1 },
+  workspaceFolder: 0,
   isLocal: false,
   isGitIgnored: false,
 });
@@ -118,6 +135,7 @@ describe('ScanController', () => {
     expect(controller.results()).toEqual({
       reset: true,
       findings: [],
+      sourceFindings: [],
       diagnostics: [],
       folderNames: [],
     });
@@ -134,8 +152,48 @@ describe('ScanController', () => {
     expect(run().paths).toEqual(['/work/shop', '/work/billing']);
     expect(statuses).toEqual([{ state: 'running' }]);
     expect(results).toEqual([
-      { reset: true, findings: [], diagnostics: [], folderNames: ['shop', 'billing'] },
+      {
+        reset: true,
+        findings: [],
+        sourceFindings: [],
+        diagnostics: [],
+        folderNames: ['shop', 'billing'],
+      },
     ]);
+  });
+
+  it('holds and publishes source findings, and clears them for a new scan', async () => {
+    const { controller, run, results } = setup();
+    const done = controller.start();
+
+    run().handlers.batch({ findings: [], sourceFindings: [sourceFinding(1)], diagnostics: [] });
+    run().handlers.batch({ findings: [], sourceFindings: [sourceFinding(2)], diagnostics: [] });
+    run().finish({ kind: 'completed', summary });
+    await done;
+
+    expect(results.slice(1).map((r) => r.sourceFindings)).toEqual([
+      [sourceFinding(1)],
+      [sourceFinding(2)],
+    ]);
+    expect(controller.results().sourceFindings).toEqual([sourceFinding(1), sourceFinding(2)]);
+
+    void controller.start();
+
+    expect(controller.results().sourceFindings).toEqual([]);
+  });
+
+  it('finds a held source reference together with the folder it was found in', () => {
+    const { controller, run } = setup();
+    void controller.start();
+    const held = sourceFinding(1);
+    run().handlers.batch({ findings: [], sourceFindings: [held], diagnostics: [] });
+
+    expect(controller.sourceFinding(0, held.id)).toEqual({
+      finding: held,
+      folderPath: '/work/shop',
+    });
+    expect(controller.sourceFinding(1, held.id)).toBeUndefined();
+    expect(controller.sourceFinding(0, 'f'.repeat(32))).toBeUndefined();
   });
 
   it('publishes progress and each batch, then the final state', async () => {
@@ -155,13 +213,26 @@ describe('ScanController', () => {
       { state: 'complete', summary },
     ]);
     expect(results.slice(1)).toEqual([
-      { reset: false, findings: [finding(1)], diagnostics: [], folderNames: ['shop'] },
-      { reset: false, findings: [finding(2)], diagnostics: [problem], folderNames: ['shop'] },
+      {
+        reset: false,
+        findings: [finding(1)],
+        sourceFindings: [],
+        diagnostics: [],
+        folderNames: ['shop'],
+      },
+      {
+        reset: false,
+        findings: [finding(2)],
+        sourceFindings: [],
+        diagnostics: [problem],
+        folderNames: ['shop'],
+      },
     ]);
     expect(controller.status()).toEqual({ state: 'complete', summary });
     expect(controller.results()).toEqual({
       reset: true,
       findings: [finding(1), finding(2)],
+      sourceFindings: [],
       diagnostics: [problem],
       folderNames: ['shop'],
     });

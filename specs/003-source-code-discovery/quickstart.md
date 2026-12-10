@@ -31,7 +31,7 @@ Expected: all seven harnesses pass.
 | Repeated address | One group, correct count, every location | SC-004 |
 | Hard-coded connection string | Server visible, password `***` | SC-005 |
 | Search the OutboundLens output log for `OUTBOUNDLENS_CANARY` | No matches | SC-005 |
-| `config["Payments:Url"]` client setup | Unresolved, key name shown | FR-012 |
+| `configuration["Repeats:Url"]` client setup | Unresolved, key name shown | FR-012 |
 | `client.GetAsync(url)` | Not listed | FR-008 |
 | File with a syntax error | Listed under **Problems**; scan partial; its other references present | FR-023 |
 | Delete a listed file, then open its occurrence | "No longer available" message | User Story 2 |

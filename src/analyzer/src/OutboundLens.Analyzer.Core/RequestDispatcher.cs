@@ -14,13 +14,15 @@ namespace OutboundLens.Analyzer.Core;
 public sealed partial class RequestDispatcher(
     Func<HealthResult> health,
     Action<Exception>? onUnhandled = null,
-    IConfigurationScanner? scanner = null)
+    IConfigurationScanner? scanner = null,
+    ISourceScanner? sourceScanner = null)
 {
     /// <summary>The longest accepted request line, in UTF-8 bytes, excluding the line terminator.</summary>
     public const int MaxLineBytes = 1024 * 1024;
 
     public const string HealthMethod = "health";
     public const string ScanConfigurationMethod = "scanConfiguration";
+    public const string ScanWorkspaceMethod = "scanWorkspace";
 
     private static class Messages
     {
@@ -114,7 +116,12 @@ public sealed partial class RequestDispatcher(
 
         if (scanner is not null && string.Equals(request.Method, ScanConfigurationMethod, StringComparison.Ordinal))
         {
-            return Scan(scanner, request.Params, id, notify);
+            return Scan(scanner, source: null, request.Params, id, notify);
+        }
+
+        if (scanner is not null && sourceScanner is not null && string.Equals(request.Method, ScanWorkspaceMethod, StringComparison.Ordinal))
+        {
+            return Scan(scanner, sourceScanner, request.Params, id, notify);
         }
 
         if (!string.Equals(request.Method, HealthMethod, StringComparison.Ordinal))
@@ -130,7 +137,13 @@ public sealed partial class RequestDispatcher(
         return AnalyzerResponse.Success(id, health());
     }
 
-    private static AnalyzerResponse Scan(IConfigurationScanner scanner, JsonElement @params, string id, Action<AnalyzerNotification> notify)
+    /// <summary>Scans for configuration and then, if <paramref name="source"/> is given, source code, in one stream.</summary>
+    private static AnalyzerResponse Scan(
+        IConfigurationScanner configuration,
+        ISourceScanner? source,
+        JsonElement @params,
+        string id,
+        Action<AnalyzerNotification> notify)
     {
         var folders = ReadFolders(@params);
         if (folders is null)
@@ -139,10 +152,27 @@ public sealed partial class RequestDispatcher(
         }
 
         var sink = new BatchingScanSink(id, notify);
-        var summary = scanner.Scan(folders, sink, CancellationToken.None);
+        var summary = configuration.Scan(folders, sink, CancellationToken.None);
+        if (source is not null)
+        {
+            sink.BeginNextScan(summary.FilesAnalysed);
+            var budget = Math.Max(0, ScanLimits.MaxFindings - sink.FindingCount);
+            summary = Merge(summary, source.Scan(folders, sink, budget, CancellationToken.None));
+        }
+
         sink.Flush();
         return AnalyzerResponse.Success(id, summary with { FindingCount = sink.FindingCount, DiagnosticCount = sink.DiagnosticCount });
     }
+
+    private static ScanSummary Merge(ScanSummary configuration, ScanSummary source) => configuration with
+    {
+        State = configuration.State == "partial" ? configuration.State : source.State,
+        SourceFilesFound = source.SourceFilesFound ?? 0,
+        FilesAnalysed = configuration.FilesAnalysed + source.FilesAnalysed,
+        FilesSkipped = configuration.FilesSkipped + source.FilesSkipped,
+        FilesFailed = configuration.FilesFailed + source.FilesFailed,
+        DurationMs = configuration.DurationMs + source.DurationMs,
+    };
 
     /// <summary>The folder paths of a scan request, or null if the params do not match the schema.</summary>
     private static List<string>? ReadFolders(JsonElement @params)

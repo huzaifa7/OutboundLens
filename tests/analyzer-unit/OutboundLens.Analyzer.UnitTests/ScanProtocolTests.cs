@@ -237,4 +237,214 @@ public sealed class ScanProtocolTests
                 $"{example.Name} changed in the round trip: {roundTripped}");
         });
     }
+
+    private sealed class FakeSourceScanner(Action<IScanSink>? work = null, string state = "complete") : ISourceScanner
+    {
+        public IReadOnlyList<string>? Folders { get; private set; }
+
+        public int? Budget { get; private set; }
+
+        public ScanSummary Scan(IReadOnlyList<string> workspaceFolders, IScanSink sink, int findingBudget, CancellationToken cancellationToken)
+        {
+            Folders = workspaceFolders;
+            Budget = findingBudget;
+            work?.Invoke(sink);
+            return new ScanSummary
+            {
+                State = state,
+                ConfigFilesFound = 0,
+                SourceFilesFound = 4,
+                FilesAnalysed = 3,
+                FilesSkipped = 1,
+                FilesFailed = 2,
+                FindingCount = 0,
+                DiagnosticCount = 0,
+                DurationMs = 7,
+            };
+        }
+    }
+
+    private static RequestDispatcher Dispatcher(IConfigurationScanner scanner, ISourceScanner sourceScanner) =>
+        new(new HealthHandler("0.1.0", "10.0.0").Handle, onUnhandled: null, scanner, sourceScanner);
+
+    private static string WorkspaceRequest(string @params) =>
+        $$"""{"protocolVersion":"1.2","id":"{{Id}}","method":"scanWorkspace","params":{{@params}}}""";
+
+    private static SourceFinding Source(int line, string maskedValue = "https://orders.invalid/") => new()
+    {
+        Id = "0123456789abcdef0123456789abcdef",
+        GroupKey = "fedcba9876543210fedcba9876543210",
+        Status = "confirmed",
+        Category = "http-api",
+        LiteralType = "web_address",
+        Label = "orders.invalid",
+        MaskedValue = maskedValue,
+        PatternId = "http.baseAddress",
+        Api = "HttpClient.BaseAddress",
+        Location = new SourceLocation { FilePath = "Orders.cs", Line = line, Column = 1 },
+        WorkspaceFolder = 0,
+        IsLocal = false,
+        IsGitIgnored = false,
+    };
+
+    private static Diagnostic LimitReached() => new()
+    {
+        Code = "scan.result_limit_reached",
+        Severity = "warning",
+        Message = "The scan stopped listing results at the limit.",
+        Source = "analyzer",
+    };
+
+    [Fact]
+    public void A_workspace_scan_runs_configuration_then_source_and_merges_the_summaries()
+    {
+        var config = new FakeScanner(sink => sink.Add(Finding(1)));
+        var source = new FakeSourceScanner(sink =>
+        {
+            Assert.NotNull(config.Folders);
+            sink.Add(Source(2));
+            sink.Add(Source(3));
+        });
+
+        var (response, notifications) = Run(Dispatcher(config, source), WorkspaceRequest(Folders(1)));
+
+        Assert.Equal(["/work/0"], source.Folders);
+        Assert.Equal([1], notifications.SelectMany(n => n.Batch!.Findings).Select(f => f.Location.Line!.Value));
+        Assert.Equal([2, 3], notifications.SelectMany(n => n.Batch!.SourceFindings ?? []).Select(f => f.Location.Line!.Value));
+        var summary = Assert.IsType<ScanSummary>(response.Result);
+        Assert.Equal("complete", summary.State);
+        Assert.Equal(1, summary.ConfigFilesFound);
+        Assert.Equal(4, summary.SourceFilesFound);
+        Assert.Equal(4, summary.FilesAnalysed);
+        Assert.Equal(1, summary.FilesSkipped);
+        Assert.Equal(2, summary.FilesFailed);
+        Assert.Equal(3, summary.FindingCount);
+        Assert.Equal(12, summary.DurationMs);
+    }
+
+    [Fact]
+    public void A_partial_source_scan_makes_the_whole_scan_partial()
+    {
+        var (response, _) = Run(Dispatcher(new FakeScanner(), new FakeSourceScanner(state: "partial")), WorkspaceRequest(Folders(1)));
+
+        Assert.Equal("partial", Assert.IsType<ScanSummary>(response.Result).State);
+    }
+
+    [Fact]
+    public void Source_progress_counts_include_what_the_configuration_scan_did()
+    {
+        var config = new FakeScanner(sink => sink.Add(Finding(1)));
+        var source = new FakeSourceScanner(sink =>
+            sink.Report(new ScanProgress { DirectoriesVisited = 5, FilesAnalysed = 2, FindingsSoFar = 0 }));
+
+        var (_, notifications) = Run(Dispatcher(config, source), WorkspaceRequest(Folders(1)));
+
+        var progress = Assert.Single(notifications, n => n.Progress is not null).Progress!;
+        Assert.Equal(3, progress.FilesAnalysed);
+        Assert.Equal(1, progress.FindingsSoFar);
+    }
+
+    [Fact]
+    public void The_finding_limit_is_shared_and_reported_once()
+    {
+        var config = new FakeScanner(sink =>
+        {
+            for (var i = 1; i <= ScanLimits.MaxFindings; i++)
+            {
+                sink.Add(Finding(i));
+            }
+
+            sink.Add(LimitReached());
+        });
+        var source = new FakeSourceScanner(sink => sink.Add(LimitReached()));
+
+        var (response, notifications) = Run(Dispatcher(config, source), WorkspaceRequest(Folders(1)));
+
+        Assert.Equal(0, source.Budget);
+        Assert.Single(notifications.SelectMany(n => n.Batch!.Diagnostics), d => d.Code == "scan.result_limit_reached");
+        Assert.Equal(1, Assert.IsType<ScanSummary>(response.Result).DiagnosticCount);
+    }
+
+    [Fact]
+    public void The_source_scan_gets_what_is_left_of_the_finding_limit()
+    {
+        var source = new FakeSourceScanner();
+
+        Run(Dispatcher(new FakeScanner(sink => sink.Add(Finding(1))), source), WorkspaceRequest(Folders(1)));
+
+        Assert.Equal(ScanLimits.MaxFindings - 1, source.Budget);
+    }
+
+    [Fact]
+    public void A_batch_holds_at_most_100_source_findings_and_stays_under_the_line_limit()
+    {
+        var large = new string('\u00e9', 1024);
+        var source = new FakeSourceScanner(sink =>
+        {
+            for (var i = 1; i <= 250; i++)
+            {
+                sink.Add(Source(i));
+            }
+
+            for (var i = 251; i <= 600; i++)
+            {
+                sink.Add(Source(i, large));
+            }
+        });
+
+        var (_, notifications) = Run(Dispatcher(new FakeScanner(), source), WorkspaceRequest(Folders(1)));
+
+        Assert.All(notifications, n => Assert.True((n.Batch!.SourceFindings?.Count ?? 0) <= 100));
+        Assert.All(notifications, n => Assert.True(ProtocolSerializer.SerializeToUtf8(n).Length <= RequestDispatcher.MaxLineBytes));
+        Assert.Equal(
+            Enumerable.Range(1, 600),
+            notifications.SelectMany(n => n.Batch!.SourceFindings ?? []).Select(f => f.Location.Line!.Value));
+    }
+
+    [Fact]
+    public void A_configuration_scan_never_runs_the_source_scan_or_mentions_source()
+    {
+        var source = new FakeSourceScanner();
+
+        var (response, notifications) = Run(Dispatcher(new FakeScanner(sink => sink.Add(Finding(1))), source), ScanRequest(Folders(1)));
+
+        Assert.Null(source.Folders);
+        Assert.Null(Assert.IsType<ScanSummary>(response.Result).SourceFilesFound);
+        Assert.All(notifications, n => Assert.Null(n.Batch!.SourceFindings));
+    }
+
+    [Fact]
+    public void A_workspace_scan_with_bad_params_or_without_a_source_scanner_does_not_run()
+    {
+        var source = new FakeSourceScanner();
+
+        Assert.Equal(ErrorCodes.InvalidRequest, Run(Dispatcher(new FakeScanner(), source), WorkspaceRequest("{}")).Response.Error?.Code);
+        Assert.Null(source.Folders);
+        Assert.Equal(ErrorCodes.MethodNotFound, Run(Dispatcher(new FakeScanner()), WorkspaceRequest(Folders(1))).Response.Error?.Code);
+    }
+
+    [Fact]
+    public void Serialised_workspace_scan_output_validates_against_its_schemas()
+    {
+        var source = new FakeSourceScanner(sink =>
+        {
+            sink.Add(Source(1));
+            sink.Add(Source(2) with
+            {
+                Status = "unresolved",
+                LiteralType = "none",
+                MaskedValue = "",
+                Reference = new SourceReference { Type = "expression" },
+                DeclaredAt = new SourceLocation { FilePath = "Endpoints.cs", Line = 3, Column = 5 },
+                ContainingType = "Orders",
+                ContainingMember = "Send",
+            });
+        });
+        var (response, notifications) = Run(Dispatcher(new FakeScanner(), source), WorkspaceRequest(Folders(1)));
+
+        var lines = notifications.Select(ProtocolSerializer.SerializeToString).ToList();
+
+        Assert.All(ContractOracle.Validate("analyzer-notification", lines), r => Assert.True(r.Valid, r.Errors));
+        Assert.All(ContractOracle.Validate("analyzer-response", [ProtocolSerializer.SerializeToString(response)]), r => Assert.True(r.Valid, r.Errors));
+    }
 }

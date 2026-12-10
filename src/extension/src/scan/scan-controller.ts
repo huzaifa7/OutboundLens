@@ -4,6 +4,7 @@ import type {
   ScanProgress,
   ScanResultsPayload,
   ScanStatusPayload,
+  SourceFinding,
 } from '@outboundlens/contracts';
 import type { ScanHandlers, ScanOutcome } from '../analyzer/analyzer-client.ts';
 import { analyzerDiagnostic } from '../analyzer/diagnostics.ts';
@@ -50,8 +51,11 @@ export class ScanController {
   private readonly listeners = new Set<ScanListener>();
   private current: ScanStatusPayload = { state: 'idle' };
   private findings: ConfigurationFinding[] = [];
+  private sourceFindings: SourceFinding[] = [];
   private diagnostics: Diagnostic[] = [];
   private folderNames: string[] = [];
+  /** Where each scanned folder is, to open a file a result points at. Never leaves the host. */
+  private folderPaths: string[] = [];
   private running: { done: Promise<void>; abort: AbortController } | undefined;
 
   constructor(deps: ScanControllerDeps) {
@@ -67,9 +71,22 @@ export class ScanController {
     return {
       reset: true,
       findings: [...this.findings],
+      sourceFindings: [...this.sourceFindings],
       diagnostics: [...this.diagnostics],
       folderNames: [...this.folderNames],
     };
+  }
+
+  /** A held source reference and the folder it was found in. */
+  sourceFinding(
+    workspaceFolder: number,
+    findingId: string,
+  ): { finding: SourceFinding; folderPath: string } | undefined {
+    const finding = this.sourceFindings.find(
+      (f) => f.workspaceFolder === workspaceFolder && f.id === findingId,
+    );
+    const folderPath = this.folderPaths[workspaceFolder];
+    return finding && folderPath !== undefined ? { finding, folderPath } : undefined;
   }
 
   subscribe(listener: ScanListener): () => void {
@@ -87,8 +104,10 @@ export class ScanController {
     }
     const folders = this.deps.workspaceFolders().slice(0, MAX_FOLDERS);
     this.findings = [];
+    this.sourceFindings = [];
     this.diagnostics = [];
     this.folderNames = folders.map((f) => f.name);
+    this.folderPaths = folders.map((f) => f.path);
     if (folders.length === 0) {
       this.publishStatus({ state: 'no_workspace' });
       this.publishResults(this.results());
@@ -98,10 +117,7 @@ export class ScanController {
     const abort = new AbortController();
     this.publishStatus({ state: 'running' });
     this.publishResults(this.results());
-    const done = this.run(
-      folders.map((f) => f.path),
-      abort.signal,
-    );
+    const done = this.run([...this.folderPaths], abort.signal);
     this.running = { done, abort };
     return done;
   }
@@ -124,12 +140,14 @@ export class ScanController {
             notification?.report(progress);
             this.publishStatus({ state: 'running', progress });
           },
-          batch: ({ findings, diagnostics }) => {
+          batch: ({ findings, sourceFindings = [], diagnostics }) => {
             this.findings.push(...findings);
+            this.sourceFindings.push(...sourceFindings);
             this.diagnostics.push(...diagnostics);
             this.publishResults({
               reset: false,
               findings,
+              sourceFindings,
               diagnostics,
               folderNames: [...this.folderNames],
             });

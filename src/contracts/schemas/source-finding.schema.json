@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:outboundlens:schema:source-finding:v1",
+  "title": "SourceFinding",
+  "description": "One reference to something external, found in production source code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "groupKey",
+    "status",
+    "category",
+    "literalType",
+    "label",
+    "maskedValue",
+    "patternId",
+    "api",
+    "location",
+    "workspaceFolder",
+    "isLocal",
+    "isGitIgnored"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "groupKey": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "status": {
+      "$ref": "urn:outboundlens:schema:confidence:v1"
+    },
+    "category": {
+      "$ref": "urn:outboundlens:schema:category:v1"
+    },
+    "literalType": {
+      "type": "string",
+      "enum": [
+        "web_address",
+        "connection_string",
+        "service_uri",
+        "host_port",
+        "broker_address",
+        "storage_endpoint",
+        "unknown",
+        "none"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "maskedValue": {
+      "type": "string",
+      "maxLength": 1024,
+      "description": "Masked; never a raw value."
+    },
+    "patternId": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z]+(\\.[A-Za-z0-9]+)+$"
+    },
+    "api": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Fixed text from the pattern catalogue; never source text."
+    },
+    "location": {
+      "$ref": "#/$defs/CodeLocation"
+    },
+    "declaredAt": {
+      "$ref": "#/$defs/CodeLocation"
+    },
+    "workspaceFolder": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "containingType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "containingMember": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "isLocal": {
+      "type": "boolean"
+    },
+    "isGitIgnored": {
+      "type": "boolean"
+    },
+    "reference": {
+      "title": "SourceReference",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["configuration_key", "environment_variable", "expression"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "unresolved"
+      }
+    },
+    "required": ["status"]
+  },
+  "then": {
+    "required": ["reference"],
+    "properties": {
+      "literalType": {
+        "type": "string",
+        "const": "none"
+      },
+      "maskedValue": {
+        "type": "string",
+        "maxLength": 0
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "literalType": {
+        "type": "string",
+        "not": {
+          "const": "none"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "CodeLocation": {
+      "title": "CodeLocation",
+      "description": "A source location that always has a line and a column.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["filePath", "line", "column"],
+      "properties": {
+        "filePath": {
+          "$ref": "urn:outboundlens:schema:source-location:v1#/$defs/WorkspacePath"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endLine": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endColumn": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

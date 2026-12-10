@@ -26,6 +26,8 @@ public sealed class DiagnosticTests : IDisposable
 
         public void Add(ConfigurationFinding finding) => Findings.Add(finding);
 
+        public void Add(SourceFinding finding) => throw new NotSupportedException();
+
         public void Add(Diagnostic diagnostic) => Diagnostics.Add(diagnostic);
     }
 

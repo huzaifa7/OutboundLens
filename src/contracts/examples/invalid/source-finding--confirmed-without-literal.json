@@ -1,0 +1,26 @@
+{
+  "id": "0123456789abcdef0123456789abcdef",
+  "groupKey": "fedcba9876543210fedcba9876543210",
+  "status": "confirmed",
+  "category": "http-api",
+  "literalType": "none",
+  "label": "orders.invalid",
+  "maskedValue": "https://orders.invalid/v1?key=***",
+  "patternId": "http.baseAddress",
+  "api": "HttpClient.BaseAddress",
+  "location": {
+    "filePath": "src/Api/OrdersClient.cs",
+    "line": 12,
+    "column": 30
+  },
+  "declaredAt": {
+    "filePath": "src/Api/Endpoints.cs",
+    "line": 5,
+    "column": 42
+  },
+  "workspaceFolder": 0,
+  "containingType": "OrdersClient",
+  "containingMember": ".ctor",
+  "isLocal": false,
+  "isGitIgnored": false
+}

@@ -40,15 +40,22 @@ function renderApp() {
   render(<App bridge={createBridge(vscode)} />);
   const status = (payload: ScanStatusPayload): void => {
     act(() => {
-      vscode.deliver({ protocolVersion: '1.1', type: 'host/scanStatus', payload });
+      vscode.deliver({ protocolVersion: '1.2', type: 'host/scanStatus', payload });
     });
   };
   const results = (payload: Partial<ScanResultsPayload>): void => {
     act(() => {
       vscode.deliver({
-        protocolVersion: '1.1',
+        protocolVersion: '1.2',
         type: 'host/scanResults',
-        payload: { reset: true, findings: [], diagnostics: [], folderNames: ['shop'], ...payload },
+        payload: {
+          reset: true,
+          findings: [],
+          sourceFindings: [],
+          diagnostics: [],
+          folderNames: ['shop'],
+          ...payload,
+        },
       });
     });
   };
@@ -88,8 +95,8 @@ describe('scan results view', () => {
     await user.keyboard(' ');
 
     expect(vscode.ofType('webview/requestScan')).toEqual([
-      { protocolVersion: '1.1', type: 'webview/requestScan', payload: {} },
-      { protocolVersion: '1.1', type: 'webview/requestScan', payload: {} },
+      { protocolVersion: '1.2', type: 'webview/requestScan', payload: {} },
+      { protocolVersion: '1.2', type: 'webview/requestScan', payload: {} },
     ]);
   });
 
@@ -197,7 +204,7 @@ describe('scan results view', () => {
 
     act(() => {
       vscode.deliver({
-        protocolVersion: '1.1',
+        protocolVersion: '1.2',
         type: 'host/scanResults',
         payload: {
           reset: true,
@@ -212,6 +219,7 @@ describe('scan results view', () => {
               ],
             }),
           ],
+          sourceFindings: [],
           diagnostics: [],
           folderNames: ['shop'],
         },
@@ -279,7 +287,7 @@ describe('scan results view', () => {
     await user.keyboard('{Enter}');
 
     expect(vscode.ofType('webview/cancelScan')).toEqual([
-      { protocolVersion: '1.1', type: 'webview/cancelScan', payload: {} },
+      { protocolVersion: '1.2', type: 'webview/cancelScan', payload: {} },
     ]);
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Scan workspace' }));
     status({ state: 'cancelled' });
@@ -290,7 +298,7 @@ describe('scan results view', () => {
     [
       'no configuration files',
       { state: 'complete', summary: { ...summary, configFilesFound: 0, findingCount: 0 } },
-      'Scan complete: no configuration files found.',
+      'Scan complete: no configuration or source files found.',
     ],
     [
       'a partial scan',
@@ -341,12 +349,18 @@ describe('scan results view', () => {
 
     act(() => {
       vscode.deliver({
-        protocolVersion: '1.1',
+        protocolVersion: '1.2',
         type: 'host/scanResults',
-        payload: { reset: true, findings: [finding()], diagnostics: [], folderNames: ['shop'] },
+        payload: {
+          reset: true,
+          findings: [finding()],
+          sourceFindings: [],
+          diagnostics: [],
+          folderNames: ['shop'],
+        },
       });
       vscode.deliver({
-        protocolVersion: '1.1',
+        protocolVersion: '1.2',
         type: 'host/scanStatus',
         payload: { state: 'complete', summary },
       });

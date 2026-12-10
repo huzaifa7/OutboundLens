@@ -26,6 +26,9 @@
       "$ref": "#/$defs/WebviewCancelScan"
     },
     {
+      "$ref": "#/$defs/WebviewOpenSource"
+    },
+    {
       "$ref": "#/$defs/HostScanStatus"
     },
     {
@@ -310,7 +313,7 @@
           "title": "ScanResultsPayload",
           "type": "object",
           "additionalProperties": false,
-          "required": ["reset", "findings", "diagnostics", "folderNames"],
+          "required": ["reset", "findings", "sourceFindings", "diagnostics", "folderNames"],
           "properties": {
             "reset": {
               "type": "boolean"
@@ -319,6 +322,12 @@
               "type": "array",
               "items": {
                 "$ref": "urn:outboundlens:schema:configuration-finding:v1"
+              }
+            },
+            "sourceFindings": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:outboundlens:schema:source-finding:v1"
               }
             },
             "diagnostics": {
@@ -334,6 +343,44 @@
                 "type": "string",
                 "maxLength": 255
               }
+            }
+          }
+        }
+      }
+    },
+    "WebviewOpenSource": {
+      "title": "WebviewOpenSource",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "type", "payload"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "type": {
+          "type": "string",
+          "const": "webview/openSource"
+        },
+        "payload": {
+          "title": "OpenSourcePayload",
+          "description": "Names a held finding. The Webview never sends a path or a position.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["workspaceFolder", "findingId", "target"],
+          "properties": {
+            "workspaceFolder": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "findingId": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "target": {
+              "type": "string",
+              "enum": ["use", "declaration"]
             }
           }
         }

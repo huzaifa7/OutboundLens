@@ -16,7 +16,7 @@ public sealed class ConfigurationScanner : IConfigurationScanner
 {
     private const int MaxFileBytes = 5 * 1024 * 1024;
 
-    private const int MaxFindings = 10_000;
+    private const int MaxFindings = ScanLimits.MaxFindings;
 
     /// <summary>Half the longest gap allowed between progress reports (research R2).</summary>
     private static readonly TimeSpan _progressInterval = TimeSpan.FromMilliseconds(250);

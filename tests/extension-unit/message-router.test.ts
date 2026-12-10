@@ -20,6 +20,7 @@ function setup() {
     requestAnalyzerHealth: vi.fn(),
     requestScan: vi.fn(),
     cancelScan: vi.fn(),
+    openSource: vi.fn(),
   };
   const router = new MessageRouter(
     handlers,
@@ -46,6 +47,7 @@ describe('MessageRouter (Webview → Host)', () => {
     expect([...WEBVIEW_TO_HOST_TYPES].sort()).toEqual(
       [
         'webview/cancelScan',
+        'webview/openSource',
         'webview/pong',
         'webview/ready',
         'webview/requestAnalyzerHealth',
@@ -69,8 +71,8 @@ describe('MessageRouter (Webview → Host)', () => {
 
   it('routes the scan messages to their handlers', () => {
     const { router, handlers } = setup();
-    const requestScan = { protocolVersion: '1.1', type: 'webview/requestScan', payload: {} };
-    const cancelScan = { protocolVersion: '1.1', type: 'webview/cancelScan', payload: {} };
+    const requestScan = { protocolVersion: '1.2', type: 'webview/requestScan', payload: {} };
+    const cancelScan = { protocolVersion: '1.2', type: 'webview/cancelScan', payload: {} };
 
     expect(router.route(requestScan)).toEqual({ accepted: true, type: 'webview/requestScan' });
     expect(router.route(cancelScan)).toEqual({ accepted: true, type: 'webview/cancelScan' });
@@ -84,13 +86,44 @@ describe('MessageRouter (Webview → Host)', () => {
 
     expect(
       router.route({
-        protocolVersion: '1.1',
+        protocolVersion: '1.2',
         type: 'webview/requestScan',
         payload: { workspaceFolders: [{ path: CANARY }] },
       }),
     ).toEqual({ accepted: false, reason: 'schema' });
 
     expect(handlers.requestScan).not.toHaveBeenCalled();
+  });
+
+  const openSource = {
+    protocolVersion: '1.2',
+    type: 'webview/openSource',
+    payload: { workspaceFolder: 0, findingId: 'a'.repeat(32), target: 'use' },
+  };
+
+  it('routes a request to open source to its handler', () => {
+    const { router, handlers } = setup();
+
+    expect(router.route(openSource)).toEqual({ accepted: true, type: 'webview/openSource' });
+
+    expect(handlers.openSource).toHaveBeenCalledWith(openSource);
+  });
+
+  it.each<[string, object]>([
+    ['a path', { path: CANARY }],
+    ['a line', { line: 3 }],
+    ['an id that is not one', { findingId: CANARY }],
+    ['an unknown target', { target: CANARY }],
+  ])('rejects a request to open source that carries %s', (_name, extra) => {
+    const { router, handlers, logs } = setup();
+
+    expect(router.route({ ...openSource, payload: { ...openSource.payload, ...extra } })).toEqual({
+      accepted: false,
+      reason: 'schema',
+    });
+
+    expect(handlers.openSource).not.toHaveBeenCalled();
+    expect(logs.join('\n')).not.toContain(CANARY);
   });
 
   it.each<[string, unknown, string]>([

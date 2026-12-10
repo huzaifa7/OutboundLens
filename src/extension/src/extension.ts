@@ -9,6 +9,7 @@ import { createRedactor } from './logging/redactor.ts';
 import { HostSession } from './panel/host-session.ts';
 import { MessageRouter } from './panel/message-router.ts';
 import { OutboundLensPanel } from './panel/panel.ts';
+import { createSourceOpener } from './scan/open-source.ts';
 import { ScanController, type ScanNotification } from './scan/scan-controller.ts';
 import type { OutboundLensTestApi } from './test-api.ts';
 
@@ -63,7 +64,7 @@ function showScanProgress(cancel: () => void): ScanNotification {
   void vscode.window.withProgress(
     {
       location: vscode.ProgressLocation.Notification,
-      title: 'OutboundLens: scanning configuration',
+      title: 'OutboundLens: scanning workspace',
       cancellable: true,
     },
     (progress, token) => {
@@ -128,7 +129,23 @@ export function activate(context: vscode.ExtensionContext): OutboundLensTestApi 
     onDiagnostic,
     showProgress: showScanProgress,
   });
-  const session = new HostSession({ analyzer: client, scan, logger, onDiagnostic });
+  const sourceOpener = createSourceOpener<vscode.TextDocument>({
+    results: scan,
+    editor: {
+      openTextDocument: (path) => vscode.workspace.openTextDocument(vscode.Uri.file(path)),
+      showTextDocument: (document, line, column) => {
+        const cursor = new vscode.Position(line, column);
+        return vscode.window.showTextDocument(document, {
+          selection: new vscode.Range(cursor, cursor),
+        });
+      },
+    },
+    showError: (message) => {
+      void vscode.window.showErrorMessage(`OutboundLens: ${message}`);
+    },
+    logger,
+  });
+  const session = new HostSession({ analyzer: client, scan, sourceOpener, logger, onDiagnostic });
   const router = new MessageRouter(session, logger);
   const openPanel = (): void => {
     OutboundLensPanel.show(context.extensionUri, session, router, logger);

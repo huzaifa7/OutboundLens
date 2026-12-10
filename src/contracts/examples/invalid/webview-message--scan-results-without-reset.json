@@ -4,6 +4,7 @@
   "payload": {
     "findings": [],
     "diagnostics": [],
-    "folderNames": []
+    "folderNames": [],
+    "sourceFindings": []
   }
 }

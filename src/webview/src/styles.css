@@ -102,3 +102,50 @@ button[aria-disabled='true'] {
   color: var(--vscode-descriptionForeground);
   font-size: 0.9em;
 }
+
+summary {
+  cursor: pointer;
+}
+
+summary:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+
+summary .finding-heading {
+  display: inline-flex;
+}
+
+summary > .finding-source {
+  display: block;
+}
+
+.occurrences {
+  list-style: none;
+  padding: 0 0 0 1rem;
+  margin: 0.25rem 0 0;
+}
+
+.source-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  margin-top: 0.25rem;
+}
+
+/* A button that reads as a link to a place in the code. */
+button.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vscode-textLink-foreground);
+  font-size: 0.9em;
+  text-align: left;
+}
+
+button.link-button:hover:not([aria-disabled='true']) {
+  background: none;
+  color: var(--vscode-textLink-activeForeground);
+  text-decoration: underline;
+}

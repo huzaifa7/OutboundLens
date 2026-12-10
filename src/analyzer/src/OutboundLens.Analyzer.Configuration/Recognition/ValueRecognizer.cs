@@ -198,6 +198,16 @@ internal static partial class ValueRecognizer
         return [Confirmed("connection_string", IsLocalServer(server), value, EndpointForm.ConnectionString)];
     }
 
+    /// <summary>Whether the value is a path, or a connection string for a database kept in a file.</summary>
+    public static bool IsLocalFile(string value)
+    {
+        var trimmed = value.Trim();
+        return FilePathPattern().IsMatch(trimmed)
+            || IsFileDataSource(trimmed)
+            || ConnectionStringText.Split(trimmed)
+                .Any(p => p.Value is not null && ConnectionStringText.IsServerName(p.Name) && IsFileDataSource(p.Value));
+    }
+
     private static bool IsFileDataSource(string server) =>
         server.Equals(":memory:", StringComparison.OrdinalIgnoreCase)
         || server.StartsWith("|DataDirectory|", StringComparison.OrdinalIgnoreCase)

@@ -1,0 +1,40 @@
+{
+  "protocolVersion": "1.1",
+  "type": "host/scanResults",
+  "payload": {
+    "reset": true,
+    "findings": [
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "scan.file_malformed",
+        "severity": "warning",
+        "message": "The file is not valid JSON.",
+        "source": "analyzer",
+        "location": {
+          "filePath": "appsettings.Broken.json",
+          "line": 2,
+          "column": 1
+        },
+        "workspaceFolder": 1
+      }
+    ],
+    "folderNames": ["shop"]
+  }
+}

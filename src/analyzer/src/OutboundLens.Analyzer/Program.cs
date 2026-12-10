@@ -4,6 +4,7 @@ using OutboundLens.Analyzer.Configuration;
 using OutboundLens.Analyzer.Core;
 using OutboundLens.Analyzer.Core.Handlers;
 using OutboundLens.Analyzer.Core.Protocol;
+using OutboundLens.Analyzer.Source;
 
 namespace OutboundLens.Analyzer;
 
@@ -29,7 +30,8 @@ internal static class Program
             var dispatcher = new RequestDispatcher(
                 health.Handle,
                 ex => logger.Error("request.unhandled_exception", ("exceptionType", ex.GetType().FullName), ("stackTrace", ex.StackTrace)),
-                new ConfigurationScanner());
+                new ConfigurationScanner(),
+                new SourceScanner());
 
             void WriteLine(byte[] bytes)
             {

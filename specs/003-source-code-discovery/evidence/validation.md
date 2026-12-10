@@ -30,7 +30,9 @@ The first attempt used the **Run OutboundLens** launch configuration, and the Ex
 
 ## Continuous integration
 
-Not yet run: nothing has been pushed.
+Run on [PR #17](https://github.com/huzaifa7/OutboundLens/pull/17) at commit `f5c524e`, 2026-12-10. All checks passed: lint, build and test on Ubuntu and Windows, dependency review, and CodeQL.
+
+The Windows build failed on its first attempt: the activation-time test (Feature 0, SC-011, limit 500 ms) measured 947 ms. Every other test in that job passed, and Ubuntu measured 50 ms. This branch grows the extension bundle from 402 KB to 488 KB, which added about 1 ms to a local load-and-activate comparison with `main` (median of 25 runs, stubbed VS Code API: 10.2 ms to 11.4 ms). A re-run of the failed job passed at 115 ms. Neither the test nor the limit was changed.
 
 ## Success criteria
 

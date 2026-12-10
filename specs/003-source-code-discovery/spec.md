@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Draft
+**Status**: Delivered 2026-12-10 (main at `b04642a`; evidence in [`evidence/`](evidence/))
 
 **Input**: User description: "Feature 2 — Production source-code discovery" (OutboundLens Product Requirements, Notion: https://app.notion.com/p/Feature-2-Production-source-code-discovery-4308326088c281739f39fad39a1a5617)
 

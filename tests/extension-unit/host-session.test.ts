@@ -7,9 +7,13 @@ import {
 } from '@outboundlens/contracts';
 import { HostSession } from '../../src/extension/src/panel/host-session.ts';
 import { ScanController } from '../../src/extension/src/scan/scan-controller.ts';
-import type { HealthOutcome } from '../../src/extension/src/analyzer/analyzer-client.ts';
+import type {
+  HealthOutcome,
+  ScanHandlers,
+} from '../../src/extension/src/analyzer/analyzer-client.ts';
 import { Logger } from '../../src/extension/src/logging/logger.ts';
 import { createRedactor } from '../../src/extension/src/logging/redactor.ts';
+import { attributionRecords } from './fakes/attribution-records.ts';
 
 const ID = '6f1c2b4e-8a1d-4a53-9a0e-2d6f0e7b9c11';
 const health: HealthResult = {
@@ -34,10 +38,12 @@ function setup(outcome: HealthOutcome = { ok: true, health, durationMs: 5 }) {
     createRedactor(),
   );
   const scanned: string[][] = [];
+  const handlers: ScanHandlers[] = [];
   const scan = new ScanController({
     analyzer: {
-      scan: (paths) => {
+      scan: (paths, received) => {
         scanned.push(paths);
+        handlers.push(received);
         return new Promise(() => undefined);
       },
     },
@@ -56,7 +62,7 @@ function setup(outcome: HealthOutcome = { ok: true, health, durationMs: 5 }) {
   session.attach((message) => {
     posted.push(message);
   });
-  return { session, posted, logs, onDiagnostic, openSource, scan, scanned };
+  return { session, posted, logs, onDiagnostic, openSource, scan, scanned, handlers };
 }
 
 describe('HostSession', () => {
@@ -89,6 +95,28 @@ describe('HostSession', () => {
     expect(JSON.stringify(posted)).not.toContain('/work/shop');
   });
 
+  it('forwards attribution records in valid messages', () => {
+    const { session, posted, handlers } = setup();
+    session.requestScan();
+    const records = attributionRecords('0'.repeat(32));
+
+    handlers[0]?.batch({
+      findings: [],
+      diagnostics: [],
+      applications: [records.application],
+      reviewProjects: [records.reviewProject],
+      dependencies: [records.dependency],
+      attributions: [records.attribution],
+      unassigned: [records.unassigned],
+    });
+
+    expect(posted.at(-1)).toMatchObject({
+      type: 'host/scanResults',
+      payload: { reset: false, applications: [records.application] },
+    });
+    expect(validateWebviewMessage(posted.at(-1))).toBe(true);
+  });
+
   it('resolves whenReady after webview/ready', async () => {
     const { session } = setup();
     let ready = false;
@@ -114,7 +142,7 @@ describe('HostSession', () => {
     });
 
     session.pong({
-      protocolVersion: '1.2',
+      protocolVersion: '1.3',
       type: 'webview/pong',
       requestId: ID,
       payload: { nonce: 'wrong-wrong-wrong-wrong' },
@@ -123,7 +151,7 @@ describe('HostSession', () => {
       logs.some((l) => l.startsWith('webview.message_rejected') && l.includes('pong_mismatch')),
     ).toBe(true);
     session.pong({
-      protocolVersion: '1.2',
+      protocolVersion: '1.3',
       type: 'webview/pong',
       requestId: ID,
       payload: ping.payload,
@@ -135,14 +163,14 @@ describe('HostSession', () => {
   it('answers a health request with a validated host/analyzerHealth carrying its requestId', async () => {
     const { session, posted } = setup();
     await session.checkAnalyzerHealth({
-      protocolVersion: '1.2',
+      protocolVersion: '1.3',
       type: 'webview/requestAnalyzerHealth',
       requestId: ID,
       payload: {},
     });
     const message = session.lastAnalyzerHealth();
     expect(message).toEqual({
-      protocolVersion: '1.2',
+      protocolVersion: '1.3',
       type: 'host/analyzerHealth',
       requestId: ID,
       payload: { state: 'ok', health },
@@ -160,7 +188,7 @@ describe('HostSession', () => {
     };
     const { session, onDiagnostic } = setup({ ok: false, diagnostic });
     await session.checkAnalyzerHealth({
-      protocolVersion: '1.2',
+      protocolVersion: '1.3',
       type: 'webview/requestAnalyzerHealth',
       payload: {},
     });
@@ -184,7 +212,7 @@ describe('HostSession', () => {
     const { session, openSource } = setup();
     const payload = { workspaceFolder: 0, findingId: 'a'.repeat(32), target: 'use' as const };
 
-    session.openSource({ protocolVersion: '1.2', type: 'webview/openSource', payload });
+    session.openSource({ protocolVersion: '1.3', type: 'webview/openSource', payload });
 
     expect(openSource).toHaveBeenCalledWith(payload);
   });

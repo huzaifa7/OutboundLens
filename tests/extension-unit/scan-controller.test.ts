@@ -17,6 +17,7 @@ import type {
 import { ScanController, type ScanFolder } from '../../src/extension/src/scan/scan-controller.ts';
 import { Logger } from '../../src/extension/src/logging/logger.ts';
 import { createRedactor } from '../../src/extension/src/logging/redactor.ts';
+import { attributionRecords } from './fakes/attribution-records.ts';
 
 const finding = (line: number): ConfigurationFinding => ({
   id: '0123456789abcdef0123456789abcdef',
@@ -53,6 +54,14 @@ const problem: Diagnostic = {
   message: 'The file could not be parsed.',
   source: 'analyzer',
   workspaceFolder: 0,
+};
+
+const nothingAttributed = {
+  applications: [],
+  reviewProjects: [],
+  dependencies: [],
+  attributions: [],
+  unassigned: [],
 };
 
 const summary: ScanSummary = {
@@ -136,6 +145,7 @@ describe('ScanController', () => {
       reset: true,
       findings: [],
       sourceFindings: [],
+      ...nothingAttributed,
       diagnostics: [],
       folderNames: [],
     });
@@ -156,6 +166,7 @@ describe('ScanController', () => {
         reset: true,
         findings: [],
         sourceFindings: [],
+        ...nothingAttributed,
         diagnostics: [],
         folderNames: ['shop', 'billing'],
       },
@@ -180,6 +191,49 @@ describe('ScanController', () => {
     void controller.start();
 
     expect(controller.results().sourceFindings).toEqual([]);
+  });
+
+  it('holds, publishes and appends attribution records, and clears them for a new scan', async () => {
+    const { controller, run, results } = setup();
+    const done = controller.start();
+    const { application, reviewProject, dependency, attribution, unassigned } = attributionRecords(
+      finding(1).id,
+    );
+
+    run().handlers.batch({ findings: [finding(1)], diagnostics: [] });
+    run().handlers.batch({
+      findings: [],
+      diagnostics: [],
+      applications: [application],
+      reviewProjects: [reviewProject],
+      dependencies: [dependency],
+    });
+    run().handlers.batch({
+      findings: [],
+      diagnostics: [],
+      attributions: [attribution],
+      unassigned: [unassigned],
+    });
+    run().finish({ kind: 'completed', summary });
+    await done;
+
+    expect(results.at(-1)).toMatchObject({
+      reset: false,
+      applications: [],
+      attributions: [attribution],
+      unassigned: [unassigned],
+    });
+    expect(controller.results()).toMatchObject({
+      applications: [application],
+      reviewProjects: [reviewProject],
+      dependencies: [dependency],
+      attributions: [attribution],
+      unassigned: [unassigned],
+    });
+
+    void controller.start();
+
+    expect(controller.results()).toMatchObject(nothingAttributed);
   });
 
   it('finds a held source reference together with the folder it was found in', () => {
@@ -217,6 +271,7 @@ describe('ScanController', () => {
         reset: false,
         findings: [finding(1)],
         sourceFindings: [],
+        ...nothingAttributed,
         diagnostics: [],
         folderNames: ['shop'],
       },
@@ -224,6 +279,7 @@ describe('ScanController', () => {
         reset: false,
         findings: [finding(2)],
         sourceFindings: [],
+        ...nothingAttributed,
         diagnostics: [problem],
         folderNames: ['shop'],
       },
@@ -233,6 +289,7 @@ describe('ScanController', () => {
       reset: true,
       findings: [finding(1), finding(2)],
       sourceFindings: [],
+      ...nothingAttributed,
       diagnostics: [problem],
       folderNames: ['shop'],
     });

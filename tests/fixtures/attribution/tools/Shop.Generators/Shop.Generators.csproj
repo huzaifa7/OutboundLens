@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A source generator: rule tool.compiler. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsRoslynComponent>true</IsRoslynComponent>
+  </PropertyGroup>
+</Project>

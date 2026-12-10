@@ -1,17 +1,27 @@
 import type {
+  Application,
+  Attribution,
   ConfigurationFinding,
   Diagnostic,
+  ExternalDependency,
+  ReviewProject,
   ScanResultsPayload,
   ScanStatusPayload,
   SourceFinding,
+  Unassigned,
 } from '@outboundlens/contracts';
-import { groupSources } from './group-source.ts';
+import { organise } from './organise.ts';
 
 /** What the Webview shows about scanning. Held in memory only, never in `setState` (FR-016). */
 export interface ScanView {
   status: ScanStatusPayload;
   findings: ConfigurationFinding[];
   sourceFindings: SourceFinding[];
+  applications: Application[];
+  reviewProjects: ReviewProject[];
+  dependencies: ExternalDependency[];
+  attributions: Attribution[];
+  unassigned: Unassigned[];
   diagnostics: Diagnostic[];
   folderNames: string[];
 }
@@ -20,18 +30,27 @@ export const NOT_SCANNED: ScanView = {
   status: { state: 'idle' },
   findings: [],
   sourceFindings: [],
+  applications: [],
+  reviewProjects: [],
+  dependencies: [],
+  attributions: [],
+  unassigned: [],
   diagnostics: [],
   folderNames: [],
 };
 
 export function withResults(view: ScanView, payload: ScanResultsPayload): ScanView {
+  const held = <T>(before: T[], added: T[]): T[] => (payload.reset ? added : before.concat(added));
   return {
     status: view.status,
-    findings: payload.reset ? payload.findings : view.findings.concat(payload.findings),
-    sourceFindings: payload.reset
-      ? payload.sourceFindings
-      : view.sourceFindings.concat(payload.sourceFindings),
-    diagnostics: payload.reset ? payload.diagnostics : view.diagnostics.concat(payload.diagnostics),
+    findings: held(view.findings, payload.findings),
+    sourceFindings: held(view.sourceFindings, payload.sourceFindings),
+    applications: held(view.applications, payload.applications),
+    reviewProjects: held(view.reviewProjects, payload.reviewProjects),
+    dependencies: held(view.dependencies, payload.dependencies),
+    attributions: held(view.attributions, payload.attributions),
+    unassigned: held(view.unassigned, payload.unassigned),
+    diagnostics: held(view.diagnostics, payload.diagnostics),
     folderNames: payload.folderNames,
   };
 }
@@ -39,14 +58,19 @@ export function withResults(view: ScanView, payload: ScanResultsPayload): ScanVi
 const plural = (count: number, one: string, many: string): string =>
   `${String(count)} ${count === 1 ? one : many}`;
 
-/** Configuration results by status, then the source references if there are any. */
-function counts({ findings, sourceFindings }: ScanView): string {
-  const unresolved = findings.filter((f) => f.status === 'unresolved').length;
-  const configuration = `${plural(findings.length - unresolved, 'dependency', 'dependencies')}, ${String(unresolved)} unresolved`;
-  const references = groupSources(sourceFindings).length;
-  return references === 0
-    ? configuration
-    : `${configuration}, ${plural(references, 'source reference', 'source references')}`;
+/** What was found, and how much of it no application has. */
+function counts(view: ScanView): string {
+  const { shared, unattributed, notYetOrganised } = organise(view);
+  const without = new Set([...shared, ...unattributed].map((item) => item.key)).size;
+  const parts = [
+    plural(view.applications.length, 'application', 'applications'),
+    plural(view.dependencies.length, 'dependency', 'dependencies'),
+    `${String(without)} shared or unattributed`,
+  ];
+  if (notYetOrganised.length > 0) {
+    parts.push(`${plural(notYetOrganised.length, 'result', 'results')} not yet organised`);
+  }
+  return parts.join(', ');
 }
 
 /** The sentence announced when the scan state changes. */

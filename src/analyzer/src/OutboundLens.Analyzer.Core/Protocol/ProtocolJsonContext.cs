@@ -23,6 +23,11 @@ namespace OutboundLens.Analyzer.Core.Protocol;
 [JsonSerializable(typeof(ConfigurationFinding))]
 [JsonSerializable(typeof(SourceFinding))]
 [JsonSerializable(typeof(Diagnostic))]
+[JsonSerializable(typeof(Application))]
+[JsonSerializable(typeof(ReviewProject))]
+[JsonSerializable(typeof(ExternalDependency))]
+[JsonSerializable(typeof(AttributionRecord))]
+[JsonSerializable(typeof(Unassigned))]
 public sealed partial class ProtocolJsonContext : JsonSerializerContext;
 
 /// <summary>Writes responses and notifications as single UTF-8 lines (without the terminating newline).</summary>

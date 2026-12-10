@@ -11,7 +11,7 @@ export type { ValidationError, Validator } from './generated/validators.js';
 export * from './generated/validators.js';
 
 /** The protocol version spoken by this build (research R4). */
-export const PROTOCOL_VERSION = '1.2';
+export const PROTOCOL_VERSION = '1.3';
 
 export const SCHEMA_NAMES = [
   'analyzer-notification',
@@ -25,10 +25,11 @@ export const SCHEMA_NAMES = [
   'diagnostic',
   'external-dependency',
   'health-result',
+  'review-project',
   'scan-summary',
-  'source-evidence',
   'source-finding',
   'source-location',
+  'unassigned',
   'webview-message',
 ] as const;
 
@@ -47,10 +48,11 @@ export const validators: Record<SchemaName, Validator<unknown>> = {
   diagnostic: generated.validateDiagnostic,
   'external-dependency': generated.validateExternalDependency,
   'health-result': generated.validateHealthResult,
+  'review-project': generated.validateReviewProject,
   'scan-summary': generated.validateScanSummary,
-  'source-evidence': generated.validateSourceEvidence,
   'source-finding': generated.validateSourceFinding,
   'source-location': generated.validateSourceLocation,
+  unassigned: generated.validateUnassigned,
   'webview-message': generated.validateWebviewMessage,
 };
 

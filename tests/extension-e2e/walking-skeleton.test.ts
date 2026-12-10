@@ -48,11 +48,14 @@ describe('walking skeleton', () => {
     const status = api.scanStatus();
     // The fixture holds one deliberately broken file.
     assert.equal(status.state, 'partial', JSON.stringify(status));
-    const { findings, diagnostics } = api.scanResults();
+    const results = api.scanResults();
+    const { findings, diagnostics, dependencies } = results;
     assert.ok(findings.some((f) => f.maskedValue.includes('Password=***')));
     assert.ok(findings.some((f) => f.status === 'unresolved'));
     assert.ok(diagnostics.some((d) => d.code === 'scan.file_malformed'));
-    const shown = JSON.stringify({ findings, diagnostics });
+    assert.ok(dependencies.length > 0, 'no dependency was organised from the results');
+    // Everything the panel receives, including applications and their relationships.
+    const shown = JSON.stringify(results);
     assert.ok(!shown.includes('OUTBOUNDLENS_CANARY'), 'a planted secret reached the results');
     // The panel is still answering after receiving them.
     await api.pingWebview();

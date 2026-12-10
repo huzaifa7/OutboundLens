@@ -34,7 +34,7 @@ internal static partial class WorkspaceWalker
             root,
             Match,
             IsExcludedDirectory,
-            entries => entries.OfType<FileInfo>().Any(TestProjectDetector.IsTestProject),
+            entries => entries.OfType<FileInfo>().Any(file => TestProjectDetector.IsTestProject(file, root)),
             onDirectory,
             cancellationToken);
         return new WalkResult(walk.Files, walk.DirectoriesVisited, walk.UnreadableDirectories);

@@ -14,6 +14,7 @@ import {
 import type { RuntimeLocation } from '../../src/extension/src/analyzer/runtime-locator.ts';
 import { Logger } from '../../src/extension/src/logging/logger.ts';
 import { createRedactor } from '../../src/extension/src/logging/redactor.ts';
+import { attributionRecords } from './fakes/attribution-records.ts';
 import { FakeChild } from './fakes/fake-child.ts';
 
 const ID = '6f1c2b4e-8a1d-4a53-9a0e-2d6f0e7b9c11';
@@ -63,7 +64,7 @@ const summary: ScanSummary = {
 };
 
 const line = (body: object, id = ID): string =>
-  `${JSON.stringify({ protocolVersion: '1.2', id, ...body })}\n`;
+  `${JSON.stringify({ protocolVersion: '1.3', id, ...body })}\n`;
 
 const batchLine = line({ batch: { findings: [finding], diagnostics: [] } });
 const progressLine = line({ progress });
@@ -131,7 +132,7 @@ describe('AnalyzerClient.scan', () => {
 
     const request = JSON.parse(h.children[0]?.written.join('') ?? '') as AnalyzerRequest;
     expect(request).toEqual({
-      protocolVersion: '1.2',
+      protocolVersion: '1.3',
       id: ID,
       method: 'scanWorkspace',
       params: { workspaceFolders: [{ path: FOLDER }] },
@@ -265,6 +266,73 @@ describe('AnalyzerClient.scan', () => {
     for (const forbidden of ['secret-shop', 'appsettings', 'OrdersApi', 'orders.invalid']) {
       expect(logged).not.toContain(forbidden);
     }
+  });
+});
+
+describe('AnalyzerClient.scan attribution', () => {
+  const { application, reviewProject, dependency, attribution, unassigned } = attributionRecords(
+    finding.id,
+  );
+  const batch = (records: object): string =>
+    line({ batch: { findings: [], diagnostics: [], ...records } });
+  const counted = (applicationCount: number): string =>
+    line({ result: { ...summary, applicationCount } });
+
+  it('delivers the attribution records', async () => {
+    const records = {
+      applications: [application],
+      reviewProjects: [reviewProject],
+      dependencies: [dependency],
+      attributions: [attribution],
+      unassigned: [unassigned],
+    };
+    const h = harness(output(batchLine, batch(records), counted(1)));
+
+    await expect(h.scan()).resolves.toMatchObject({ kind: 'completed' });
+    expect(h.received.batches[1]).toMatchObject(records);
+  });
+
+  it('accepts records that refer to something earlier in the same batch', async () => {
+    const records = {
+      applications: [application],
+      dependencies: [dependency],
+      attributions: [attribution],
+    };
+    const h = harness(output(batchLine, batch(records), counted(1)));
+
+    await expect(h.scan()).resolves.toMatchObject({ kind: 'completed' });
+  });
+
+  const known = batch({ applications: [application], dependencies: [dependency] });
+  const missing = 'f'.repeat(32);
+
+  it.each<[string, string[]]>([
+    [
+      'an attribution naming an application that was not sent',
+      [batchLine, known, batch({ attributions: [{ ...attribution, applicationId: missing }] })],
+    ],
+    [
+      'an attribution naming a dependency that was not sent',
+      [batchLine, known, batch({ attributions: [{ ...attribution, dependencyId: missing }] })],
+    ],
+    [
+      'an attribution naming a finding that was not sent',
+      [batchLine, known, batch({ attributions: [{ ...attribution, findingIds: [missing] }] })],
+    ],
+    [
+      'an unassigned record naming a dependency that was not sent',
+      [batchLine, known, batch({ unassigned: [{ ...unassigned, dependencyId: missing }] })],
+    ],
+    [
+      'an unassigned record naming a finding that was not sent',
+      [batchLine, known, batch({ unassigned: [{ ...unassigned, findingIds: [missing] }] })],
+    ],
+    ['an application count that does not match', [batchLine, known, counted(2)]],
+    ['applications without an application count', [batchLine, known, resultLine]],
+  ])('fails as malformed output for %s', async (_name, chunks) => {
+    const h = harness(output(...chunks));
+
+    expectFailure(await h.scan(), 'analyzer.malformed_output');
   });
 });
 

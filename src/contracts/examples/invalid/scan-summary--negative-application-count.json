@@ -1,0 +1,12 @@
+{
+  "state": "complete",
+  "configFilesFound": 3,
+  "sourceFilesFound": 212,
+  "filesAnalysed": 215,
+  "filesSkipped": 0,
+  "filesFailed": 0,
+  "findingCount": 47,
+  "diagnosticCount": 0,
+  "durationMs": 4120,
+  "applicationCount": -1
+}

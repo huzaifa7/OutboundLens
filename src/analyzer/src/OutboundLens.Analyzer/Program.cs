@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
+using OutboundLens.Analyzer.Attribution;
 using OutboundLens.Analyzer.Configuration;
 using OutboundLens.Analyzer.Core;
 using OutboundLens.Analyzer.Core.Handlers;
@@ -31,7 +32,8 @@ internal static class Program
                 health.Handle,
                 ex => logger.Error("request.unhandled_exception", ("exceptionType", ex.GetType().FullName), ("stackTrace", ex.StackTrace)),
                 new ConfigurationScanner(),
-                new SourceScanner());
+                new SourceScanner(),
+                new Attributor());
 
             void WriteLine(byte[] bytes)
             {

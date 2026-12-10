@@ -39,7 +39,7 @@ The fixture contains no package references, because the repository's fixture pol
 
 ## By hand
 
-Press F5 with **Run OutboundLens (no other extensions, source fixture)** retargeted to the attribution fixture, run **OutboundLens: Scan Workspace**, and check:
+Press F5 with **Run OutboundLens (no other extensions, attribution fixture)**, run **OutboundLens: Scan Workspace**, and check:
 
 1. Applications are listed with their types; libraries, tests and tools are not.
 2. Opening an application shows its dependencies, and a library dependency says "Through …".

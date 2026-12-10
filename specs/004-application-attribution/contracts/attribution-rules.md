@@ -19,7 +19,7 @@ This table is complete: every project matches exactly one row. Projects in the l
 
 | # | Rule id | Condition | Result |
 |---|---|---|---|
-| 1 | `review.unreadable` | Not readable as XML, has a DTD, or over 5 MB | needs review |
+| 1 | `review.unreadable` | Not readable as XML, has a DTD, over 5 MB, or nested more than 64 levels deep | needs review |
 | 2 | `test` | The Feature 1 test-project rule, also counting its packages from the shared files in §1, or `ProjectTypeGuids` containing `{3AC096D0-A1C2-E12C-1390-A8335801FDAB}` | test |
 | 3 | `tool.compiler` | `IsRoslynComponent` is true | tooling |
 | 4 | `tool.packaged` | `PackAsTool` is true | tooling |

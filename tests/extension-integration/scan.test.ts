@@ -45,7 +45,7 @@ describe('workspace scan', () => {
     const results = api.scanResults();
     assert.ok(
       validateWebviewMessage({
-        protocolVersion: '1.2',
+        protocolVersion: '1.3',
         type: 'host/scanResults',
         payload: results,
       }),
@@ -55,6 +55,12 @@ describe('workspace scan', () => {
       results.findings.map((f) => describeFinding(asExpected(f))),
       expected.map(describeFinding),
     );
+    // Every result is placed with an application, or listed as shared or unattributed.
+    const organised = new Set(
+      [...results.attributions, ...results.unassigned].flatMap((record) => record.findingIds),
+    );
+    const found = [...results.findings, ...results.sourceFindings].map((f) => f.id);
+    assert.deepEqual([...organised].sort(), found.sort());
     // The panel is still alive and answering after receiving the results.
     await api.pingWebview();
   });
@@ -71,7 +77,7 @@ describe('workspace scan', () => {
       ['declaration', reference.declaredAt],
     ] as const) {
       const outcome = api.injectRawWebviewMessage({
-        protocolVersion: '1.2',
+        protocolVersion: '1.3',
         type: 'webview/openSource',
         payload: { workspaceFolder: reference.workspaceFolder, findingId: reference.id, target },
       });

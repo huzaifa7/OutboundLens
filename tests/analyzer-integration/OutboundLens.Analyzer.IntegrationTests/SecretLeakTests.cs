@@ -110,3 +110,49 @@ public sealed partial class SecretLeakTests
         Assert.DoesNotContain("User Id=shop", _scan.Value.Stdout, StringComparison.Ordinal);
     }
 }
+
+/// <summary>Feature 3: nothing written inside a project or shared build file is ever output.</summary>
+public sealed class ProjectFileSecretTests : IDisposable
+{
+    private const string Canary = "OUTBOUNDLENS_CANARY";
+
+    private readonly string _root = Directory.CreateTempSubdirectory("outboundlens-").FullName;
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    private void Add(string path, string content)
+    {
+        var full = Path.Combine(_root, path);
+        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+        File.WriteAllText(full, content);
+    }
+
+    [Fact]
+    public void Canaries_in_project_properties_package_versions_and_shared_files_are_never_output()
+    {
+        Add("Directory.Build.props", $"<Project><PropertyGroup><FeedPassword>{Canary}_PROPS</FeedPassword></PropertyGroup></Project>");
+        Add("Directory.Build.targets", $"<Project><PropertyGroup><Token>{Canary}_TARGETS</Token></PropertyGroup></Project>");
+        Add("Directory.Packages.props", $"<Project><ItemGroup><PackageVersion Include=\"A\" Version=\"{Canary}_CENTRAL\"/></ItemGroup></Project>");
+        Add("App/App.csproj", $"""
+            <Project Sdk="Microsoft.NET.Sdk.Web">
+              <PropertyGroup><UserSecretsId>{Canary}_SECRETS_ID</UserSecretsId><ApiKey>{Canary}_KEY</ApiKey></PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Some.Package" Version="{Canary}_VERSION" />
+                <Compile Include="../{Canary}_INCLUDE/*.cs" />
+                <ProjectReference Include="../{Canary}_REFERENCE/Missing.csproj" />
+              </ItemGroup>
+            </Project>
+            """);
+        Add("Odd/Odd.csproj", $"<Project Sdk=\"{Canary}_SDK\"><PropertyGroup><OutputType>{Canary}_OUTPUT</OutputType></PropertyGroup></Project>");
+        Add("Broken/Broken.csproj", $"<Project><PropertyGroup><Password>{Canary}_BROKEN</Password>");
+        Add("App/appsettings.json", """{ "Api": { "Url": "https://api.invalid/" } }""");
+
+        var scan = ScanRunner.Run([_root], method: ScanRunner.WorkspaceMethod);
+
+        Assert.Single(scan.Applications);
+        Assert.Equal(2, scan.ReviewProjects.Count);
+        Assert.NotEmpty(scan.Diagnostics);
+        Assert.DoesNotContain(Canary, scan.Stdout, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(Canary, scan.Stderr, StringComparison.OrdinalIgnoreCase);
+    }
+}

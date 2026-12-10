@@ -13,6 +13,9 @@ internal static class ScanDiagnostics
     public const string FolderUnreadable = "scan.folder_unreadable";
     public const string ResultLimitReached = "scan.result_limit_reached";
     public const string SourceSyntaxErrors = "scan.source_syntax_errors";
+    public const string ProjectUnreadable = "scan.project_unreadable";
+    public const string ProjectReferenceMissing = "scan.project_reference_missing";
+    public const string AttributionLimitReached = "scan.attribution_limit_reached";
 
     private static readonly Dictionary<string, string> _messages = new(StringComparer.Ordinal)
     {
@@ -24,6 +27,9 @@ internal static class ScanDiagnostics
         [FolderUnreadable] = "A folder could not be read, so nothing in it was analysed.",
         [ResultLimitReached] = "The scan stopped after 10,000 results. Open a smaller folder to see the rest.",
         [SourceSyntaxErrors] = "The file has syntax errors, so some references in it may be missing. Fix them and scan again.",
+        [ProjectUnreadable] = "A project file could not be read, so the project could not be classified.",
+        [AttributionLimitReached] = "The scan reached the limit of 100,000 links between applications and results, so the rest are listed as unattributed.",
+        [ProjectReferenceMissing] = "A project refers to a project file that is not in the workspace, so the reference was ignored.",
     };
 
     /// <summary>The same problem as <see cref="FileTooDeep"/>, whose limit for source code is a different one.</summary>

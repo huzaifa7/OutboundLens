@@ -2,41 +2,24 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:outboundlens:schema:external-dependency:v1",
   "title": "ExternalDependency",
-  "description": "Graph node: an external dependency.",
+  "description": "Graph node: an external dependency. What it shows comes from its first finding.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "displayName", "category", "identity", "evidence"],
+  "required": ["id", "origin", "category", "unresolved"],
   "properties": {
     "id": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 200
+      "pattern": "^[0-9a-f]{32}$"
     },
-    "displayName": {
+    "origin": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 200
+      "enum": ["configuration", "source"]
     },
     "category": {
       "$ref": "urn:outboundlens:schema:category:v1"
     },
-    "provider": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 100
-    },
-    "identity": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 512,
-      "description": "Normalised and masked; never a secret."
-    },
-    "evidence": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "$ref": "urn:outboundlens:schema:source-evidence:v1"
-      }
+    "unresolved": {
+      "type": "boolean"
     }
   }
 }

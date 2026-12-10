@@ -4,6 +4,7 @@
     <Project Path="src/OutboundLens.Analyzer.Core/OutboundLens.Analyzer.Core.csproj" />
     <Project Path="src/OutboundLens.Analyzer.Configuration/OutboundLens.Analyzer.Configuration.csproj" />
     <Project Path="src/OutboundLens.Analyzer.Source/OutboundLens.Analyzer.Source.csproj" />
+    <Project Path="src/OutboundLens.Analyzer.Attribution/OutboundLens.Analyzer.Attribution.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="../../tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/OutboundLens.Analyzer.UnitTests.csproj" />

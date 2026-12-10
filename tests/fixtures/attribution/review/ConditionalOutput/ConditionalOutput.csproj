@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rule review.output_type. -->
+  <PropertyGroup>
+    <OutputType Condition="'$(Configuration)' == 'Release'">Exe</OutputType>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:outboundlens:schema:review-project:v1",
+  "title": "ReviewProject",
+  "description": "A project that could not be classified.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "workspaceFolder", "projectPath", "reason"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "workspaceFolder": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "projectPath": {
+      "$ref": "urn:outboundlens:schema:source-location:v1#/$defs/WorkspacePath"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "unreadable",
+        "conditional_output_type",
+        "conditional_tool_setting",
+        "conditional_functions_setting",
+        "sdk_conflicts_with_output",
+        "legacy_web_project",
+        "output_type_not_read",
+        "unknown_project_type"
+      ]
+    }
+  }
+}

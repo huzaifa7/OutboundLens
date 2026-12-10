@@ -1,5 +1,5 @@
 {
-  "protocolVersion": "1.1",
+  "protocolVersion": "1.3",
   "type": "host/scanResults",
   "payload": {
     "reset": true,
@@ -21,6 +21,11 @@
         "isGitIgnored": false
       }
     ],
+    "applications": [],
+    "reviewProjects": [],
+    "dependencies": [],
+    "attributions": [],
+    "unassigned": [],
     "diagnostics": [
       {
         "code": "scan.file_malformed",

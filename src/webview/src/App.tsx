@@ -123,8 +123,9 @@ export function App({ bridge }: { bridge: Bridge }) {
       </p>
       {progress !== undefined && <p className="subtitle">{progress}</p>}
       <ResultsList
-        findings={scan.findings}
-        sourceFindings={scan.sourceFindings}
+        finished={scan.status.state === 'complete' || scan.status.state === 'partial'}
+        results={scan}
+        reviewProjects={scan.reviewProjects}
         diagnostics={scan.diagnostics}
         folderNames={scan.folderNames}
         onOpenSource={openSource}

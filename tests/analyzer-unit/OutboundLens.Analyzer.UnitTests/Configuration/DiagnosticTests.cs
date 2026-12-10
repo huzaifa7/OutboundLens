@@ -55,6 +55,18 @@ public sealed class DiagnosticTests : IDisposable
         "{" + string.Join(',', Enumerable.Range(0, urls).Select(i => $"\"Url{i}\":\"https://host{i}.invalid\"")) + "}";
 
     [Theory]
+    [InlineData("scan.attribution_limit_reached", "The scan reached the limit of 100,000 links between applications and results, so the rest are listed as unattributed.")]
+    [InlineData("scan.project_unreadable", "A project file could not be read, so the project could not be classified.")]
+    [InlineData("scan.project_reference_missing", "A project refers to a project file that is not in the workspace, so the reference was ignored.")]
+    public void A_diagnostic_about_a_project_is_a_warning_with_fixed_text(string code, string message)
+    {
+        var diagnostic = ScanDiagnostics.Create(code, 0, "src/App/App.csproj");
+
+        Assert.Equal(("warning", "analyzer", message), (diagnostic.Severity, diagnostic.Source, diagnostic.Message));
+        Assert.Equal("src/App/App.csproj", diagnostic.Location?.FilePath);
+    }
+
+    [Theory]
     [InlineData("appsettings.json", "{ \"Url\": ", "scan.file_malformed", false)]
     [InlineData("web.config", "<configuration><appSettings>", "scan.file_malformed", false)]
     [InlineData("web.config", "<!DOCTYPE configuration><configuration/>", "scan.xml_dtd_rejected", true)]

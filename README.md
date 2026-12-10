@@ -2,7 +2,7 @@
 
 OutboundLens is a Visual Studio Code extension that shows which external dependencies (HTTP APIs, databases, messaging, caches, storage) each deployable .NET application in a repository talks to, with source evidence for every claim. Analysis runs locally; no repository data leaves the machine.
 
-**Status:** Feature 2, source discovery. **OutboundLens: Scan Workspace** lists the external destinations named in .NET configuration and the places in production C# code that refer to external systems, with secrets masked. The application graph is not implemented yet.
+**Status:** Feature 3, application attribution. **OutboundLens: Scan Workspace** finds the external destinations named in .NET configuration and production C# code, with secrets masked, and lists them under the applications they belong to. The graph view is not implemented yet.
 
 ## Quick start
 
@@ -22,6 +22,7 @@ Press **F5** (**Run OutboundLens**) in VS Code, then run **OutboundLens: Scan Wo
 
 - [Configuration discovery](docs/configuration-discovery.md): what is scanned, recognised and masked, and the limits
 - [Source discovery](docs/source-discovery.md): which C# patterns are recognised, what is left out, and the limitations
+- [Applications and their dependencies](docs/application-attribution.md): which projects are applications, which results belong to each, and the limitations
 - [Developer setup, commands and folder map](docs/development.md)
 - [Repository governance](docs/repository-governance.md): branch policy, required checks, review policy, provisioning
 - [Architecture decision records](docs/adr/), starting with [ADR 0001: analyzer packaging](docs/adr/0001-analyzer-packaging.md)

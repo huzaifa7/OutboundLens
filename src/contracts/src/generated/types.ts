@@ -23,7 +23,7 @@ export type Confidence = 'confirmed' | 'inferred' | 'unresolved';
  */
 export type WorkspacePath = string;
 /**
- * Provider names go in ExternalDependency.provider.
+ * What kind of external system a dependency is.
  *
  * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
  * via the `definition` "Category".
@@ -104,6 +104,26 @@ export interface ScanBatch {
    * @maxItems 100
    */
   diagnostics: Diagnostic[];
+  /**
+   * @maxItems 100
+   */
+  applications?: Application[];
+  /**
+   * @maxItems 100
+   */
+  reviewProjects?: ReviewProject[];
+  /**
+   * @maxItems 100
+   */
+  dependencies?: ExternalDependency[];
+  /**
+   * @maxItems 100
+   */
+  attributions?: Attribution[];
+  /**
+   * @maxItems 100
+   */
+  unassigned?: Unassigned[];
 }
 /**
  * One external value, or one unresolved reference, found in configuration.
@@ -224,6 +244,110 @@ export interface Diagnostic {
    */
   workspaceFolder?: number;
 }
+/**
+ * Graph node: a deployable application.
+ *
+ * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
+ * via the `definition` "Application".
+ */
+export interface Application {
+  id: string;
+  name: string;
+  kind: 'web' | 'azure-functions' | 'worker' | 'desktop' | 'console';
+  workspaceFolder: number;
+  projectPath: WorkspacePath;
+  /**
+   * The classification rule that decided it.
+   */
+  rule:
+    | 'app.functions'
+    | 'app.web_sdk'
+    | 'app.worker_sdk'
+    | 'app.windowed'
+    | 'app.desktop_ui'
+    | 'app.exe';
+}
+/**
+ * A project that could not be classified.
+ *
+ * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
+ * via the `definition` "ReviewProject".
+ */
+export interface ReviewProject {
+  id: string;
+  name: string;
+  workspaceFolder: number;
+  projectPath: WorkspacePath;
+  reason:
+    | 'unreadable'
+    | 'conditional_output_type'
+    | 'conditional_tool_setting'
+    | 'conditional_functions_setting'
+    | 'sdk_conflicts_with_output'
+    | 'legacy_web_project'
+    | 'output_type_not_read'
+    | 'unknown_project_type';
+}
+/**
+ * Graph node: an external dependency. What it shows comes from its first finding.
+ *
+ * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
+ * via the `definition` "ExternalDependency".
+ */
+export interface ExternalDependency {
+  id: string;
+  origin: 'configuration' | 'source';
+  category: Category;
+  unresolved: boolean;
+}
+/**
+ * The only edge: application → external dependency, as static evidence.
+ *
+ * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
+ * via the `definition` "Attribution".
+ */
+export interface Attribution {
+  applicationId: string;
+  dependencyId: string;
+  via: 'own' | 'included' | 'library';
+  /**
+   * The library project the evidence is in.
+   */
+  library?: string;
+  /**
+   * @minItems 1
+   * @maxItems 100
+   */
+  findingIds: [string, ...string[]];
+}
+/**
+ * Evidence of a dependency that no application can be shown to have.
+ *
+ * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
+ * via the `definition` "Unassigned".
+ */
+export interface Unassigned {
+  dependencyId: string;
+  status: 'shared' | 'unattributed';
+  reason:
+    | 'no_owning_project'
+    | 'several_projects_in_folder'
+    | 'library_not_referenced'
+    | 'library_shared'
+    | 'library_configuration'
+    | 'project_needs_review'
+    | 'tooling_project'
+    | 'attribution_limit';
+  /**
+   * The project concerned, when there is one.
+   */
+  project?: string;
+  /**
+   * @minItems 1
+   * @maxItems 100
+   */
+  findingIds: [string, ...string[]];
+}
 export interface HealthRequest {
   /**
    * MAJOR.MINOR protocol version (research R4).
@@ -312,6 +436,10 @@ export interface HealthResult {
  */
 export interface ScanSummary {
   state: 'complete' | 'partial';
+  /**
+   * Applications identified; only a workspace scan has it.
+   */
+  applicationCount?: number;
   configFilesFound: number;
   sourceFilesFound?: number;
   filesAnalysed: number;
@@ -343,85 +471,6 @@ export interface AnalyzerErrorData {
    * Items: MAJOR.MINOR protocol version (research R4).
    */
   supportedVersions?: string[];
-}
-/**
- * Graph node: a deployable application.
- *
- * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
- * via the `definition` "Application".
- */
-export interface Application {
-  id: string;
-  name: string;
-  kind: 'aspnetcore' | 'azure-functions' | 'worker' | 'console';
-  projectPath: WorkspacePath;
-  classification: 'confirmed' | 'ambiguous';
-  /**
-   * @minItems 1
-   */
-  evidence: [SourceEvidence, ...SourceEvidence[]];
-}
-/**
- * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
- * via the `definition` "SourceEvidence".
- */
-export interface SourceEvidence {
-  kind: 'configuration' | 'source' | 'project';
-  location: SourceLocation;
-  configKeyPath?: string;
-  symbolOrPattern?: string;
-  /**
-   * Only when reliably established.
-   */
-  containingType?: string;
-  /**
-   * Only when reliably established.
-   */
-  containingMember?: string;
-  /**
-   * Masked; never an unmasked credential.
-   */
-  maskedValue?: string;
-  /**
-   * The variable name only, never its value.
-   */
-  environmentVariableRef?: string;
-}
-/**
- * The only edge: application → external dependency.
- *
- * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
- * via the `definition` "Attribution".
- */
-export interface Attribution {
-  applicationId?: string;
-  dependencyId: string;
-  status: 'attributed' | 'shared' | 'unattributed' | 'ambiguous';
-  confidence: Confidence;
-  /**
-   * @minItems 1
-   */
-  evidence: [SourceEvidence, ...SourceEvidence[]];
-}
-/**
- * Graph node: an external dependency.
- *
- * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
- * via the `definition` "ExternalDependency".
- */
-export interface ExternalDependency {
-  id: string;
-  displayName: string;
-  category: Category;
-  provider?: string;
-  /**
-   * Normalised and masked; never a secret.
-   */
-  identity: string;
-  /**
-   * @minItems 1
-   */
-  evidence: [SourceEvidence, ...SourceEvidence[]];
 }
 export interface WebviewReady {
   /**
@@ -537,6 +586,11 @@ export interface ScanResultsPayload {
   reset: boolean;
   findings: ConfigurationFinding[];
   sourceFindings: SourceFinding[];
+  applications: Application[];
+  reviewProjects: ReviewProject[];
+  dependencies: ExternalDependency[];
+  attributions: Attribution[];
+  unassigned: Unassigned[];
   diagnostics: Diagnostic[];
   /**
    * @maxItems 50

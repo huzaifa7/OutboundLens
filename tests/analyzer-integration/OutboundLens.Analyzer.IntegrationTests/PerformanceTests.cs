@@ -134,3 +134,81 @@ public sealed class SourcePerformanceTests : IDisposable
         Assert.True(timer.Elapsed < TimeSpan.FromSeconds(2), $"took {timer.Elapsed}");
     }
 }
+
+/// <summary>Feature 3 SC-007: attribution over a large workspace, and cancelling it.</summary>
+public sealed class AttributionPerformanceTests : IDisposable
+{
+    private const int Projects = 100;
+    private const int FilesPerProject = 19;
+    private const int SharedFiles = 100;
+
+    private readonly string _root = Directory.CreateTempSubdirectory("outboundlens-").FullName;
+
+    public AttributionPerformanceTests()
+    {
+        var shared = Directory.CreateDirectory(Path.Combine(_root, "Shared")).FullName;
+        for (var i = 0; i < SharedFiles; i++)
+        {
+            File.WriteAllText(Path.Combine(shared, $"Shared{i}.cs"), Client($"Shared{i}", $"https://shared{i}.invalid/"));
+        }
+
+        for (var p = 0; p < Projects; p++)
+        {
+            var directory = Directory.CreateDirectory(Path.Combine(_root, $"App{p}")).FullName;
+            File.WriteAllText(
+                Path.Combine(directory, $"App{p}.csproj"),
+                """<Project Sdk="Microsoft.NET.Sdk.Web"><ItemGroup><Compile Include="../Shared/**/*.cs" /></ItemGroup></Project>""");
+            for (var f = 0; f < FilesPerProject; f++)
+            {
+                File.WriteAllText(Path.Combine(directory, $"Client{f}.cs"), Client($"Client{f}", $"https://app{p}-{f}.invalid/"));
+            }
+        }
+    }
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    private static string Client(string name, string url) => $$"""
+        using System.Net.Http;
+
+        public sealed class {{name}}
+        {
+            private readonly HttpClient _client = new();
+
+            public void Call() => _client.GetAsync("{{url}}");
+        }
+        """;
+
+    [Fact]
+    public void A_hundred_projects_and_two_thousand_files_are_attributed_in_under_60_seconds()
+    {
+        var timer = Stopwatch.StartNew();
+
+        var scan = ScanRunner.Run([_root], timeoutMs: 120_000, method: ScanRunner.WorkspaceMethod);
+
+        Assert.True(timer.Elapsed < TimeSpan.FromSeconds(60), $"took {timer.Elapsed}");
+        TestContext.Current.TestOutputHelper?.WriteLine($"[SC-007] {Projects} projects in {timer.Elapsed}");
+        Assert.Equal(Projects, scan.Applications.Count);
+        // Each application has its own files and every shared one.
+        Assert.Equal(Projects * (FilesPerProject + SharedFiles), scan.Attributions.Sum(a => a["findingIds"]!.AsArray().Count));
+        Assert.Equal("complete", (string?)scan.Summary["state"]);
+    }
+
+    [Fact]
+    public void Killing_a_scan_during_attribution_ends_it_within_2_seconds()
+    {
+        using var process = ScanRunner.Start([_root], method: ScanRunner.WorkspaceMethod);
+        string? line;
+        do
+        {
+            line = process.StandardOutput.ReadLine();
+        }
+        while (line is not null && !line.Contains("\"applications\":[", StringComparison.Ordinal));
+
+        Assert.NotNull(line);
+        var timer = Stopwatch.StartNew();
+        process.Kill(entireProcessTree: true);
+
+        Assert.True(process.WaitForExit(2_000), "the analyzer was still running");
+        Assert.True(timer.Elapsed < TimeSpan.FromSeconds(2), $"took {timer.Elapsed}");
+    }
+}

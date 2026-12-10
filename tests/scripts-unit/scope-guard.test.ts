@@ -10,6 +10,7 @@ import { root } from './lib/workflows.ts';
  */
 
 const SOURCE_PROJECT = 'src/analyzer/src/OutboundLens.Analyzer.Source';
+const ATTRIBUTION_PROJECT = 'src/analyzer/src/OutboundLens.Analyzer.Attribution';
 
 function files(dir: string, accept: (name: string) => boolean): string[] {
   const out: string[] = [];
@@ -66,6 +67,14 @@ describe('scope guard', () => {
     expect(analyzerSourcesMatching(forbidden).filter((p) => p.startsWith(SOURCE_PROJECT))).toEqual(
       [],
     );
+  });
+
+  it('never builds, evaluates or runs repository code in attribution (F3 FR-008)', () => {
+    const forbidden =
+      /(CodeAnalysis|Assembly\.Load\w*|AssemblyLoadContext|Microsoft\.Build|MSBuildWorkspace|ProcessStartInfo|Process\.Start)/;
+    expect(
+      analyzerSourcesMatching(forbidden).filter((p) => p.startsWith(ATTRIBUTION_PROJECT)),
+    ).toEqual([]);
   });
 
   it('ignores literals and comments, but not code, when looking for banned APIs', () => {

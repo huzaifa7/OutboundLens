@@ -9,6 +9,7 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="OutboundLens.Analyzer.Source" />
+    <InternalsVisibleTo Include="OutboundLens.Analyzer.Attribution" />
     <InternalsVisibleTo Include="OutboundLens.Analyzer.UnitTests" />
   </ItemGroup>
 </Project>

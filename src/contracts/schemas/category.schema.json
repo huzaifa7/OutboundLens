@@ -4,5 +4,5 @@
   "title": "Category",
   "type": "string",
   "enum": ["http-api", "database", "messaging", "cache", "storage", "other"],
-  "description": "Provider names go in ExternalDependency.provider."
+  "description": "What kind of external system a dependency is."
 }

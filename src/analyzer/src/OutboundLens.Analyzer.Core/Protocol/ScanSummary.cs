@@ -5,6 +5,10 @@ public sealed record ScanSummary : AnalyzerResult
 {
     public required string State { get; init; }
 
+    /// <summary>Applications identified; only a workspace scan has it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? ApplicationCount { get; init; }
+
     public required int ConfigFilesFound { get; init; }
 
     /// <summary>Production source files found; only a workspace scan has it.</summary>

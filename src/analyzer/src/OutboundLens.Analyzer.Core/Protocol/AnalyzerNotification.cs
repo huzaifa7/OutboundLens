@@ -26,7 +26,7 @@ public sealed record ScanProgress
     public required int FindingsSoFar { get; init; }
 }
 
-/// <summary>Configuration findings, source findings and diagnostics, at most 100 of each.</summary>
+/// <summary>Findings, diagnostics and attribution records, at most 100 of each.</summary>
 public sealed record ScanBatch
 {
     public const int MaxItems = 100;
@@ -37,4 +37,19 @@ public sealed record ScanBatch
     public IReadOnlyList<SourceFinding>? SourceFindings { get; init; }
 
     public required IReadOnlyList<Diagnostic> Diagnostics { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Application>? Applications { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ReviewProject>? ReviewProjects { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ExternalDependency>? Dependencies { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<AttributionRecord>? Attributions { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Unassigned>? Unassigned { get; init; }
 }

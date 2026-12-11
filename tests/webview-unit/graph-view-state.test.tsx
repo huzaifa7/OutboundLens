@@ -1,11 +1,11 @@
-import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { validateWebviewMessage } from '@outboundlens/contracts';
 import { installFlowStubs } from './flow-stubs.ts';
 import { button, DB, LOOSE, node, RESULTS, saves, showGraph, wrapper } from './graph-fixture.ts';
+import { inspector, noInspector } from './inspector-fixture.ts';
 import { summary } from './view-fixtures.ts';
 
-const selection = (): HTMLElement | null => screen.queryByRole('region', { name: 'Selection' });
 const viewport = (): string =>
   document.querySelector<HTMLElement>('.react-flow__viewport')?.style.transform ?? '';
 const GONE = '9'.repeat(32);
@@ -28,7 +28,7 @@ describe('what the graph remembers', () => {
       viewport: { x: 10, y: 20, zoom: 0.8 },
     });
 
-    expect(selection()?.textContent).toContain('beta.invalid');
+    expect(inspector().textContent).toContain('beta.invalid');
     expect((wrapper(DB) as HTMLElement).style.transform).toContain('900px');
     expect(viewport()).toContain('translate(10px,20px) scale(0.8)');
     expect(saves(app)).toEqual([]);
@@ -50,7 +50,7 @@ describe('what the graph remembers', () => {
       true,
     );
 
-    fireEvent.click(button('Clear selection'));
+    fireEvent.click(button('Close'));
 
     expect(saves(app).at(-1)).toEqual({ view: 'graph', moved: [] });
   });
@@ -101,7 +101,7 @@ describe('what the graph remembers', () => {
       moved: [{ id: DB, x: 900, y: 300 }],
       viewport: { x: 10, y: 20, zoom: 0.8 },
     });
-    expect(selection()).toBeNull();
+    expect(noInspector()).toBe(true);
     expect(viewport()).toContain('scale(0.8)');
   });
 
@@ -126,13 +126,13 @@ describe('what the graph remembers', () => {
 
     act(() => {
       app.vscode.deliver({
-        protocolVersion: '1.5',
+        protocolVersion: '1.6',
         type: 'host/graphView',
         payload: { view: 'graph', moved: [] },
       });
     });
 
-    expect(selection()).toBeNull();
+    expect(noInspector()).toBe(true);
     expect(saves(app)).toHaveLength(1);
   });
 });

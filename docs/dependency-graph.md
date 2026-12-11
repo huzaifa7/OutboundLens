@@ -37,7 +37,7 @@ Lines only join an application to a dependency. A line that passes behind a node
 | Zoom                  | Scroll               | `+` and `-`, or **Zoom in** and **Zoom out** |
 | See the whole graph   |                      | `0`, or **Fit to view**                      |
 
-Selecting a node highlights it, its lines and the nodes they reach, and fades the rest. A bar under the graph says what is selected, and for an application how many dependencies it has. **Show in list** opens the list at that item, where you can see every piece of evidence and open it in the editor.
+Selecting a node highlights it, its lines and the nodes they reach, and fades the rest. Selecting a dependency opens the [inspector](dependency-inspector.md), with every piece of evidence for it and links that open each in the editor. Selecting an application shows a bar under the graph saying how many dependencies it has. In both, **Show in list** opens the list at that item.
 
 **Reset view** clears the selection and shows the whole graph, leaving nodes where you put them. **Re-arrange** also puts every node back in its automatic place.
 
@@ -45,7 +45,7 @@ The graph opens with names readable, so a large one does not all fit: drag to se
 
 ## What is remembered
 
-While VS Code is open, the panel remembers which view you were using, the selection, where you moved nodes and how far you had zoomed, even if you close the panel. A new scan keeps these for everything it finds again. Nothing is saved to disk, and all of it is forgotten when VS Code closes or the workspace has no folder.
+While VS Code is open, the panel remembers which view you were using, the selection, where you moved nodes, how far you had zoomed and how far down the inspector you were, even if you close the panel. A new scan keeps these for everything it finds again. Nothing is saved to disk, and all of it is forgotten when VS Code closes or the workspace has no folder.
 
 ## While scanning
 

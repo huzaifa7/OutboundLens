@@ -50,6 +50,11 @@ const handle = (type: 'source' | 'target') => ({
 const APPLICATION_HANDLES = [handle('source')];
 const DEPENDENCY_HANDLES = [handle('target')];
 
+interface Size {
+  width: number;
+  height: number;
+}
+
 const nodeIdOf = (target: EventTarget): string | undefined =>
   (target as Element).closest('.react-flow__node')?.getAttribute('data-id') ?? undefined;
 
@@ -173,6 +178,49 @@ export function GraphCanvas({
     const dy = off(position.y * zoom + y, NODE_HEIGHT * zoom, box.height);
     if (dx !== 0 || dy !== 0) actions.pan(dx, dy);
   };
+
+  /**
+   * The inspector takes room from the graph. If that would hide the selected node, the graph moves
+   * by the least that shows it. It is not the user's own move, so it is not remembered.
+   */
+  const keepSelectedInView = (before: Size, after: Size): void => {
+    const position = selected === undefined ? undefined : positions.get(selected);
+    if (!position) return;
+    const { x, y, zoom } = flow.getViewport();
+    const left = position.x * zoom + x;
+    const top = position.y * zoom + y;
+    const width = NODE_WIDTH * zoom;
+    const height = NODE_HEIGHT * zoom;
+    const inside = (start: number, size: number, room: number): boolean =>
+      start >= 0 && start + size <= room;
+    if (!inside(left, width, before.width) || !inside(top, height, before.height)) return;
+    // Never so far that the start of the node leaves the other side.
+    const over = (start: number, size: number, room: number): number =>
+      start + size > room ? Math.min(start, start + size - room + NUDGE) : 0;
+    const dx = over(left, width, after.width);
+    const dy = over(top, height, after.height);
+    if (dx !== 0 || dy !== 0) void flow.setViewport({ x: x - dx, y: y - dy, zoom });
+  };
+  const keepRef = useRef(keepSelectedInView);
+  useEffect(() => {
+    keepRef.current = keepSelectedInView;
+  });
+  useEffect(() => {
+    const box = canvas.current;
+    if (!box) return;
+    let before: Size = { width: box.offsetWidth, height: box.offsetHeight };
+    const observer = new ResizeObserver(() => {
+      const after = { width: box.offsetWidth, height: box.offsetHeight };
+      if (after.width < before.width || after.height < before.height) {
+        keepRef.current(before, after);
+      }
+      before = after;
+    });
+    observer.observe(box);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
   const choose = (id: string | undefined): void => {
     if (id !== state.selectedId) onChange((now) => select(now, id));

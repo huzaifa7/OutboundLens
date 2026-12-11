@@ -15,6 +15,7 @@ import type {
 import type { ScanHandlers, ScanOutcome } from '../analyzer/analyzer-client.ts';
 import { analyzerDiagnostic } from '../analyzer/diagnostics.ts';
 import type { Logger } from '../logging/logger.ts';
+import { FileFingerprints, type FileFingerprint } from './file-fingerprints.ts';
 
 /** The most folders one scan request can carry (analyzer-request.schema.json). */
 const MAX_FOLDERS = 50;
@@ -41,6 +42,16 @@ export interface ScanControllerDeps {
   onDiagnostic?: (diagnostic: Diagnostic) => void;
   /** Opens the progress notification; `cancel` is its Cancel button. */
   showProgress?: (cancel: () => void) => ScanNotification;
+  /** Where one scan's file fingerprints are collected; replaced in tests. */
+  fingerprints?: (startedAt: number) => Pick<FileFingerprints, 'add' | 'of'>;
+}
+
+/** A held finding, with what is needed to open its files. None of it goes to the Webview. */
+export interface HeldFinding {
+  finding: ConfigurationFinding | SourceFinding;
+  folderPath: string;
+  /** The fingerprint taken of one of the finding's files when it was scanned. */
+  fingerprint(filePath: string): Promise<FileFingerprint | undefined>;
 }
 
 export interface ScanListener {
@@ -74,9 +85,15 @@ interface Results {
   folderNames: string[];
   /** Where each scanned folder is, to open a file a result points at. Never leaves the host. */
   folderPaths: string[];
+  /** How the files of the evidence were when they were scanned. Never leaves the host. */
+  fingerprints: Pick<FileFingerprints, 'add' | 'of'>;
 }
 
-const noResults = (folders: readonly ScanFolder[]): Results => ({
+const noResults = (
+  folders: readonly ScanFolder[],
+  fingerprints: Results['fingerprints'],
+): Results => ({
+  fingerprints,
   findings: [],
   sourceFindings: [],
   attribution: noAttribution(),
@@ -97,7 +114,7 @@ export class ScanController {
   private readonly listeners = new Set<ScanListener>();
   private current: ScanStatusPayload = { state: 'idle' };
   /** What the Webview shows. */
-  private held = noResults([]);
+  private held: Results;
   /** What the running scan has found, while earlier results are still held. */
   private incoming: Results | undefined;
   /** The held results are older than the latest scan. */
@@ -106,6 +123,16 @@ export class ScanController {
 
   constructor(deps: ScanControllerDeps) {
     this.deps = deps;
+    this.held = this.noResults([]);
+  }
+
+  /** Empty results for a scan of these folders that starts now. */
+  private noResults(folders: readonly ScanFolder[]): Results {
+    const startedAt = Date.now();
+    return noResults(
+      folders,
+      this.deps.fingerprints?.(startedAt) ?? new FileFingerprints(startedAt),
+    );
   }
 
   status(): ScanStatusPayload {
@@ -129,16 +156,19 @@ export class ScanController {
     };
   }
 
-  /** A held source reference and the folder it was found in. */
-  sourceFinding(
-    workspaceFolder: number,
-    findingId: string,
-  ): { finding: SourceFinding; folderPath: string } | undefined {
-    const finding = this.held.sourceFindings.find(
-      (f) => f.workspaceFolder === workspaceFolder && f.id === findingId,
-    );
-    const folderPath = this.held.folderPaths[workspaceFolder];
-    return finding && folderPath !== undefined ? { finding, folderPath } : undefined;
+  /** A held configuration or source finding and the folder it was found in. */
+  finding(workspaceFolder: number, findingId: string): HeldFinding | undefined {
+    const { findings, sourceFindings, folderPaths, fingerprints } = this.held;
+    const named = (f: ConfigurationFinding | SourceFinding): boolean =>
+      f.workspaceFolder === workspaceFolder && f.id === findingId;
+    const finding = sourceFindings.find(named) ?? findings.find(named);
+    const folderPath = folderPaths[workspaceFolder];
+    if (!finding || folderPath === undefined) return undefined;
+    return {
+      finding,
+      folderPath,
+      fingerprint: (filePath) => fingerprints.of(workspaceFolder, filePath),
+    };
   }
 
   subscribe(listener: ScanListener): () => void {
@@ -156,7 +186,7 @@ export class ScanController {
     }
     const folders = this.deps.workspaceFolders().slice(0, MAX_FOLDERS);
     if (folders.length === 0) {
-      this.held = noResults([]);
+      this.held = this.noResults([]);
       this.earlier = false;
       this.publishStatus({ state: 'no_workspace' });
       this.publishResults(this.results());
@@ -165,8 +195,8 @@ export class ScanController {
 
     const { applications, dependencies } = this.held.attribution;
     this.earlier = applications.length + dependencies.length > 0;
-    this.incoming = this.earlier ? noResults(folders) : undefined;
-    if (!this.earlier) this.held = noResults(folders);
+    this.incoming = this.earlier ? this.noResults(folders) : undefined;
+    if (!this.earlier) this.held = this.noResults(folders);
 
     const abort = new AbortController();
     this.publishStatus({ state: 'running' });
@@ -248,6 +278,7 @@ export class ScanController {
       unassigned: batch.unassigned ?? [],
     };
     const target = this.incoming ?? this.held;
+    this.fingerprint(target, [...findings, ...sourceFindings]);
     target.findings.push(...findings);
     target.sourceFindings.push(...sourceFindings);
     target.attribution.applications.push(...added.applications);
@@ -265,6 +296,20 @@ export class ScanController {
       diagnostics,
       folderNames: [...target.folderNames],
     });
+  }
+
+  /** Notes how each file with evidence is now, as close to when it was read as can be. */
+  private fingerprint(target: Results, findings: (ConfigurationFinding | SourceFinding)[]): void {
+    for (const finding of findings) {
+      const folderPath = target.folderPaths[finding.workspaceFolder];
+      if (folderPath === undefined) continue;
+      const add = (filePath: string): void => {
+        target.fingerprints.add(folderPath, finding.workspaceFolder, filePath);
+      };
+      add(finding.location.filePath);
+      const declaredAt = 'patternId' in finding ? finding.declaredAt : undefined;
+      if (declaredAt) add(declaredAt.filePath);
+    }
   }
 
   private publishStatus(payload: ScanStatusPayload): void {

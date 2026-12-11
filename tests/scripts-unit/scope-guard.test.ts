@@ -107,7 +107,10 @@ describe('scope guard', () => {
     ]);
   });
 
-  it('gives the extension host and the Webview no file system access', () => {
+  /** The one exception: the host compares evidence files with what was scanned (ADR 0007). */
+  const EVIDENCE_FILES = 'src/extension/src/scan/file-fingerprints.ts';
+
+  it('gives the extension host and the Webview no file system access, but for one file', () => {
     const sources = [
       ...files(join(root, 'src/extension/src'), (n) => /\.tsx?$/.test(n)),
       ...files(join(root, 'src/webview/src'), (n) => /\.tsx?$/.test(n)),
@@ -115,7 +118,16 @@ describe('scope guard', () => {
     expect(sources.length).toBeGreaterThan(0);
     const forbidden = /workspace\.fs\b|workspace\.findFiles\b|['"](node:)?fs(\/promises)?['"]/;
     const offenders = sources.filter((p) => forbidden.test(readFileSync(p, 'utf8')));
-    expect(offenders.map((p) => relative(root, p))).toEqual([]);
+    expect(offenders.map((p) => relative(root, p).replaceAll('\\', '/'))).toEqual([EVIDENCE_FILES]);
+  });
+
+  it('lets that file read and never change anything', () => {
+    const source = readFileSync(join(root, EVIDENCE_FILES), 'utf8');
+    const imports = [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]node:fs[^'"]*['"]/g)];
+    const names = imports.flatMap((m) => (m[1] ?? '').split(',').map((name) => name.trim()));
+    expect(names.sort()).toEqual(['readFile', 'realpath', 'stat']);
+    // No other way in: no default, namespace or dynamic import of the file system.
+    expect(source.match(/node:fs/g)).toHaveLength(imports.length);
   });
 
   it('never reads environment variables in the analyzer (FR-013)', () => {

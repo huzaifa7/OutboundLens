@@ -1,0 +1,10 @@
+{
+  "protocolVersion": "1.6",
+  "type": "webview/openSource",
+  "payload": {
+    "workspaceFolder": 0,
+    "findingId": "0123456789abcdef0123456789abcdef",
+    "target": "use",
+    "keepFocus": "yes"
+  }
+}

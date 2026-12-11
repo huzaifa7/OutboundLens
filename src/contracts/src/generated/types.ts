@@ -593,6 +593,14 @@ export interface OpenSourcePayload {
   workspaceFolder: number;
   findingId: string;
   target: 'use' | 'declaration';
+  /**
+   * Where the file opens: where files normally do (the default), or beside OutboundLens.
+   */
+  placement?: 'same' | 'beside';
+  /**
+   * Show the file without moving into it. False if absent.
+   */
+  keepFocus?: boolean;
 }
 export interface HostScanStatus {
   /**
@@ -630,6 +638,10 @@ export interface GraphViewPayload {
    * @maxItems 5000
    */
   moved: MovedNode[];
+  /**
+   * How far down the inspector of the selected dependency is scrolled, in pixels.
+   */
+  inspectorScroll?: number;
   viewport?: GraphViewport;
 }
 export interface MovedNode {

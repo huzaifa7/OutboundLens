@@ -10,7 +10,9 @@ import { GraphViewStore } from './panel/graph-view-store.ts';
 import { HostSession } from './panel/host-session.ts';
 import { MessageRouter } from './panel/message-router.ts';
 import { OutboundLensPanel } from './panel/panel.ts';
-import { createSourceOpener } from './scan/open-source.ts';
+import { editorColumn } from './scan/editor-column.ts';
+import { changedSince, realPath } from './scan/file-fingerprints.ts';
+import { createSourceOpener, type ShowOptions } from './scan/open-source.ts';
 import { ScanController, type ScanNotification } from './scan/scan-controller.ts';
 import type { OutboundLensTestApi } from './test-api.ts';
 
@@ -86,6 +88,46 @@ function showScanProgress(cancel: () => void): ScanNotification {
   };
 }
 
+/** Shows a file with the cursor at a position, both numbers counting from zero. */
+function createEditorShower() {
+  /** The column the inspector last opened a file in, which it uses again. */
+  let besideColumn: vscode.ViewColumn | undefined;
+  return async (
+    document: vscode.TextDocument,
+    line: number,
+    column: number,
+    { beside, keepFocus }: ShowOptions,
+  ): Promise<void> => {
+    const cursor = new vscode.Position(line, column);
+    const options: vscode.TextDocumentShowOptions = {
+      selection: new vscode.Range(cursor, cursor),
+      preserveFocus: keepFocus,
+    };
+    if (beside) {
+      const chosen = editorColumn(
+        vscode.window.tabGroups.all.map((group) => group.viewColumn),
+        OutboundLensPanel.column(),
+        besideColumn,
+      );
+      options.viewColumn = chosen === 'beside' ? vscode.ViewColumn.Beside : chosen;
+      options.preview = true;
+    }
+    const editor = await vscode.window.showTextDocument(document, options);
+    if (beside) besideColumn = editor.viewColumn;
+  };
+}
+
+/** A notification that may offer to scan again. Settles when it is dismissed. */
+async function notify(
+  show: (message: string, ...buttons: string[]) => Thenable<string | undefined>,
+  message: string,
+  scanAgain: (() => void) | undefined,
+): Promise<void> {
+  const button = 'Scan again';
+  const chosen = await show(`OutboundLens: ${message}`, ...(scanAgain ? [button] : []));
+  if (chosen === button) scanAgain?.();
+}
+
 export function activate(context: vscode.ExtensionContext): OutboundLensTestApi {
   const channel = vscode.window.createOutputChannel('OutboundLens', { log: true });
   context.subscriptions.push(channel);
@@ -134,15 +176,29 @@ export function activate(context: vscode.ExtensionContext): OutboundLensTestApi 
     results: scan,
     editor: {
       openTextDocument: (path) => vscode.workspace.openTextDocument(vscode.Uri.file(path)),
-      showTextDocument: (document, line, column) => {
-        const cursor = new vscode.Position(line, column);
-        return vscode.window.showTextDocument(document, {
-          selection: new vscode.Range(cursor, cursor),
-        });
-      },
+      showTextDocument: createEditorShower(),
     },
-    showError: (message) => {
-      void vscode.window.showErrorMessage(`OutboundLens: ${message}`);
+    realPath,
+    fileChanged: changedSince,
+    showError: (message, scanAgain) => {
+      void notify(
+        (text, ...buttons) => vscode.window.showErrorMessage(text, ...buttons),
+        message,
+        scanAgain,
+      );
+    },
+    showWarning: (message, scanAgain) => {
+      void notify(
+        (text, ...buttons) => vscode.window.showWarningMessage(text, ...buttons),
+        message,
+        scanAgain,
+      );
+    },
+    scan: {
+      isRunning: () => scan.status().state === 'running',
+      start: () => {
+        void scan.start();
+      },
     },
     logger,
   });

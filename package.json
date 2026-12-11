@@ -34,7 +34,7 @@
     "build:analyzer": "dotnet publish src/analyzer/src/OutboundLens.Analyzer/OutboundLens.Analyzer.csproj -c Release -o src/extension/dist/analyzer -p:RestoreLockedMode=true",
     "test:analyzer-unit": "dotnet test --project tests/analyzer-unit/OutboundLens.Analyzer.UnitTests/OutboundLens.Analyzer.UnitTests.csproj",
     "test:analyzer-integration": "npm run build:analyzer && dotnet test --project tests/analyzer-integration/OutboundLens.Analyzer.IntegrationTests/OutboundLens.Analyzer.IntegrationTests.csproj",
-    "test:extension-integration": "npm run build && node tests/build-editor-tests.mjs && vscode-test --label extension-integration",
+    "test:extension-integration": "npm run build && node tests/build-editor-tests.mjs && vscode-test --label extension-integration && vscode-test --label extension-navigation",
     "test:extension-e2e": "npm run build && node tests/build-editor-tests.mjs && vscode-test --label extension-e2e",
     "build:extension": "npm run build --workspace=src/extension",
     "build:webview": "npm run build --workspace=src/webview",

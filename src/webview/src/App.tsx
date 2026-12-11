@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PROTOCOL_VERSION, type OpenSourcePayload } from '@outboundlens/contracts';
 import type { Bridge } from './bridge.ts';
 import { organise } from './results/organise.ts';
 import { describeGraph } from './graph/describe.ts';
 import type { GraphFocus } from './graph/GraphCanvas.tsx';
 import { GraphView } from './graph/GraphView.tsx';
+import { inspect } from './graph/inspect.ts';
+import { holdInspectorFocus } from './graph/inspector-focus.ts';
 import { panelState } from './graph/panel-state.ts';
 import { INITIAL_VIEW, pruned, type ViewState } from './graph/view-state.ts';
 import { ResultsList } from './results/ResultsList.tsx';
@@ -51,6 +53,7 @@ export function App({ bridge }: { bridge: Bridge }) {
   const listButton = useRef<HTMLButtonElement>(null);
   const scanButton = useRef<HTMLButtonElement>(null);
   const viewSwitch = useRef<HTMLDivElement>(null);
+  const returnFocus = useRef<() => void>(undefined);
 
   /** Shows a change to the view, and has the extension remember it. */
   const changeView = useCallback(
@@ -90,6 +93,7 @@ export function App({ bridge }: { bridge: Bridge }) {
       }
       if (message.type === 'host/scanResults') {
         const { payload } = message;
+        returnFocus.current ??= holdInspectorFocus();
         setScan((view) => withResults(view, payload));
         return;
       }
@@ -139,6 +143,7 @@ export function App({ bridge }: { bridge: Bridge }) {
   const progress = progressText(scan);
 
   const { applications, dependencies, attributions, unassigned, findings, sourceFindings } = scan;
+  const { diagnostics, folderNames } = scan;
   const graph = useMemo(
     () =>
       describeGraph({
@@ -151,6 +156,40 @@ export function App({ bridge }: { bridge: Bridge }) {
       }),
     [applications, dependencies, attributions, unassigned, findings, sourceFindings],
   );
+  const { selectedId } = graphView;
+  const inspection = useMemo(
+    () =>
+      selectedId === undefined
+        ? undefined
+        : inspect(
+            {
+              applications,
+              dependencies,
+              attributions,
+              unassigned,
+              findings,
+              sourceFindings,
+              diagnostics,
+              folderNames,
+            },
+            selectedId,
+          ),
+    [
+      selectedId,
+      applications,
+      dependencies,
+      attributions,
+      unassigned,
+      findings,
+      sourceFindings,
+      diagnostics,
+      folderNames,
+    ],
+  );
+  useLayoutEffect(() => {
+    returnFocus.current?.();
+    returnFocus.current = undefined;
+  }, [scan]);
   const finished = scan.status.state === 'complete' || scan.status.state === 'partial';
   const ungrouped = useMemo(
     () =>
@@ -278,12 +317,14 @@ export function App({ bridge }: { bridge: Bridge }) {
       {view === 'graph' ? (
         <GraphView
           graph={graph}
+          inspection={inspection}
           panel={panel}
           status={scan.status}
           actions={panelActions}
           state={graphView}
           onChange={changeView}
           onShowInList={showInList}
+          onOpen={openSource}
           focusRef={graphFocus}
           initialFocus={leftOn}
         />

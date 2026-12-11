@@ -16,9 +16,18 @@ const within = (value: number): number => Math.min(FURTHEST, Math.max(-FURTHEST,
 
 export function select(state: ViewState, id: string | undefined): ViewState {
   const next = { ...state };
+  // How far the inspector was scrolled belongs to what was selected.
+  if (id !== state.selectedId) delete next.inspectorScroll;
   if (id === undefined) delete next.selectedId;
   else next.selectedId = id;
   return next;
+}
+
+/** Remembers how far the inspector of a dependency is scrolled, while it is still selected. */
+export function scrolledTo(state: ViewState, id: string, scroll: number): ViewState {
+  const inspectorScroll = Math.min(FURTHEST, Math.max(0, Math.round(scroll)));
+  if (state.selectedId !== id || state.inspectorScroll === inspectorScroll) return state;
+  return { ...state, inspectorScroll };
 }
 
 /** Without a viewport, the whole graph is fitted to view. */

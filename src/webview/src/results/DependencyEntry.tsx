@@ -3,29 +3,10 @@ import type {
   OpenSourcePayload,
   SourceFinding,
 } from '@outboundlens/contracts';
+import { configurationReferenceText, sourceReferenceText } from './evidence-text.ts';
 import type { DependencyItem, Evidence } from './organise.ts';
 import { UNASSIGNED_REASON_TEXT } from './reasons.ts';
 import { CATEGORY_TEXT, KIND_TEXT, MATCHED_TEXT, PRODUCT_TEXT, STATUS_TEXT } from './text.ts';
-
-type ConfigurationReference = NonNullable<ConfigurationFinding['references']>[number];
-
-const REFERENCE_TEXT: Record<ConfigurationReference['type'], string> = {
-  environment_variable: 'environment variable',
-  placeholder: 'placeholder',
-  secret_store: 'secret store',
-};
-
-/** "environment variable API_URL", or only the type when the analyzer withheld the name. */
-function configurationReferenceText({ type, name }: ConfigurationReference): string {
-  return name === undefined ? REFERENCE_TEXT[type] : `${REFERENCE_TEXT[type]} ${name}`;
-}
-
-/** Where an unresolved destination comes from, with the name only when the analyzer gave one. */
-function sourceReferenceText({ type, name }: NonNullable<SourceFinding['reference']>): string {
-  if (type === 'expression') return 'a value set elsewhere in the code';
-  const kind = type === 'configuration_key' ? 'configuration key' : 'environment variable';
-  return name === undefined ? kind : `${kind} ${name}`;
-}
 
 /** Asks the host to show a reference's code. Only ids are sent; the host knows where they are. */
 export type OpenSource = (request: OpenSourcePayload) => void;
@@ -80,18 +61,29 @@ function ConfigurationEvidence({
   finding,
   folderName,
   shownValue,
+  onOpen,
 }: {
   finding: ConfigurationFinding;
   folderName: string | undefined;
   /** The value in the heading, which is not repeated. */
   shownValue: string;
+  onOpen: OpenSource;
 }) {
   const { filePath, line } = finding.location;
   const place = line === undefined ? filePath : `${filePath}:${String(line)}`;
   return (
     <>
       <div className="finding-source">
-        {folderName === undefined ? place : `${folderName} › ${place}`}
+        <button
+          type="button"
+          className="link-button"
+          onClick={() => {
+            const { workspaceFolder, id } = finding;
+            onOpen({ workspaceFolder, findingId: id, target: 'use' });
+          }}
+        >
+          {folderName === undefined ? place : `${folderName} › ${place}`}
+        </button>
         <span> · {finding.configKeyPath}</span>
       </div>
       {finding.maskedValue !== shownValue && (
@@ -140,6 +132,7 @@ function EvidenceRow({
           finding={evidence.finding}
           folderName={folderName}
           shownValue={shownValue}
+          onOpen={onOpen}
         />
       )}
       {evidence.matched && evidence.origin === 'source' && (

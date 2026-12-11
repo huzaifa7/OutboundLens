@@ -93,7 +93,20 @@ function setup(folders: ScanFolder[] = [{ name: 'shop', path: '/work/shop' }]) {
   const results: ScanResultsPayload[] = [];
   const onDiagnostic = vi.fn();
   const notifications: Notification[] = [];
+  /** For each scan's results, the files it was asked to fingerprint. */
+  const fingerprinted: string[][] = [];
   const controller = new ScanController({
+    fingerprints: () => {
+      const files: string[] = [];
+      const set = fingerprinted.push(files);
+      return {
+        add: (folderPath, workspaceFolder, filePath) => {
+          files.push(`${folderPath}|${String(workspaceFolder)}|${filePath}`);
+        },
+        of: (_, filePath) =>
+          Promise.resolve({ hash: `${String(set)}:${filePath}`, modifiedDuringScan: false }),
+      };
+    },
     analyzer: {
       scan: (paths, handlers, signal) =>
         new Promise<ScanOutcome>((finish) => {
@@ -132,7 +145,17 @@ function setup(folders: ScanFolder[] = [{ name: 'shop', path: '/work/shop' }]) {
     if (!found) throw new Error('no scan was started');
     return found;
   };
-  return { controller, runs, run, statuses, results, onDiagnostic, folders, notifications };
+  return {
+    controller,
+    runs,
+    run,
+    statuses,
+    results,
+    onDiagnostic,
+    folders,
+    notifications,
+    fingerprinted,
+  };
 }
 
 describe('ScanController', () => {
@@ -231,18 +254,56 @@ describe('ScanController', () => {
     });
   });
 
-  it('finds a held source reference together with the folder it was found in', () => {
+  it.each([
+    ['source reference', sourceFinding(1)],
+    ['configuration entry', finding(1)],
+  ])('finds a held %s together with the folder it was found in', (_, held) => {
     const { controller, run } = setup();
     void controller.start();
-    const held = sourceFinding(1);
-    run().handlers.batch({ findings: [], sourceFindings: [held], diagnostics: [] });
+    run().handlers.batch({
+      findings: 'configKeyPath' in held ? [held] : [],
+      sourceFindings: 'patternId' in held ? [held] : [],
+      diagnostics: [],
+    });
 
-    expect(controller.sourceFinding(0, held.id)).toEqual({
+    expect(controller.finding(0, held.id)).toMatchObject({
       finding: held,
       folderPath: '/work/shop',
     });
-    expect(controller.sourceFinding(1, held.id)).toBeUndefined();
-    expect(controller.sourceFinding(0, 'f'.repeat(32))).toBeUndefined();
+    expect(controller.finding(1, held.id)).toBeUndefined();
+    expect(controller.finding(0, 'f'.repeat(32))).toBeUndefined();
+  });
+
+  it('fingerprints the files of evidence as each batch arrives', async () => {
+    const { controller, run, fingerprinted } = setup();
+    void controller.start();
+    const declared = { filePath: 'Urls.cs', line: 3, column: 9 };
+
+    run().handlers.batch({
+      findings: [finding(1)],
+      sourceFindings: [{ ...sourceFinding(1), declaredAt: declared }],
+      diagnostics: [],
+    });
+
+    expect(fingerprinted.at(-1)).toEqual([
+      '/work/shop|0|appsettings.json',
+      '/work/shop|0|Orders.cs',
+      '/work/shop|0|Urls.cs',
+    ]);
+    expect(await controller.finding(0, finding(1).id)?.fingerprint('appsettings.json')).toEqual(
+      expect.objectContaining({ modifiedDuringScan: false }),
+    );
+  });
+
+  it('never sends a fingerprint to the Webview', () => {
+    const { controller, run, results } = setup();
+    void controller.start();
+
+    run().handlers.batch({ findings: [finding(1)], diagnostics: [] });
+
+    expect(JSON.stringify([results, controller.results()])).not.toMatch(
+      /hash|modifiedDuringScan|work\/shop/,
+    );
   });
 
   it('publishes progress and each batch, then the final state', async () => {
@@ -590,14 +651,31 @@ describe('ScanController while scanning again (Feature 5, FR-028)', () => {
     const done = controller.start();
 
     expect(controller.results().folderNames).toEqual(['shop']);
-    expect(controller.sourceFinding(0, sourceFinding(1).id)?.folderPath).toBe('/work/shop');
+    expect(controller.finding(0, sourceFinding(1).id)?.folderPath).toBe('/work/shop');
 
     run(1).handlers.batch(grouped(2));
     run(1).finish({ kind: 'completed', summary });
     await done;
 
     expect(controller.results().folderNames).toEqual(['billing']);
-    expect(controller.sourceFinding(0, sourceFinding(2).id)?.folderPath).toBe('/work/billing');
+    expect(controller.finding(0, sourceFinding(2).id)?.folderPath).toBe('/work/billing');
+  });
+
+  it('keeps the earlier results with their own fingerprints until the new ones replace them', async () => {
+    const { controller, run } = await scannedOnce();
+    const hash = async (): Promise<string | undefined> =>
+      (await controller.finding(0, sourceFinding(1).id)?.fingerprint('Orders.cs'))?.hash;
+    const first = await hash();
+
+    const done = controller.start();
+    run(1).handlers.batch(grouped(2));
+
+    expect(await hash()).toBe(first);
+
+    run(1).finish({ kind: 'completed', summary });
+    await done;
+
+    expect(await hash()).not.toBe(first);
   });
 
   it('forgets everything when no folder is open', async () => {

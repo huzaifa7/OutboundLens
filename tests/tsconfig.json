@@ -12,6 +12,7 @@
   },
   "include": [
     "extension-integration/**/*.ts",
+    "extension-navigation/**/*.ts",
     "extension-e2e/**/*.ts",
     "editor-support/**/*.ts",
     "../src/extension/src/**/*.ts"

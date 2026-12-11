@@ -433,6 +433,15 @@
             "target": {
               "type": "string",
               "enum": ["use", "declaration"]
+            },
+            "placement": {
+              "type": "string",
+              "enum": ["same", "beside"],
+              "description": "Where the file opens: where files normally do (the default), or beside OutboundLens."
+            },
+            "keepFocus": {
+              "type": "boolean",
+              "description": "Show the file without moving into it. False if absent."
             }
           }
         }
@@ -518,6 +527,12 @@
               }
             }
           }
+        },
+        "inspectorScroll": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "How far down the inspector of the selected dependency is scrolled, in pixels."
         },
         "viewport": {
           "title": "GraphViewport",

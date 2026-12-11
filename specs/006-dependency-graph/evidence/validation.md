@@ -81,3 +81,12 @@ Checked in a browser at 1282×780 with the generated graph of 10 applications an
 | --- | --- |
 | The panel scrolls to the graph when results arrive (FR-037) | Scrolled as far as the page allows; the toolbar, the whole graph area and the legend were in view |
 | The selection bar counts an application's dependencies (FR-036) | “8 dependencies”, with 8 lines highlighted; the bar was in view without scrolling |
+
+## SC-003 at the smaller size (2026-12-11)
+
+SC-003 was reduced from 10 applications and 50 dependencies, which the maintainer judged extreme, to 3 and 30. Both runs below were done by Claude from screenshots, at 1282×780; they are not the maintainer's check (T048).
+
+| Graph | Dependencies of the selected application | Off screen at first | All named after |
+| --- | --- | --- | --- |
+| 10 applications, 50 dependencies | 9 | 2 | 16.8 s |
+| 3 applications, 30 dependencies | 12 | 0 | 6.6 s |

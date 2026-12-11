@@ -14,7 +14,7 @@ import {
   WORKER,
   wrapper,
 } from './graph-fixture.ts';
-import { setting } from './view-fixtures.ts';
+import { noInspector } from './inspector-fixture.ts';
 
 const press = (key: string, modifiers: { shiftKey?: boolean; ctrlKey?: boolean } = {}): void => {
   const target = document.activeElement;
@@ -68,19 +68,6 @@ describe('moving around the graph', () => {
     expect([faded(DB), faded(LOOSE)]).toEqual([true, true]);
   });
 
-  it('says what is selected, without showing the evidence', () => {
-    showGraph();
-
-    fireEvent.click(node(DB));
-
-    const bar = selection()?.textContent ?? '';
-    expect(bar).toContain('beta.invalid');
-    expect(bar).toContain('Database · SQL Server');
-    expect(bar).toContain('Confirmed');
-    expect(bar).not.toContain('appsettings.json');
-    expect(bar).not.toContain(setting().maskedValue);
-  });
-
   it.each([
     [API.id, '2 dependencies'],
     [WORKER.id, '1 dependency'],
@@ -101,32 +88,27 @@ describe('moving around the graph', () => {
     expect(selection()?.textContent).toContain('No dependencies');
   });
 
-  it('says why a dependency has no application', () => {
+  it('clears the selection from the bar, the inspector, the background or Escape', () => {
     showGraph();
 
-    fireEvent.click(node(LOOSE));
-
-    expect(selection()?.textContent).toContain('Unattributed');
-    expect(selection()?.textContent).toContain('No project contains this file.');
-  });
-
-  it('clears the selection from the bar, the background or Escape', () => {
-    showGraph();
-
-    fireEvent.click(node(DB));
+    fireEvent.click(node(API.id));
     fireEvent.click(button('Clear selection'));
     expect(selection()).toBeNull();
     expect(faded(LOOSE)).toBe(false);
 
     fireEvent.click(node(DB));
+    fireEvent.click(button('Close'));
+    expect(noInspector()).toBe(true);
+
+    fireEvent.click(node(DB));
     fireEvent.click(document.querySelector('.react-flow__pane') ?? document.body);
-    expect(selection()).toBeNull();
+    expect(noInspector()).toBe(true);
 
     focus(DB);
     press('Enter');
-    expect(selection()).not.toBeNull();
+    expect(noInspector()).toBe(false);
     press('Escape');
-    expect(selection()).toBeNull();
+    expect(noInspector()).toBe(true);
   });
 
   it.each([
@@ -226,7 +208,7 @@ describe('moving around the graph', () => {
 
     fireEvent.click(button('Fit to view'));
 
-    expect(selection()).not.toBeNull();
+    expect(noInspector()).toBe(false);
     expect(position(DB)).toBe(moved);
     expect(saves(app).at(-1)).toMatchObject({ selectedId: DB, moved: [{ id: DB }] });
     expect(saves(app).at(-1)?.viewport).toBeUndefined();

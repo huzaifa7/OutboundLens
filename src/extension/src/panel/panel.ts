@@ -18,6 +18,11 @@ export class OutboundLensPanel {
     this.panel = panel;
   }
 
+  /** The editor column OutboundLens is in, if it is open and showing. */
+  static column(): vscode.ViewColumn | undefined {
+    return OutboundLensPanel.current?.panel.viewColumn;
+  }
+
   static show(
     extensionUri: vscode.Uri,
     session: HostSession,

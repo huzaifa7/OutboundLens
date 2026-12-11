@@ -1,5 +1,6 @@
 /**
- * Measures how quickly the graph appears and responds (Feature 5, SC-004 and SC-005; research R12).
+ * Measures how quickly the graph appears and responds (Feature 5, SC-004 and SC-005; research R12),
+ * and how quickly the inspector shows a dependency's evidence (Feature 6, SC-004 and SC-009).
  *
  * Serves the built Webview under the extension's own content security policy, sends it generated scan
  * results, and drives an installed Chromium-based browser over its debugging protocol. Run by hand
@@ -36,6 +37,8 @@ interface Size {
   applications: number;
   dependencies: number;
   lines: number;
+  /** How many pieces of evidence the first dependency has, if more than one. */
+  evidence?: number;
 }
 
 const SIZES: Size[] = [
@@ -43,6 +46,13 @@ const SIZES: Size[] = [
   { name: '1,000 dependencies', applications: 20, dependencies: 1000, lines: 1000 },
 ];
 const SHOWN: Size = { name: 'by eye', applications: 3, dependencies: 30, lines: 32 };
+const INSPECTED: Size[] = [100, 500].map((evidence) => ({
+  name: `inspector, ${String(evidence)} pieces of evidence`,
+  applications: 20,
+  dependencies: 180,
+  lines: 300,
+  evidence,
+}));
 
 const CATEGORIES = ['http-api', 'database', 'messaging', 'cache', 'storage', 'other'] as const;
 const NAMES = [
@@ -68,7 +78,7 @@ const id = (text: string): string => createHash('sha256').update(text).digest('h
 const word = (): string => NAMES[randomInt(NAMES.length)] ?? 'orders';
 
 /** Made-up scan results, in the shape the extension sends them. */
-function results({ applications, dependencies, lines }: Size) {
+function results({ applications, dependencies, lines, evidence = 1 }: Size) {
   const apps = Array.from({ length: applications }, (_, i) => ({
     id: id(`app ${String(i)}`),
     name: `${word()}-${i % 3 === 0 ? 'worker' : 'api'}-${String(i + 1)}`,
@@ -116,13 +126,38 @@ function results({ applications, dependencies, lines }: Size) {
     });
   };
   for (let i = 0; i < owned; i++) attribute(randomInt(applications), i);
-  while (attributions.length < lines) attribute(randomInt(applications), randomInt(owned));
+  // A dependency given extra evidence keeps one application, so each piece is listed once.
+  const from = evidence > 1 ? 1 : 0;
+  while (attributions.length < lines) {
+    attribute(randomInt(applications), from + randomInt(owned - from));
+  }
   const unassigned = deps.slice(owned).map((dependency, i) => ({
     dependencyId: dependency.id,
     status: i % 2 === 0 ? 'shared' : 'unattributed',
     reason: i % 2 === 0 ? 'library_shared' : 'no_owning_project',
     findingIds: [findings[owned + i]?.id ?? ''],
   }));
+  // More evidence for the first dependency: code, in records of up to 100 each.
+  const more = Array.from({ length: evidence - 1 }, (_, i) => ({
+    id: id(`more ${String(i)}`),
+    status: 'confirmed',
+    category: 'http-api',
+    literalType: 'web_address',
+    label: 'more.invalid',
+    maskedValue: 'https://example.invalid/',
+    patternId: 'http.baseAddress',
+    api: 'HttpClient.BaseAddress',
+    location: { filePath: `src/Clients/Client${String(i)}.cs`, line: i + 1, column: 9 },
+    workspaceFolder: 0,
+    containingType: `Client${String(i)}`,
+    containingMember: 'Configure',
+    isLocal: false,
+    isGitIgnored: false,
+  }));
+  const first = attributions.find((record) => record.dependencyId === deps[0]?.id);
+  for (let from = 0; first && from < more.length; from += 100) {
+    attributions.push({ ...first, findingIds: more.slice(from, from + 100).map((f) => f.id) });
+  }
   return {
     reset: true,
     applications: apps,
@@ -131,7 +166,7 @@ function results({ applications, dependencies, lines }: Size) {
     attributions,
     unassigned,
     findings,
-    sourceFindings: [],
+    sourceFindings: more,
     diagnostics: [],
     folderNames: ['generated'],
   };
@@ -233,7 +268,7 @@ function literal(value: unknown): string {
 /** Page code that hands the results to the Webview as the extension would. */
 function deliver(size: Size): string {
   const message = (type: string, payload: unknown): string =>
-    `window.postMessage(${literal({ protocolVersion: '1.5', type, payload })}, '*');`;
+    `window.postMessage(${literal({ protocolVersion: '1.6', type, payload })}, '*');`;
   return (
     message('host/scanResults', results(size)) +
     message('host/scanStatus', {
@@ -460,11 +495,10 @@ async function measure(browser: Browser, url: string, size: Size): Promise<void>
   await browser.run("document.querySelector('.graph-canvas').scrollIntoView()");
   await sleep(200);
 
-  const box = await browser.run<{ x: number; y: number; width: number; height: number }>(
-    "JSON.parse(JSON.stringify(document.querySelector('.graph-canvas').getBoundingClientRect()))",
-  );
-  // A point on the background, away from the nodes.
-  const empty = { x: box.x + box.width - 20, y: box.y + 20 };
+  const canvas = () =>
+    browser.run<{ x: number; y: number; width: number; height: number }>(
+      "JSON.parse(JSON.stringify(document.querySelector('.graph-canvas').getBoundingClientRect()))",
+    );
 
   const select: number[] = [];
   for (let i = 0; i < REPEATS; i++) {
@@ -491,6 +525,21 @@ async function measure(browser: Browser, url: string, size: Size): Promise<void>
     );
   }
 
+  // Selecting a dependency opens the inspector beside the graph, which makes the graph narrower.
+  await sleep(300);
+  const box = await canvas();
+  /** A point on the background, away from the nodes, with room to drag from. */
+  const background = () =>
+    browser.run<{ x: number; y: number }>(`(() => {
+      const r = document.querySelector('.graph-canvas').getBoundingClientRect();
+      for (let y = r.top + 20; y < r.bottom - 60; y += 10) {
+        for (let x = r.right - 20; x > r.left + 80; x -= 20) {
+          if (document.elementFromPoint(x, y)?.classList.contains('react-flow__pane')) return { x, y };
+        }
+      }
+      throw new Error('No empty background to drag');
+    })()`);
+
   const zoom: number[] = [];
   const pan: number[] = [];
   for (let i = 0; i < REPEATS; i++) {
@@ -505,6 +554,9 @@ async function measure(browser: Browser, url: string, size: Size): Promise<void>
         VIEWPORT,
       ),
     );
+    await sleep(200);
+    // Zooming moves the nodes, so look again.
+    const empty = await background();
     await mouse(browser, 'mousePressed', empty.x, empty.y);
     pan.push(
       await timed(
@@ -532,6 +584,51 @@ async function measure(browser: Browser, url: string, size: Size): Promise<void>
   console.log(`  dragging moves a node: ${dragged ? 'yes' : 'NO'}`);
   console.log(`  content security policy violations: ${String(violations.length)}`);
   if (violations.length > 0) console.log(`  ${[...new Set(violations)].join(', ')}`);
+}
+
+/** From clicking a dependency to the inspector having painted all of its evidence. */
+async function measureInspector(browser: Browser, url: string, size: Size): Promise<void> {
+  const evidence = size.evidence ?? 1;
+  await browser.send('Page.navigate', { url });
+  await sleep(500);
+  await browser.run(`${deliver(size)} true`);
+  await sleep(1500);
+  const node = `document.querySelector('.react-flow__node[data-id="${id('dependency 0')}"]')`;
+  const times: number[] = [];
+  for (let i = 0; i < REPEATS; i++) {
+    await browser.run(
+      "[...document.querySelectorAll('button')].find((b) => b.textContent === 'Fit to view').click()",
+    );
+    await sleep(500);
+    await browser.run("document.querySelector('.graph-canvas').scrollIntoView()");
+    await sleep(300);
+    const at = await browser.run<{ x: number; y: number }>(`(() => {
+      const r = ${node}.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    })()`);
+    const start = performance.now();
+    await mouse(browser, 'mousePressed', at.x, at.y);
+    await mouse(browser, 'mouseReleased', at.x, at.y);
+    await browser.run(`new Promise((done, fail) => {
+      const since = performance.now();
+      const check = () => {
+        const shown = document.querySelectorAll('.graph-inspector li[data-finding-id]').length;
+        if (shown === ${String(evidence)}) ${PAINTED}.then(() => done(true));
+        else if (performance.now() - since > 20000) fail(new Error('Shown: ' + shown));
+        else requestAnimationFrame(check);
+      };
+      check();
+    })`);
+    times.push(performance.now() - start);
+    await browser.run(
+      "[...document.querySelectorAll('.graph-inspector button')].find((b) => b.textContent === 'Close').click()",
+    );
+    await sleep(500);
+  }
+  console.log(`\n${size.name} (200 nodes)`);
+  console.log(`  shown         median ${ms(median(times))}, worst ${ms(worst(times))}`);
+  const violations = await browser.run<string[]>('window.__violations');
+  console.log(`  content security policy violations: ${String(violations.length)}`);
 }
 
 async function picture(browser: Browser, url: string, file: string): Promise<void> {
@@ -581,6 +678,7 @@ async function main(): Promise<void> {
         return;
       }
       for (const size of SIZES) await measure(browser, url, size);
+      for (const size of INSPECTED) await measureInspector(browser, url, size);
     } finally {
       await browser.close();
     }

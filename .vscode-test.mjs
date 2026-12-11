@@ -40,6 +40,13 @@ export default defineConfig([
   },
   {
     ...common,
+    // Opens files from a scan of the two reference fixtures together.
+    label: 'extension-navigation',
+    files: 'out/editor-tests/extension-navigation/**/*.test.cjs',
+    workspaceFolder: 'tests/extension-navigation/reference.code-workspace',
+  },
+  {
+    ...common,
     label: 'extension-e2e',
     files: 'out/editor-tests/extension-e2e/**/*.test.cjs',
     workspaceFolder: 'tests/fixtures/config-discovery',

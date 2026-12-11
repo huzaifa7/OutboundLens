@@ -21,6 +21,7 @@ Press **F5** (**Run OutboundLens**) in VS Code, then run **OutboundLens: Scan Wo
 ## Documentation
 
 - [The dependency graph](docs/dependency-graph.md): how to read it, what a line means, the controls and the limitations
+- [The dependency inspector](docs/dependency-inspector.md): all the evidence for a dependency, who has it, and opening it in the editor
 - [Configuration discovery](docs/configuration-discovery.md): what is scanned, recognised and masked, and the limits
 - [Source discovery](docs/source-discovery.md): which C# patterns are recognised, what is left out, and the limitations
 - [Applications and their dependencies](docs/application-attribution.md): which projects are applications, which results belong to each, and the limitations

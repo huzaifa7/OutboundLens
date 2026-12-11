@@ -212,7 +212,7 @@ describe('a dependency found in source code', () => {
 
     expect(opened(vscode)).toEqual([
       {
-        protocolVersion: '1.5',
+        protocolVersion: '1.6',
         type: 'webview/openSource',
         payload: { workspaceFolder: 0, findingId: source().id, target: 'use' },
       },
@@ -230,6 +230,41 @@ describe('a dependency found in source code', () => {
     await user.keyboard('{Enter}');
 
     expect(opened(vscode)).toMatchObject([{ payload: { target: 'use' } }]);
+  });
+
+  it('opens a configuration entry too, where files normally open', () => {
+    const { vscode } = shown(setting());
+
+    act(() => {
+      within(entry())
+        .getByRole('button', { name: 'src/Api/appsettings.json:7', hidden: true })
+        .click();
+    });
+
+    expect(opened(vscode)).toEqual([
+      {
+        protocolVersion: '1.6',
+        type: 'webview/openSource',
+        payload: { workspaceFolder: 0, findingId: setting().id, target: 'use' },
+      },
+    ]);
+  });
+
+  it('treats Space on an entry as on any button', async () => {
+    const user = userEvent.setup();
+    const { vscode } = shown(setting());
+    act(() => {
+      applications().querySelector('summary')?.click();
+    });
+
+    screen.getByRole('button', { name: 'src/Api/appsettings.json:7' }).focus();
+    await user.keyboard(' ');
+
+    expect(opened(vscode)).toEqual([
+      expect.objectContaining({
+        payload: { workspaceFolder: 0, findingId: setting().id, target: 'use' },
+      }),
+    ]);
   });
 
   it('offers the declaration when the value is written somewhere else', () => {

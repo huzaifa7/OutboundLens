@@ -148,7 +148,7 @@ describe('why there is no graph, or why it may be wrong', () => {
     expect(screen.getByText(EARLIER)).toBeTruthy();
     expect(button('Cancel')).toBeTruthy();
     fireEvent.click(node(DB));
-    expect(screen.getByRole('region', { name: 'Selection' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Dependency inspector' })).toBeTruthy();
   });
 
   it.each([

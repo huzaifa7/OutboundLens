@@ -1,0 +1,10 @@
+{
+  "protocolVersion": "1.6",
+  "type": "webview/saveGraphView",
+  "payload": {
+    "view": "graph",
+    "selectedId": "0123456789abcdef0123456789abcdef",
+    "moved": [],
+    "inspectorScroll": 240
+  }
+}

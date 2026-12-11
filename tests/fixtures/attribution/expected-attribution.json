@@ -152,6 +152,27 @@
       "file": "libs/Shop.Billing/appsettings.json",
       "value": "https://billing-settings.invalid/",
       "findingStatus": "confirmed"
+    },
+    {
+      "application": "Shop.Cli",
+      "via": "own",
+      "file": "src/Shop.Cli/FeedClient.cs",
+      "value": "https://feed.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "application": "Shop.Cli",
+      "via": "own",
+      "file": "src/Shop.Cli/Program.cs",
+      "value": "https://startup.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "application": "Shop.Cli",
+      "via": "own",
+      "file": "src/Shop.Cli/Program.cs",
+      "value": "https://warmup.invalid/",
+      "findingStatus": "confirmed"
     }
   ],
   "unassigned": [
@@ -236,6 +257,13 @@
       "reason": "no_owning_project",
       "file": "src/Shop.Admin/FSharp/ScriptsClient.cs",
       "value": "https://scripts.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "status": "unattributed",
+      "reason": "no_owning_project",
+      "file": "loose/LoosePayments.cs",
+      "value": "https://payments.invalid/",
       "findingStatus": "confirmed"
     }
   ],

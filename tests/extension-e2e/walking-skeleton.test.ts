@@ -67,7 +67,7 @@ describe('walking skeleton', () => {
     assert.ok(selectedId !== undefined);
     const saved = { view: 'graph', selectedId, moved: [{ id: selectedId, x: 40, y: 80 }] };
     const outcome = api.injectRawWebviewMessage({
-      protocolVersion: '1.5',
+      protocolVersion: '1.6',
       type: 'webview/saveGraphView',
       payload: saved,
     });
@@ -75,6 +75,45 @@ describe('walking skeleton', () => {
     assert.deepEqual(api.graphView(), saved);
     assert.ok(!JSON.stringify(api.graphView()).includes('OUTBOUNDLENS_CANARY'));
     await api.pingWebview();
+  });
+
+  it('inspects a dependency without a secret reaching the view state or log (F6, SC-007)', async () => {
+    const { dependencies, attributions, unassigned, findings } = api.scanResults();
+    // A dependency whose configuration holds a planted password.
+    const secret = findings.find((f) => f.maskedValue.includes('Password=***'));
+    assert.ok(secret);
+    const records = [...attributions, ...unassigned];
+    const inspected = dependencies.find((d) =>
+      records.some((r) => r.dependencyId === d.id && r.findingIds.includes(secret.id)),
+    );
+    assert.ok(inspected);
+
+    // What the inspector sends: the selection and its scroll, then each piece of evidence opened.
+    const send = (type: string, payload: unknown) =>
+      api.injectRawWebviewMessage({ protocolVersion: '1.6', type, payload });
+    const view = { view: 'graph', selectedId: inspected.id, inspectorScroll: 40, moved: [] };
+    assert.equal(send('webview/saveGraphView', view).accepted, true);
+    const opened = vscode.window.onDidChangeActiveTextEditor;
+    const shown = new Promise<void>((resolve) => {
+      const listener = opened((editor) => {
+        if (!editor) return;
+        listener.dispose();
+        resolve();
+      });
+    });
+    const open = send('webview/openSource', {
+      workspaceFolder: secret.workspaceFolder,
+      findingId: secret.id,
+      target: 'use',
+      placement: 'beside',
+      keepFocus: false,
+    });
+    assert.equal(open.accepted, true);
+    await shown;
+
+    assert.deepEqual(api.graphView(), view);
+    assert.ok(!JSON.stringify(api.graphView()).includes('OUTBOUNDLENS_CANARY'));
+    assert.ok(!api.logOutput().join('\n').includes('OUTBOUNDLENS_CANARY'));
   });
 
   it('rejects an unknown Webview message type', () => {

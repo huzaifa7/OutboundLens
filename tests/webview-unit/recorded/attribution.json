@@ -248,6 +248,26 @@
       "isGitIgnored": false
     },
     {
+      "id": "88272e04b6c2992229c3afc643698aac",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "payments.invalid",
+      "maskedValue": "https://payments.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "loose/LoosePayments.cs",
+        "line": 12,
+        "column": 32
+      },
+      "workspaceFolder": 0,
+      "containingType": "LoosePayments",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
       "id": "d9efcb19b2b8f4214972e9315ef4bdb8",
       "status": "confirmed",
       "category": "http-api",
@@ -410,6 +430,62 @@
         "type": "environment_variable",
         "name": "NOTIFY_URL"
       }
+    },
+    {
+      "id": "57fecb511bb7ddac97ea26116657469f",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "feed.invalid",
+      "maskedValue": "https://feed.invalid/",
+      "patternId": "http.baseAddress",
+      "api": "HttpClient.BaseAddress",
+      "location": {
+        "filePath": "src/Shop.Cli/FeedClient.cs",
+        "line": 8,
+        "column": 65
+      },
+      "workspaceFolder": 0,
+      "containingType": "FeedClient",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "8d217ce84b36d73cddbd9fcaa68282db",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "startup.invalid",
+      "maskedValue": "https://startup.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "src/Shop.Cli/Program.cs",
+        "line": 5,
+        "column": 23
+      },
+      "workspaceFolder": 0,
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "ed6e61e4c8365c4f6cc644858f87255d",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "warmup.invalid",
+      "maskedValue": "https://warmup.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "src/Shop.Cli/Program.cs",
+        "line": 10,
+        "column": 27
+      },
+      "workspaceFolder": 0,
+      "containingMember": "Warm",
+      "isLocal": false,
+      "isGitIgnored": false
     },
     {
       "id": "84328ffd7d34187cbe77eecba67124bd",
@@ -689,6 +765,21 @@
       "status": "unresolved"
     },
     {
+      "id": "d4932f6620ec526a2dd011d43b78c4ca",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "da2278f83910b054ed02a077677b2ee6",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "c8c0aee4b548729aa8fea0efaa407212",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
       "id": "b5965a056ac9f4e5ec133bbad00f5982",
       "category": "http-api",
       "status": "unresolved"
@@ -803,6 +894,30 @@
       ]
     },
     {
+      "applicationId": "d3035cb92c060b1c7b281cb8f678a132",
+      "dependencyId": "d4932f6620ec526a2dd011d43b78c4ca",
+      "via": "own",
+      "findingIds": [
+        "57fecb511bb7ddac97ea26116657469f"
+      ]
+    },
+    {
+      "applicationId": "d3035cb92c060b1c7b281cb8f678a132",
+      "dependencyId": "da2278f83910b054ed02a077677b2ee6",
+      "via": "own",
+      "findingIds": [
+        "8d217ce84b36d73cddbd9fcaa68282db"
+      ]
+    },
+    {
+      "applicationId": "d3035cb92c060b1c7b281cb8f678a132",
+      "dependencyId": "c8c0aee4b548729aa8fea0efaa407212",
+      "via": "own",
+      "findingIds": [
+        "ed6e61e4c8365c4f6cc644858f87255d"
+      ]
+    },
+    {
       "applicationId": "4ee40d6774dbec63bc074383becc9228",
       "dependencyId": "b5965a056ac9f4e5ec133bbad00f5982",
       "via": "own",
@@ -862,6 +977,14 @@
       "reason": "no_owning_project",
       "findingIds": [
         "b94eb4116013d53ca2508a2414911459"
+      ]
+    },
+    {
+      "dependencyId": "9ca7983f9cb6d593f8e2dde3d4cbc6bc",
+      "status": "unattributed",
+      "reason": "no_owning_project",
+      "findingIds": [
+        "88272e04b6c2992229c3afc643698aac"
       ]
     },
     {

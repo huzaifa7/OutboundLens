@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Delivered 2026-12-11 (main at `6b45838`; evidence in [`evidence/`](evidence/)). The by-hand timing check for SC-003 (task T048) is still open.
+**Status**: Delivered 2026-12-11 (main at `6b45838`; evidence in [`evidence/`](evidence/)). For SC-003 (task T048), the maintainer accepted a run by Claude in place of their own.
 
 **Input**: User description: "Feature 5 — Interactive dependency graph" (OutboundLens Product Requirements, Notion: https://app.notion.com/p/Feature-5-Interactive-dependency-graph-4308326088c28199ba0ee5b1588c8363)
 

@@ -90,3 +90,7 @@ SC-003 was reduced from 10 applications and 50 dependencies, which the maintaine
 | --- | --- | --- | --- |
 | 10 applications, 50 dependencies | 9 | 2 | 16.8 s |
 | 3 applications, 30 dependencies | 12 | 0 | 6.6 s |
+
+A further run was made at the maintainer's request after the change was merged, on `main` (`d78b26f`): `node scripts/measure-graph.ts --show`, using a copy of the script that also lets the browser be controlled. Claude selected `identity-api-3` and named all 5 of its dependencies, none missed or wrong, 5.7 s after the graph appeared. All 5 were on screen. **Within the 10 s limit.** An application with 5 dependencies is an easier case than the one with 12 above.
+
+The maintainer accepted this run in place of their own check, and T048 was marked done on that basis (2026-12-11). The attribution fixture was not tried by hand in VS Code.

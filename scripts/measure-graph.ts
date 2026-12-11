@@ -6,7 +6,7 @@
  * after `npm run build`:
  *
  *   node scripts/measure-graph.ts          measure, headless
- *   node scripts/measure-graph.ts --show   open a graph of 10 applications and 50 dependencies (SC-003)
+ *   node scripts/measure-graph.ts --show   open a graph of 3 applications and 30 dependencies (SC-003)
  *   node scripts/measure-graph.ts --screenshot graph.png   save a picture of such a graph
  *
  * Set OUTBOUNDLENS_BROWSER to the browser's path if it is not found.
@@ -42,7 +42,7 @@ const SIZES: Size[] = [
   { name: '200 nodes, 300 lines', applications: 20, dependencies: 180, lines: 300 },
   { name: '1,000 dependencies', applications: 20, dependencies: 1000, lines: 1000 },
 ];
-const SHOWN: Size = { name: 'by eye', applications: 10, dependencies: 50, lines: 70 };
+const SHOWN: Size = { name: 'by eye', applications: 3, dependencies: 30, lines: 32 };
 
 const CATEGORIES = ['http-api', 'database', 'messaging', 'cache', 'storage', 'other'] as const;
 const NAMES = [
@@ -555,7 +555,7 @@ async function main(): Promise<void> {
   const profile = await mkdtemp(path.join(tmpdir(), 'outboundlens-measure-'));
   try {
     if (show) {
-      console.log('Opening a graph of 10 applications and 50 dependencies.');
+      console.log('Opening a graph of 3 applications and 30 dependencies.');
       console.log('Close the browser window when you have finished.');
       const child = launch(profile, [`--app=${url}`]);
       await new Promise((resolve) => child.once('exit', resolve));

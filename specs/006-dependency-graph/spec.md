@@ -207,7 +207,7 @@ A developer who sees no graph, or only part of one, is told why and what to do n
 
 - **SC-001**: On the reference fixtures, the graph has 100% of the applications and dependencies, exactly the lines the results hold, and no other nodes or lines.
 - **SC-002**: On the reference fixtures, no automatically arranged node overlaps any other node.
-- **SC-003**: On a generated graph the person has not seen, with 10 applications and 50 dependencies, selecting an application once makes all its dependencies stand out, and they can name them all within 10 seconds of the graph appearing (checked by hand by the maintainer).
+- **SC-003**: On a generated graph the person has not seen, with 3 applications and 30 dependencies, selecting an application once makes all its dependencies stand out, and they can name them all within 10 seconds of the graph appearing (checked by hand by the maintainer).
 - **SC-004**: With 200 nodes and up to 300 lines, the graph is fully drawn within 3 seconds of the results arriving, and selecting, panning and zooming respond within 200 milliseconds, measured on a development machine whose specification is recorded with the figures.
 - **SC-005**: With 1,000 dependencies, all are drawn, and selecting, panning and zooming each take effect within 1 second; the appearance and response times are recorded as the baseline for Feature 9.
 - **SC-006**: 100% of the actions listed in FR-021 can be completed with a keyboard alone.

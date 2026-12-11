@@ -3,6 +3,7 @@ import type { ReviewProject } from '@outboundlens/contracts';
 import { DependencyList, type OpenSource } from './DependencyEntry.tsx';
 import type { Organised } from './organise.ts';
 import { APPLICATION_KIND_TEXT, APPLICATION_RULE_TEXT, REVIEW_REASON_TEXT } from './reasons.ts';
+import { MATCHED_NOTE } from './text.ts';
 
 type Applications = Organised['applications'];
 
@@ -55,6 +56,9 @@ export function ApplicationsView({
   onOpen: OpenSource;
 }) {
   const headingId = useId();
+  const anyMatched = applications.some(({ dependencies }) =>
+    dependencies.some((d) => d.evidence.some((e) => e.matched)),
+  );
   return (
     <section aria-labelledby={headingId}>
       <h2 id={headingId}>Applications ({applications.length})</h2>
@@ -66,6 +70,7 @@ export function ApplicationsView({
             A dependency listed under an application was found in its files or libraries. This does
             not show that the application calls it.
           </p>
+          {anyMatched && <p className="subtitle">{MATCHED_NOTE}</p>}
           <ul className="findings">
             {applications.map(({ application, dependencies }) => (
               <ApplicationEntry

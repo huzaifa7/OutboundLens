@@ -6,7 +6,7 @@ A result is a reference found in source code. It does not show that the code run
 
 ## Reading the results
 
-Results are shown [under the application they belong to](application-attribution.md). References to the same destination are shown once for each application, with every place that makes them. Open an entry and select a place to go to that line. If the address is written somewhere else, such as in a constant, **Declared at** takes you there.
+Results are shown [under the application they belong to](application-attribution.md). Code and settings that point at the same destination are [one dependency](dependency-classification.md), shown once for each application with every place. Open an entry and select a place to go to that line. If the address is written somewhere else, such as in a constant, **Declared at** takes you there.
 
 | Status     | Meaning                                                                                      |
 | ---------- | -------------------------------------------------------------------------------------------- |
@@ -14,7 +14,7 @@ Results are shown [under the application they belong to](application-attribution
 | Inferred   | The address is written in the code, but what uses it is not certain                          |
 | Unresolved | A client is clearly set up, but its address comes from configuration or somewhere at runtime |
 
-An unresolved entry names the configuration key or environment variable when the code names one. OutboundLens never reads its value.
+An unresolved reference names the configuration key or environment variable when the code names one, including every section it is read through. If the same application's settings files declare that key, the reference is listed with the declaration and marked [Matched by setting name](dependency-classification.md#matched-by-setting-name). OutboundLens never reads an environment variable's value.
 
 An address counts as written in the code when it is a literal where it is used, a constant, a `readonly` field set only where it is declared, or a local variable assigned once. A literal host with variable parts shows them as `<***>`. Values are not followed through methods, parameters or properties.
 
@@ -75,9 +75,8 @@ Addresses are masked inside the analyzer, by the same rules as [configuration va
 - Values are not followed through methods, parameters, or fields assigned while the program runs.
 - Code inside `#if` blocks for a symbol is skipped, since no symbols are defined. The `#else` branch is read.
 - Project files are read, not evaluated: conditions and property expansion are ignored, and so are wildcards when deciding which code to read.
-- Destinations that differ only in a masked part, such as two webhook tokens on one host, are shown as one entry.
+- Destinations that differ only in a masked part, such as two webhook tokens on one host, are shown as one dependency.
 - A test helper that is outside test projects and test folders, and declares no tests, is read as production code.
 - Code written specifically to exhaust the C# parser, for example by hiding brackets from the nesting check, can make a scan fail.
-- Results are not assigned to applications, and not yet combined with configuration results.
 
 The exact rules are in [source-discovery-rules.md](../specs/003-source-code-discovery/contracts/source-discovery-rules.md).

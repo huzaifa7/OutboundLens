@@ -34,6 +34,9 @@ public sealed partial class SecretLeakTests
             .ToDictionary(name => name, name => $"{Canary}_VALUE_OF_{name}"),
         method: ScanRunner.WorkspaceMethod));
 
+    private static readonly Lazy<ScanRunner.Scan> _classificationScan = new(() =>
+        ScanRunner.Run([ScanRunner.ClassificationFixtureRoot], method: ScanRunner.WorkspaceMethod));
+
     [GeneratedRegex("OUTBOUNDLENS_CANARY[A-Za-z0-9_]*")]
     private static partial Regex PlantedCanary();
 
@@ -44,8 +47,10 @@ public sealed partial class SecretLeakTests
         Directory.EnumerateFiles(ScanRunner.SourceFixtureRoot, "*.cs", SearchOption.AllDirectories);
 
     /// <summary>Every canary written into the fixture, so a new one is checked without editing this test.</summary>
-    private static IEnumerable<string> Planted() =>
-        Directory.EnumerateFiles(ScanRunner.FixtureRoot, "*", SearchOption.AllDirectories)
+    private static IEnumerable<string> Planted() => PlantedIn(ScanRunner.FixtureRoot);
+
+    private static IEnumerable<string> PlantedIn(string root) =>
+        Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
             .SelectMany(file => PlantedCanary().Matches(File.ReadAllText(file)).Select(m => m.Value))
             .Distinct();
 
@@ -97,6 +102,21 @@ public sealed partial class SecretLeakTests
         var scan = _sourceScan.Value;
 
         Assert.Contains(scan.SourceFindings, f => (string?)f["location"]!["filePath"] == "Secrets/PlantedSecrets.cs");
+        Assert.DoesNotContain(Canary, scan.Stdout, StringComparison.OrdinalIgnoreCase);
+        Assert.NotEmpty(scan.Stderr);
+        Assert.DoesNotContain(Canary, scan.Stderr, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Feature 4: grouping findings, and matching code to settings, shows nothing that was hidden.</summary>
+    [Fact]
+    public void No_canary_appears_in_grouped_or_matched_results()
+    {
+        string[] places = ["QUERY", "MATCHED", "GROUPED", "USERINFO", "MATCHED_URL", "CACHE", "SIGNATURE", "SOURCE_QUERY", "BUS_KEY", "FRAGMENT"];
+        Assert.Superset(places.Select(p => $"{Canary}_{p}").ToHashSet(), PlantedIn(ScanRunner.ClassificationFixtureRoot).ToHashSet());
+        var scan = _classificationScan.Value;
+
+        Assert.NotEmpty(scan.Dependencies);
+        Assert.Contains(scan.Attributions, a => a["matchedBySettingName"] is not null);
         Assert.DoesNotContain(Canary, scan.Stdout, StringComparison.OrdinalIgnoreCase);
         Assert.NotEmpty(scan.Stderr);
         Assert.DoesNotContain(Canary, scan.Stderr, StringComparison.OrdinalIgnoreCase);

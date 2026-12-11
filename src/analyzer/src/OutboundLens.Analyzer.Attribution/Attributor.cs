@@ -102,14 +102,16 @@ public sealed class Attributor : IAttributor
         foreach (var finding in findings.Configuration)
         {
             pulse.Beat();
-            relationships.Add(finding, scope => DependencyIdentity.Of(finding, scope));
+            relationships.Add(finding);
         }
 
         foreach (var finding in findings.Source)
         {
             pulse.Beat();
-            relationships.Add(finding, scope => DependencyIdentity.Of(finding, scope));
+            relationships.Add(finding);
         }
+
+        relationships.Arrange(pulse.Beat);
 
         if (relationships.LimitReached)
         {

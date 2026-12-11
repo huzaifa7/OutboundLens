@@ -25,9 +25,8 @@ export function attributionRecords(findingId: string) {
   };
   const dependency: ExternalDependency = {
     id: 'd'.repeat(32),
-    origin: 'configuration',
     category: 'other',
-    unresolved: false,
+    status: 'confirmed',
   };
   const attribution: Attribution = {
     applicationId: application.id,

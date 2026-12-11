@@ -33,6 +33,9 @@ internal sealed class AttributionHarness : IDisposable, IAttributionSink
 
     public string Root => _tree.Root;
 
+    /// <summary>Cancelled as soon as an application is sent, which is before anything is grouped.</summary>
+    public CancellationTokenSource? CancelOnApplication { get; set; }
+
     /// <summary>The attributor under test; replaced to change its limits.</summary>
     public Attributor Attributor { get; set; } = new();
 
@@ -73,26 +76,49 @@ internal sealed class AttributionHarness : IDisposable, IAttributionSink
     private string NextId() => (++_findings).ToString("x32", CultureInfo.InvariantCulture);
 
     /// <summary>A source finding in a file; returns its id.</summary>
+    /// <param name="unresolved">The name it reads its destination from, which makes it unresolved.</param>
     public string Source(string file, string url = "https://a.invalid/", string? unresolved = null, int folder = 0)
     {
+        var reference = unresolved is null ? null : new SourceReference { Type = "environment_variable", Name = unresolved };
+        return Code(file, unresolved is null ? url : null, reference, folder: folder);
+    }
+
+    /// <summary>Source code that reads its destination from a configuration key.</summary>
+    public string Reads(string file, string? key, string category = "http-api") =>
+        Code(file, null, new SourceReference { Type = "configuration_key", Name = key }, category);
+
+    /// <summary>A source finding, resolved if it states a value and otherwise as its reference says.</summary>
+    public string Code(
+        string file,
+        string? value,
+        SourceReference? reference = null,
+        string category = "http-api",
+        string? status = null,
+        string? type = "Client",
+        string? member = "Run",
+        string pattern = "http.request",
+        int folder = 0,
+        string literalType = "web_address",
+        string api = "HttpClient.GetAsync")
+    {
         var id = NextId();
-        var key = url.TrimEnd('/');
         _source.Add(new SourceFinding
         {
             Id = id,
-            GroupKey = unresolved is null ? Hash("group " + key) : Hash("group " + unresolved),
-            Status = unresolved is null ? "confirmed" : "unresolved",
-            Category = "http-api",
-            LiteralType = unresolved is null ? "web_address" : "none",
-            Label = unresolved ?? "a.invalid",
-            MaskedValue = unresolved is null ? url : string.Empty,
-            PatternId = "http.get",
-            Api = "HttpClient.GetAsync",
+            Status = status ?? (value is null ? "unresolved" : "confirmed"),
+            Category = category,
+            LiteralType = value is null ? "none" : literalType,
+            Label = reference?.Name ?? "a.invalid",
+            MaskedValue = value ?? string.Empty,
+            PatternId = pattern,
+            Api = api,
             Location = new SourceLocation { FilePath = file, Line = _findings, Column = 1 },
             WorkspaceFolder = folder,
+            ContainingType = type,
+            ContainingMember = member,
             IsLocal = false,
             IsGitIgnored = false,
-            Reference = unresolved is null ? null : new SourceReference { Type = "environment_variable", Name = unresolved },
+            Reference = reference,
         });
         return id;
     }
@@ -104,7 +130,8 @@ internal sealed class AttributionHarness : IDisposable, IAttributionSink
         string kind = "web_address",
         string status = "confirmed",
         IReadOnlyList<ConfigurationReference>? references = null,
-        int folder = 0)
+        int folder = 0,
+        string key = "A:B")
     {
         var id = NextId();
         _configuration.Add(new ConfigurationFinding
@@ -116,7 +143,7 @@ internal sealed class AttributionHarness : IDisposable, IAttributionSink
             MaskedValue = value,
             Location = new SourceLocation { FilePath = file, Line = _findings, Column = 1 },
             WorkspaceFolder = folder,
-            ConfigKeyPath = "A:B",
+            ConfigKeyPath = key,
             IsLocal = false,
             IsGitIgnored = false,
             References = references,
@@ -124,13 +151,13 @@ internal sealed class AttributionHarness : IDisposable, IAttributionSink
         return id;
     }
 
-    private static string Hash(string text) =>
-        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)).AsSpan(0, 16));
+    public ExternalDependency Dependency(string id) => Dependencies.Single(d => d.Id == id);
 
     public AttributionHarness Run()
     {
         var folders = Folders.Select(f => Path.Combine(_tree.Root, f)).ToList();
-        Complete = Attributor.Attribute(folders, new ScannedFindings(_configuration, _source), this, TestContext.Current.CancellationToken);
+        var cancellation = CancelOnApplication?.Token ?? TestContext.Current.CancellationToken;
+        Complete = Attributor.Attribute(folders, new ScannedFindings(_configuration, _source), this, cancellation);
         return this;
     }
 
@@ -167,6 +194,7 @@ internal sealed class AttributionHarness : IDisposable, IAttributionSink
     {
         Applications.Add(application);
         Sent.Add("application");
+        CancelOnApplication?.Cancel();
     }
 
     void IAttributionSink.Add(ReviewProject project)

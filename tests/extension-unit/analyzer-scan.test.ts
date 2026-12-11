@@ -36,7 +36,6 @@ const finding: ConfigurationFinding = {
 
 const sourceFinding: SourceFinding = {
   id: '1123456789abcdef0123456789abcdef',
-  groupKey: '1123456789abcdef0123456789abcdef',
   status: 'confirmed',
   category: 'http-api',
   literalType: 'web_address',
@@ -64,7 +63,7 @@ const summary: ScanSummary = {
 };
 
 const line = (body: object, id = ID): string =>
-  `${JSON.stringify({ protocolVersion: '1.3', id, ...body })}\n`;
+  `${JSON.stringify({ protocolVersion: '1.4', id, ...body })}\n`;
 
 const batchLine = line({ batch: { findings: [finding], diagnostics: [] } });
 const progressLine = line({ progress });
@@ -132,7 +131,7 @@ describe('AnalyzerClient.scan', () => {
 
     const request = JSON.parse(h.children[0]?.written.join('') ?? '') as AnalyzerRequest;
     expect(request).toEqual({
-      protocolVersion: '1.3',
+      protocolVersion: '1.4',
       id: ID,
       method: 'scanWorkspace',
       params: { workspaceFolders: [{ path: FOLDER }] },

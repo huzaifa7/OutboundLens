@@ -268,12 +268,11 @@ public sealed class ScanProtocolTests
         new(new HealthHandler("0.1.0", "10.0.0").Handle, onUnhandled: null, scanner, sourceScanner);
 
     private static string WorkspaceRequest(string @params) =>
-        $$"""{"protocolVersion":"1.3","id":"{{Id}}","method":"scanWorkspace","params":{{@params}}}""";
+        $$"""{"protocolVersion":"1.4","id":"{{Id}}","method":"scanWorkspace","params":{{@params}}}""";
 
     private static SourceFinding Source(int line, string maskedValue = "https://orders.invalid/") => new()
     {
         Id = "0123456789abcdef0123456789abcdef",
-        GroupKey = "fedcba9876543210fedcba9876543210",
         Status = "confirmed",
         Category = "http-api",
         LiteralType = "web_address",
@@ -475,7 +474,7 @@ public sealed class ScanProtocolTests
         Rule = "app.web_sdk",
     };
 
-    private static ExternalDependency Dependency(int n) => new() { Id = Hex(n), Origin = "source", Category = "http-api", Unresolved = false };
+    private static ExternalDependency Dependency(int n) => new() { Id = Hex(n), Category = "http-api", Status = "confirmed" };
 
     private static AttributionRecord Link(int n) => new() { ApplicationId = Hex(1), DependencyId = Hex(n), Via = "own", FindingIds = [Hex(n)] };
 

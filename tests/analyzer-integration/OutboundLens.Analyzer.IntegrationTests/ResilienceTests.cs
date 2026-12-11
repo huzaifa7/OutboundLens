@@ -75,6 +75,36 @@ public sealed class ResilienceTests : IDisposable
         Assert.Equal("partial", (string?)scan.Summary["state"]);
     }
 
+    /// <summary>
+    /// Spec FR-001: a scan stopped before grouping has sent its findings and no dependency, so the panel lists
+    /// them as not yet organised. It stops within 2 seconds.
+    /// </summary>
+    [Fact]
+    public void A_scan_stopped_before_grouping_has_sent_findings_and_no_dependency()
+    {
+        Add("App/App.csproj", """<Project Sdk="Microsoft.NET.Sdk.Web" />""");
+        for (var i = 0; i < 200; i++)
+        {
+            Add($"App/appsettings.{i}.json", Settings($"host{i}"));
+        }
+
+        // The same folder many times over, so the scan is still finding things when it is stopped.
+        using var process = ScanRunner.Start([.. Enumerable.Repeat(_root, 20)], method: ScanRunner.WorkspaceMethod);
+        var lines = new List<string>();
+        do
+        {
+            var line = process.StandardOutput.ReadLine();
+            Assert.NotNull(line);
+            lines.Add(line);
+        }
+        while (!lines[^1].Contains("\"findings\":[{", StringComparison.Ordinal));
+
+        process.Kill(entireProcessTree: true);
+
+        Assert.True(process.WaitForExit(2_000), "the analyzer was still running");
+        Assert.DoesNotContain(lines, line => line.Contains("\"dependencies\":[{", StringComparison.Ordinal));
+    }
+
     /// <summary>An exclusive lock on Windows; no read permission elsewhere (which would not stop root).</summary>
     private static FileStream? MakeUnreadable(string path)
     {

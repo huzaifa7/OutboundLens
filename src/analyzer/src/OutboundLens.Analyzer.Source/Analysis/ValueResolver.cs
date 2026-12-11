@@ -41,6 +41,8 @@ internal sealed class ValueResolver(TypeEstablisher types, Func<SyntaxTree, File
 
     private readonly Dictionary<(SyntaxTree, int), bool> _reassigned = [];
 
+    private readonly Dictionary<(SyntaxTree, int), Section> _sections = [];
+
     private sealed class State(CancellationToken cancellationToken)
     {
         public CancellationToken CancellationToken { get; } = cancellationToken;
@@ -51,6 +53,15 @@ internal sealed class ValueResolver(TypeEstablisher types, Func<SyntaxTree, File
     }
 
     private sealed record Value(string? Text, SourceReference? Reference, SyntaxNode? DeclaredAt = null);
+
+    /// <summary>What a configuration object holds: all of the configuration, or a section of it.</summary>
+    /// <param name="IsSection">Whether it was taken from a part of the configuration, or may have been.</param>
+    /// <param name="Path">The keys leading to it, empty at the root; null if they cannot be established.</param>
+    private sealed record Section(bool IsSection, string? Path);
+
+    private static readonly Section _root = new(false, string.Empty);
+
+    private static readonly Section _unknownSection = new(true, null);
 
     private static readonly SourceReference _expression = new() { Type = "expression" };
 
@@ -273,7 +284,7 @@ internal sealed class ValueResolver(TypeEstablisher types, Func<SyntaxTree, File
     private static bool IsSame(
         FileContext file,
         ExpressionSyntax target,
-        VariableDeclaratorSyntax declarator,
+        SyntaxNode declaration,
         string name,
         CancellationToken cancellationToken)
     {
@@ -287,7 +298,7 @@ internal sealed class ValueResolver(TypeEstablisher types, Func<SyntaxTree, File
         var info = file.Model.GetSymbolInfo(target, cancellationToken);
         return (info.Symbol is { } symbol ? [symbol] : info.CandidateSymbols.AsEnumerable())
             .SelectMany(s => s.DeclaringSyntaxReferences)
-            .Any(r => r.SyntaxTree == declarator.SyntaxTree && r.Span == declarator.Span);
+            .Any(r => r.SyntaxTree == declaration.SyntaxTree && r.Span == declaration.Span);
     }
 
     /// <summary>The configuration key or environment variable an expression reads, if it plainly reads one (FR-012).</summary>
@@ -301,12 +312,18 @@ internal sealed class ValueResolver(TypeEstablisher types, Func<SyntaxTree, File
 
             case ElementAccessExpressionSyntax { ArgumentList.Arguments: [var argument] } element
                 when IsConfiguration(file, element.Expression, state.CancellationToken):
-                return Key(SectionPath(file, element.Expression, state), Constant(file, argument.Expression, state));
+                return Key(SectionOf(file, element.Expression, state.CancellationToken), Constant(file, argument.Expression, state));
 
-            case MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Value", Expression: InvocationExpressionSyntax section }:
-                return Origin(file, section, state);
+            case MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Value" } value
+                when SectionCall(Unwrap(value.Expression)) is not null:
+                return Origin(file, value.Expression, state);
 
-            case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax member, ArgumentList.Arguments: [var first, ..] } invocation:
+            case MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Value" } value
+                when IsConfiguration(file, value.Expression, state.CancellationToken)
+                    && SectionOf(file, value.Expression, state.CancellationToken) is { IsSection: true } held:
+                return new SourceReference { Type = ConfigurationKey, Name = Allowed(held.Path) };
+
+            case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax member, ArgumentList.Arguments: [var first, ..] }:
                 var method = member.Name.Identifier.ValueText;
                 if (method == "GetEnvironmentVariable" && Names.Simple(member.Expression) == "Environment")
                 {
@@ -315,12 +332,14 @@ internal sealed class ValueResolver(TypeEstablisher types, Func<SyntaxTree, File
 
                 if (method == "GetConnectionString")
                 {
-                    return Key("ConnectionStrings", Constant(file, first.Expression, state));
+                    var source = SectionOf(file, member.Expression, state.CancellationToken);
+                    return Key(source with { Path = Combine(source.Path, "ConnectionStrings") }, Constant(file, first.Expression, state));
                 }
 
-                if (method is "GetValue" or "GetSection" && IsConfiguration(file, member.Expression, state.CancellationToken))
+                if (method is "GetValue" or "GetSection" or "GetRequiredSection"
+                    && IsConfiguration(file, member.Expression, state.CancellationToken))
                 {
-                    return Key(SectionPath(file, member.Expression, state), Constant(file, first.Expression, state));
+                    return Key(SectionOf(file, member.Expression, state.CancellationToken), Constant(file, first.Expression, state));
                 }
 
                 break;
@@ -329,31 +348,149 @@ internal sealed class ValueResolver(TypeEstablisher types, Func<SyntaxTree, File
         return _expression;
     }
 
-    private static SourceReference Key(string? section, string? key) =>
-        new() { Type = ConfigurationKey, Name = key is null ? null : Allowed(section is null ? key : $"{section}:{key}") };
+    /// <summary>A configuration key by its whole path, or without a name if any part of the path is unknown.</summary>
+    private static SourceReference Key(Section section, string? key) =>
+        new() { Type = ConfigurationKey, Name = Allowed(Combine(section.Path, key)) };
+
+    private static string? Combine(string? path, string? key) =>
+        path is null || key is null ? null : path.Length == 0 ? key : $"{path}:{key}";
 
     private static string? Allowed(string? name) => name is null ? null : ReferenceDetector.Allowed(name);
 
-    /// <summary>The key of <c>GetSection("…")</c> if that is what the receiver is.</summary>
-    private static string? SectionPath(FileContext file, ExpressionSyntax receiver, State state) =>
-        Unwrap(receiver) is InvocationExpressionSyntax
+    /// <summary>The parts of <c>x.GetSection("…")</c>, if that is what the expression is.</summary>
+    private static (ExpressionSyntax Of, ExpressionSyntax Key)? SectionCall(ExpressionSyntax expression) =>
+        expression is InvocationExpressionSyntax
         {
-            Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "GetSection" },
+            Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "GetSection" or "GetRequiredSection" } member,
             ArgumentList.Arguments: [var argument],
         }
-            ? Constant(file, argument.Expression, state)
+            ? (member.Expression, argument.Expression)
             : null;
+
+    /// <summary>Which part of the configuration the receiver holds (classification rules section 9).</summary>
+    private Section SectionOf(FileContext file, ExpressionSyntax receiver, CancellationToken cancellationToken, int depth = 0)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (depth > MaxDepth)
+        {
+            return _unknownSection;
+        }
+
+        receiver = Unwrap(receiver);
+        if (SectionCall(receiver) is { } call)
+        {
+            var source = SectionOf(file, call.Of, cancellationToken, depth + 1);
+            var key = file.Model.GetConstantValue(call.Key, cancellationToken) is { HasValue: true, Value: string text } ? text : null;
+            return new Section(true, Combine(source.Path, key));
+        }
+
+        // The old API names its connection strings apart from its other settings.
+        if (receiver is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ConnectionStrings" } strings
+            && Names.Simple(strings.Expression) is "ConfigurationManager" or "WebConfigurationManager")
+        {
+            return new Section(false, "ConnectionStrings");
+        }
+
+        if (receiver is IdentifierNameSyntax or MemberAccessExpressionSyntax)
+        {
+            var symbol = file.Model.GetSymbolInfo(receiver, cancellationToken).Symbol;
+            if (symbol is ILocalSymbol or IFieldSymbol or IParameterSymbol or IPropertySymbol
+                && symbol.DeclaringSyntaxReferences.FirstOrDefault() is { } reference)
+            {
+                return Declared(symbol, reference.GetSyntax(cancellationToken), depth, cancellationToken);
+            }
+
+            return IsSectionType(types.TypeOf(file, receiver, cancellationToken)?.Type) ? _unknownSection : _root;
+        }
+
+        return receiver is ElementAccessExpressionSyntax ? _unknownSection : _root;
+    }
+
+    /// <summary>
+    /// What a declared name holds. A section is followed only from a local or readonly field that is assigned
+    /// it once, where declared. Anything declared as the whole configuration, and never given a section, is
+    /// taken to be the root.
+    /// </summary>
+    private Section Declared(ISymbol symbol, SyntaxNode declaration, int depth, CancellationToken cancellationToken)
+    {
+        var key = (declaration.SyntaxTree, declaration.SpanStart);
+        if (_sections.TryGetValue(key, out var known))
+        {
+            return known;
+        }
+
+        // Until it is decided, a name that is defined in terms of itself has no path.
+        _sections[key] = _unknownSection;
+        return _sections[key] = Decide(symbol, declaration, depth, cancellationToken);
+    }
+
+    private Section Decide(ISymbol symbol, SyntaxNode declaration, int depth, CancellationToken cancellationToken)
+    {
+        if (contextOf(declaration.SyntaxTree) is not { } file)
+        {
+            return _unknownSection;
+        }
+
+        var initial = declaration switch
+        {
+            VariableDeclaratorSyntax variable => variable.Initializer?.Value,
+            PropertyDeclarationSyntax property => property.Initializer?.Value ?? property.ExpressionBody?.Expression,
+            _ => null,
+        };
+        var source = initial is null ? null : SectionOf(file, initial, cancellationToken, depth + 1);
+        if (source is { IsSection: true })
+        {
+            return declaration is VariableDeclaratorSyntax declarator
+                && symbol is ILocalSymbol or IFieldSymbol { IsReadOnly: true }
+                && !IsAssignedAgain(symbol, declarator, cancellationToken)
+                    ? source
+                    : _unknownSection;
+        }
+
+        var type = declaration switch
+        {
+            VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax variable } => variable.Type,
+            ParameterSyntax parameter => parameter.Type,
+            PropertyDeclarationSyntax property => property.Type,
+            _ => null,
+        };
+        return IsSectionType(type) || IsAssignedASection(symbol, declaration, depth, cancellationToken)
+            ? _unknownSection
+            : source ?? _root;
+    }
+
+    private static bool IsSectionType(TypeSyntax? type) =>
+        type is not null
+        && Names.Simple(type is NullableTypeSyntax nullable ? nullable.ElementType : type) == "IConfigurationSection";
+
+    private bool IsAssignedASection(ISymbol symbol, SyntaxNode declaration, int depth, CancellationToken cancellationToken)
+    {
+        // A member can be assigned in any part of its type; anything else only inside what declares it.
+        IEnumerable<SyntaxNode> scopes = symbol is IFieldSymbol or IPropertySymbol
+            ? symbol.ContainingType.DeclaringSyntaxReferences.Select(r => r.GetSyntax(cancellationToken))
+            : [(SyntaxNode?)declaration.Ancestors().FirstOrDefault(a => a is MemberDeclarationSyntax and not GlobalStatementSyntax)
+                ?? declaration.SyntaxTree.GetRoot(cancellationToken)];
+
+        return scopes.Any(scope => contextOf(scope.SyntaxTree) is { } file
+            && scope.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a =>
+                a.Parent is not InitializerExpressionSyntax
+                && IsSame(file, a.Left, declaration, symbol.Name, cancellationToken)
+                && SectionOf(file, a.Right, cancellationToken, depth + 1).IsSection));
+    }
 
     private static string? Constant(FileContext file, ExpressionSyntax expression, State state) =>
         file.Model.GetConstantValue(expression, state.CancellationToken) is { HasValue: true, Value: string text } ? text : null;
 
-    /// <summary>Whether the receiver reads configuration, judged by its name or stated type.</summary>
-    private bool IsConfiguration(FileContext file, ExpressionSyntax receiver, CancellationToken cancellationToken)
+    /// <summary>
+    /// Whether the receiver reads configuration, judged by its name or stated type, or by being a section taken
+    /// from something that does.
+    /// </summary>
+    private bool IsConfiguration(FileContext file, ExpressionSyntax receiver, CancellationToken cancellationToken, int depth = 0)
     {
         receiver = Unwrap(receiver);
-        if (receiver is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "GetSection" } section })
+        while (SectionCall(receiver) is { } call)
         {
-            receiver = section.Expression;
+            receiver = Unwrap(call.Of);
         }
 
         if (Names.Parts(receiver) is { } parts
@@ -362,7 +499,19 @@ internal sealed class ValueResolver(TypeEstablisher types, Func<SyntaxTree, File
             return true;
         }
 
-        return types.TypeOf(file, receiver, cancellationToken) is { } stated
-            && Names.Simple(stated.Type) is "IConfiguration" or "IConfigurationRoot" or "IConfigurationSection" or "ConfigurationManager";
+        if (types.TypeOf(file, receiver, cancellationToken) is { } stated
+            && Names.Simple(stated.Type) is "IConfiguration" or "IConfigurationRoot" or "IConfigurationSection" or "ConfigurationManager")
+        {
+            return true;
+        }
+
+        return depth < MaxDepth
+            && receiver is IdentifierNameSyntax or MemberAccessExpressionSyntax
+            && file.Model.GetSymbolInfo(receiver, cancellationToken).Symbol is ILocalSymbol or IFieldSymbol
+            && file.Model.GetSymbolInfo(receiver, cancellationToken).Symbol!.DeclaringSyntaxReferences.FirstOrDefault() is { } reference
+            && reference.GetSyntax(cancellationToken) is VariableDeclaratorSyntax { Initializer.Value: { } initial }
+            && SectionCall(Unwrap(initial)) is { } taken
+            && contextOf(reference.SyntaxTree) is { } declaring
+            && IsConfiguration(declaring, taken.Of, cancellationToken, depth + 1);
     }
 }

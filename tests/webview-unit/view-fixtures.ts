@@ -39,7 +39,6 @@ export const setting = (over: Partial<ConfigurationFinding> = {}): Configuration
 
 export const source = (over: Partial<SourceFinding> = {}): SourceFinding => ({
   id: '1123456789abcdef0123456789abcdef',
-  groupKey: '1123456789abcdef0123456789abcdef',
   status: 'confirmed',
   category: 'http-api',
   literalType: 'web_address',
@@ -61,9 +60,8 @@ export const dependency = (
   over: Partial<ExternalDependency> = {},
 ): ExternalDependency => ({
   id,
-  origin: 'source',
   category: 'http-api',
-  unresolved: false,
+  status: 'confirmed',
   ...over,
 });
 
@@ -115,13 +113,13 @@ export function renderApp() {
   render(createElement(App, { bridge: createBridge(vscode) }));
   const status = (payload: ScanStatusPayload): void => {
     act(() => {
-      vscode.deliver({ protocolVersion: '1.3', type: 'host/scanStatus', payload });
+      vscode.deliver({ protocolVersion: '1.4', type: 'host/scanStatus', payload });
     });
   };
   const results = (payload: Partial<ScanResultsPayload>): void => {
     act(() => {
       vscode.deliver({
-        protocolVersion: '1.3',
+        protocolVersion: '1.4',
         type: 'host/scanResults',
         payload: {
           reset: true,

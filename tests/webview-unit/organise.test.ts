@@ -183,3 +183,52 @@ describe('organising results', () => {
     expect(ids(notYetOrganised)).toEqual([['c1'], ['s2']]);
   });
 });
+
+describe('evidence matched by setting name', () => {
+  const read = source({ id: 's1', label: 'Orders:Url' });
+  const declared = setting({ id: 'c1', label: 'orders.invalid' });
+
+  it('is marked, and never gives a dependency its label', () => {
+    const { applications } = organise(
+      results({
+        applications: [application()],
+        findings: [declared],
+        sourceFindings: [read],
+        dependencies: [dependency('x')],
+        attributions: [
+          attribution('x', ['s1'], { matchedBySettingName: true }),
+          attribution('x', ['c1']),
+        ],
+      }),
+    );
+
+    const [item] = applications[0]?.dependencies ?? [];
+    expect(item?.first.finding.id).toBe('c1');
+    expect(item?.evidence.map((e) => [e.finding.id, e.matched])).toEqual([
+      ['s1', true],
+      ['c1', false],
+    ]);
+  });
+
+  it('puts one reference on every dependency it matches, marked on each', () => {
+    const { applications, notYetOrganised } = organise(
+      results({
+        applications: [application()],
+        findings: [setting({ id: 'c1' }), setting({ id: 'c2' })],
+        sourceFindings: [read],
+        dependencies: [dependency('x'), dependency('y')],
+        attributions: [
+          attribution('x', ['c1']),
+          attribution('y', ['c2']),
+          attribution('x', ['s1'], { matchedBySettingName: true }),
+          attribution('y', ['s1'], { matchedBySettingName: true }),
+        ],
+      }),
+    );
+
+    expect(
+      applications[0]?.dependencies.map((d) => d.evidence.filter((e) => e.matched)),
+    ).toMatchObject([[{ finding: { id: 's1' } }], [{ finding: { id: 's1' } }]]);
+    expect(notYetOrganised).toEqual([]);
+  });
+});

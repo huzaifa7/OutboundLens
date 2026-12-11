@@ -25,6 +25,10 @@
       "maxLength": 200,
       "description": "The library project the evidence is in."
     },
+    "matchedBySettingName": {
+      "const": true,
+      "description": "These findings read a setting by name that this dependency's configuration declares."
+    },
     "findingIds": {
       "type": "array",
       "minItems": 1,

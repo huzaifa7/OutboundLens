@@ -1,4 +1,5 @@
 using OutboundLens.Analyzer.Attribution.Classification;
+using OutboundLens.Analyzer.Attribution.Dependencies;
 using OutboundLens.Analyzer.Attribution.Ownership;
 using OutboundLens.Analyzer.Core.Protocol;
 using OutboundLens.Analyzer.Core.Scanning;
@@ -6,7 +7,7 @@ using OutboundLens.Analyzer.Core.Scanning;
 namespace OutboundLens.Analyzer.Attribution;
 
 /// <summary>
-/// Gathers, finding by finding, the dependencies and who has them (attribution rules sections 5 to 7).
+/// Decides who has each finding (attribution rules sections 5 to 7), then which dependency it is evidence of.
 /// Everything is kept in the order of its first finding.
 /// </summary>
 internal sealed class Relationships(FileOwnership ownership, LibraryReach libraries, int maxLinks)
@@ -21,17 +22,30 @@ internal sealed class Relationships(FileOwnership ownership, LibraryReach librar
 
     private const string Shared = "shared";
 
-    private sealed record AttributionKey(string ApplicationId, string DependencyId, string Via, string? Library);
+    private sealed record AttributionKey(string ApplicationId, string DependencyId, string Via, string? Library, bool MatchedBySettingName);
 
     private sealed record UnassignedKey(string DependencyId, string Status, string Reason, string? Project);
 
-    private readonly OrderedDictionary<string, ExternalDependency> _dependencies = [];
+    private sealed record Found(
+        Candidate Candidate,
+        int Folder,
+        string Path,
+        Ownership.Ownership File,
+        List<(WorkspaceProject Application, string Via, string? Library)> Applications)
+    {
+        public bool OverLimit { get; set; }
+
+        /// <summary>The scope of a finding that no application has: its project, or else its file.</summary>
+        public string OwnScope => File.Owner?.Id ?? $"file\0{Folder}\0{Path}";
+    }
+
+    private readonly List<Found> _findings = [];
 
     private readonly Grouped<AttributionKey> _attributions = new();
 
     private readonly Grouped<UnassignedKey> _unassigned = new();
 
-    private int _links;
+    private IReadOnlyList<ExternalDependency> _dependencies = [];
 
     /// <summary>
     /// A finding did not fit within the limit. It and every later one that an application has are listed as
@@ -39,47 +53,114 @@ internal sealed class Relationships(FileOwnership ownership, LibraryReach librar
     /// </summary>
     public bool LimitReached { get; private set; }
 
-    /// <param name="finding">A configuration finding.</param>
-    /// <param name="identify">The dependency it is evidence of, within a scope.</param>
-    public void Add(ConfigurationFinding finding, Func<string, ExternalDependency> identify) =>
-        Add(finding.Id, finding.WorkspaceFolder, finding.Location.FilePath, isSource: false, identify);
+    public void Add(ConfigurationFinding finding) => Add(Candidate.Of(finding), finding.WorkspaceFolder, finding.Location.FilePath);
 
-    /// <param name="finding">A source finding.</param>
-    /// <param name="identify">The dependency it is evidence of, within a scope.</param>
-    public void Add(SourceFinding finding, Func<string, ExternalDependency> identify) =>
-        Add(finding.Id, finding.WorkspaceFolder, finding.Location.FilePath, isSource: true, identify);
+    public void Add(SourceFinding finding) => Add(Candidate.Of(finding), finding.WorkspaceFolder, finding.Location.FilePath);
 
-    private void Add(string findingId, int folder, string path, bool isSource, Func<string, ExternalDependency> identify)
+    private void Add(Candidate candidate, int folder, string path)
     {
         var file = ownership.Of(folder, path);
-        var applications = ApplicationsOf(file, isSource);
-        var overLimit = applications.Count > 0 && (LimitReached || applications.Count > maxLinks - _links);
-        if (overLimit)
+        _findings.Add(new Found(candidate, folder, path, file, ApplicationsOf(file, candidate.IsSource)));
+    }
+
+    /// <summary>
+    /// Matches code to settings, applies the limit, then groups what is left. Call once, after every finding
+    /// has been added.
+    /// </summary>
+    public void Arrange(Action beat)
+    {
+        var linked = Linked();
+        var matches = SettingMatcher.Match(Uses(beat), linked.Contains).ToDictionary(m => m.Reference);
+        ApplyLimit(matches, beat);
+
+        var uses = Uses(beat);
+        var remaining = uses.ToHashSet();
+
+        // A matched reference is evidence with its declarations, not a dependency of its own.
+        linked = Linked();
+        var kept = uses.Where(use => linked.Contains(use) && matches.ContainsKey(use))
+            .Select(use => matches[use])
+            .Where(m => m.Declarations.All(remaining.Contains))
+            .ToList();
+        var matched = kept.Select(m => m.Reference).ToHashSet();
+        var grouping = DependencyGrouper.Group([.. uses.Where(use => !matched.Contains(use))], kept);
+        _dependencies = grouping.Dependencies;
+
+        foreach (var found in _findings)
         {
-            LimitReached = true;
-            applications.Clear();
+            beat();
+            foreach (var (application, via, library) in found.Applications)
+            {
+                var use = new Use(found.Candidate, application.Id);
+                foreach (var dependency in grouping.Of[use])
+                {
+                    var key = new AttributionKey(application.Id, dependency, via, library, matched.Contains(use));
+                    _attributions.Add(key, found.Candidate.FindingId);
+                }
+            }
+
+            if (found.Applications.Count == 0)
+            {
+                var (reason, project) = found.OverLimit ? ("attribution_limit", null) : WhyUnassigned(found.File, found.Candidate.IsSource);
+                var status = reason == "library_shared" ? Shared : Unattributed;
+                foreach (var dependency in grouping.Of[new Use(found.Candidate, found.OwnScope)])
+                {
+                    _unassigned.Add(new UnassignedKey(dependency, status, reason, project?.Name), found.Candidate.FindingId);
+                }
+            }
+        }
+    }
+
+    /// <summary>The uses that are an application's own: one for each link between a finding and an application.</summary>
+    private HashSet<Use> Linked() =>
+        [.. _findings.SelectMany(f => f.Applications.Select(a => new Use(f.Candidate, a.Application.Id)))];
+
+    /// <summary>Every finding once for each application that has it, or once for itself if none does.</summary>
+    private List<Use> Uses(Action beat)
+    {
+        var uses = new List<Use>();
+        foreach (var found in _findings)
+        {
+            beat();
+            if (found.Applications.Count == 0)
+            {
+                uses.Add(new Use(found.Candidate, found.OwnScope));
+            }
+
+            uses.AddRange(found.Applications.Select(a => new Use(found.Candidate, a.Application.Id)));
         }
 
-        _links += applications.Count;
-        foreach (var (application, via, library) in applications)
-        {
-            var dependency = Keep(identify(application.Id));
-            _attributions.Add(new AttributionKey(application.Id, dependency, via, library), findingId);
-        }
+        return uses;
+    }
 
-        if (applications.Count == 0)
+    /// <summary>
+    /// A finding gets all its links or none. A reference matched to several dependencies has a link to each.
+    /// </summary>
+    private void ApplyLimit(Dictionary<Use, Match> matches, Action beat)
+    {
+        var links = 0;
+        foreach (var found in _findings.Where(f => f.Applications.Count > 0))
         {
-            var dependency = Keep(identify(file.Owner?.Id ?? $"file\0{folder}\0{path}"));
-            var (reason, project) = overLimit ? ("attribution_limit", null) : WhyUnassigned(file, isSource);
-            var status = reason == "library_shared" ? Shared : Unattributed;
-            _unassigned.Add(new UnassignedKey(dependency, status, reason, project?.Name), findingId);
+            beat();
+            var needed = found.Applications.Sum(a => matches.TryGetValue(new Use(found.Candidate, a.Application.Id), out var match)
+                ? match.Declarations.Select(DependencyGrouper.KeyOf).Distinct(StringComparer.Ordinal).Count()
+                : 1);
+            if (LimitReached || needed > maxLinks - links)
+            {
+                LimitReached = true;
+                found.OverLimit = true;
+                found.Applications.Clear();
+                continue;
+            }
+
+            links += needed;
         }
     }
 
     /// <summary>Dependencies first, so that no record refers to one that has not been sent.</summary>
     public void SendTo(IAttributionSink sink, Action beat)
     {
-        foreach (var dependency in _dependencies.Values)
+        foreach (var dependency in _dependencies)
         {
             beat();
             sink.Add(dependency);
@@ -94,6 +175,7 @@ internal sealed class Relationships(FileOwnership ownership, LibraryReach librar
                 DependencyId = key.DependencyId,
                 Via = key.Via,
                 Library = key.Library,
+                MatchedBySettingName = key.MatchedBySettingName,
                 FindingIds = findingIds,
             });
         }
@@ -110,12 +192,6 @@ internal sealed class Relationships(FileOwnership ownership, LibraryReach librar
                 FindingIds = findingIds,
             });
         }
-    }
-
-    private string Keep(ExternalDependency dependency)
-    {
-        _dependencies.TryAdd(dependency.Id, dependency);
-        return dependency.Id;
     }
 
     /// <summary>

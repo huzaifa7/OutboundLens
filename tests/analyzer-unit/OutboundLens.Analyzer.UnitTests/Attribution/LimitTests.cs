@@ -75,6 +75,55 @@ public sealed class LimitTests : IDisposable
         Assert.Equal("unattributed no_owning_project", _repo.UnassignedAs(loose));
     }
 
+    /// <summary>Two files declare the setting, so the code that reads it is linked to two dependencies.</summary>
+    private (string First, string Second, string Reading) ReadOfASettingDeclaredTwice() =>
+    (
+        _repo.Setting("One/appsettings.json", "https://a.invalid/", key: "Api:Url"),
+        _repo.Setting("One/appsettings.Development.json", "https://b.invalid/", key: "Api:Url"),
+        _repo.Reads("One/A.cs", "Api:Url")
+    );
+
+    [Fact]
+    public void Each_dependency_a_reference_is_matched_to_is_a_link()
+    {
+        _repo.Attributor = new Attributor { MaxLinks = 4 };
+        var (first, second, reading) = ReadOfASettingDeclaredTwice();
+
+        _repo.Run();
+
+        Assert.Equal(2, _repo.DependenciesOf(reading).Count);
+        Assert.All([first, second], id => Assert.Equal(["One own"], _repo.OwnersOf(id)));
+        Assert.True(_repo.Complete);
+    }
+
+    [Fact]
+    public void A_matched_reference_gets_all_its_matches_or_none()
+    {
+        _repo.Attributor = new Attributor { MaxLinks = 3 };
+        var (_, _, reading) = ReadOfASettingDeclaredTwice();
+
+        _repo.Run();
+
+        Assert.Empty(_repo.OwnersOf(reading));
+        Assert.Equal("unattributed attribution_limit", _repo.UnassignedAs(reading));
+        Assert.DoesNotContain(_repo.Attributions, a => a.MatchedBySettingName);
+        Assert.False(_repo.Complete);
+    }
+
+    [Fact]
+    public void A_scan_cancelled_before_grouping_sends_no_dependency()
+    {
+        using var cancellation = new CancellationTokenSource();
+        _repo.CancelOnApplication = cancellation;
+        _repo.Source("One/A.cs");
+
+        Assert.ThrowsAny<OperationCanceledException>(() => _repo.Run());
+
+        Assert.Empty(_repo.Dependencies);
+        Assert.Empty(_repo.Attributions);
+        Assert.Empty(_repo.Unassigned);
+    }
+
     [Fact]
     public void The_limit_is_reported_once_and_makes_the_scan_partial()
     {

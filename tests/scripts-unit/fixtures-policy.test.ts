@@ -10,6 +10,7 @@ const fixturesDir = join(root, 'tests', 'fixtures');
 const EXPECTED_FIXTURES = [
   'attribution',
   'basic-webapi',
+  'classification',
   'config-discovery',
   'source-discovery',
   'worker-with-tests',

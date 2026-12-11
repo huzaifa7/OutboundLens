@@ -10,7 +10,6 @@ const ID = '1123456789abcdef0123456789abcdef';
 
 const finding: SourceFinding = {
   id: ID,
-  groupKey: ID,
   status: 'confirmed',
   category: 'http-api',
   literalType: 'web_address',

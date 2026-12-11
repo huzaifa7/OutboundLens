@@ -1,7 +1,11 @@
 import { act, cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { ConfigurationFinding, SourceFinding } from '@outboundlens/contracts';
+import type {
+  ConfigurationFinding,
+  ExternalDependency,
+  SourceFinding,
+} from '@outboundlens/contracts';
 import {
   application,
   attribution,
@@ -110,7 +114,7 @@ describe('a dependency found in source code', () => {
 
     for (const detail of [
       'orders.invalid',
-      'HTTP API',
+      'HTTP/API',
       'Confirmed',
       'From source',
       'https://orders.invalid/v1',
@@ -123,18 +127,6 @@ describe('a dependency found in source code', () => {
     expect(text()).not.toContain('Local');
     expect(text()).not.toContain('Git-ignored');
     expect(text()).not.toContain('Through');
-  });
-
-  it.each<[SourceFinding['category'], string]>([
-    ['database', 'Database'],
-    ['messaging', 'Messaging'],
-    ['cache', 'Cache'],
-    ['storage', 'Storage'],
-    ['other', 'Unknown'],
-  ])('names the category %s as %s', (category, name) => {
-    shown(source({ category }));
-
-    expect(text()).toContain(name);
   });
 
   it('marks local, Git-ignored and inferred references in words', () => {
@@ -220,7 +212,7 @@ describe('a dependency found in source code', () => {
 
     expect(opened(vscode)).toEqual([
       {
-        protocolVersion: '1.3',
+        protocolVersion: '1.4',
         type: 'webview/openSource',
         payload: { workspaceFolder: 0, findingId: source().id, target: 'use' },
       },
@@ -342,5 +334,229 @@ describe('a dependency referred to several times', () => {
 
     expect(entry().querySelector('details')?.open).toBe(true);
     expect(text()).toContain('1 occurrence');
+  });
+});
+
+describe('a dependency found in both configuration and code', () => {
+  afterEach(cleanup);
+
+  const rows = (): string[] =>
+    [...entry().querySelectorAll('ul.occurrences > li')].map((row) => row.textContent);
+  const heading = (): string => entry().querySelector('summary')?.textContent ?? '';
+
+  it('says it comes from both, and which each row is', () => {
+    shown(setting(), source());
+
+    expect(heading()).toContain('From configuration and source');
+    expect(rows()).toHaveLength(2);
+    expect(rows()[0]).toContain('Source');
+    expect(rows()[0]).not.toContain('Configuration');
+    expect(rows()[1]).toContain('Configuration');
+  });
+
+  it('shows the kind of each declaration, and its value when it is not the one in the heading', () => {
+    shown(
+      setting(),
+      setting({
+        id: '2'.repeat(32),
+        kind: 'service_uri',
+        maskedValue: 'postgres://orders-db.invalid/Orders',
+      }),
+    );
+
+    expect(rows()[0]).toContain('Connection string');
+    expect(rows()[0]).not.toContain('Password=***');
+    expect(rows()[1]).toContain('Service address');
+    expect(rows()[1]).toContain('postgres://orders-db.invalid/Orders');
+  });
+
+  it('shows the status of the dependency, and of a row only when it differs', () => {
+    shown(setting(), source({ status: 'inferred' }));
+
+    expect(heading()).toContain('Confirmed');
+    expect(heading()).not.toContain('Inferred');
+    expect(rows().filter((row) => row.includes('Inferred'))).toHaveLength(1);
+    expect(rows().some((row) => row.includes('Confirmed'))).toBe(false);
+  });
+});
+
+describe('code matched to a setting by name', () => {
+  afterEach(cleanup);
+
+  const NOTE =
+    'Matched by setting name means a settings file defines the setting this code reads. ' +
+    'Another source may override it when the application runs.';
+  const reading = (over: Partial<SourceFinding> = {}): SourceFinding =>
+    source({
+      status: 'unresolved',
+      literalType: 'none',
+      label: 'Orders:Url',
+      maskedValue: '',
+      reference: { type: 'configuration_key', name: 'Orders:Url' },
+      ...over,
+    });
+
+  function matched(...references: SourceFinding[]) {
+    const app = renderApp();
+    const declared = setting();
+    app.results({
+      applications: [application()],
+      findings: [declared],
+      sourceFindings: references,
+      dependencies: [dependency(X)],
+      attributions: [
+        attribution(X, [declared.id]),
+        attribution(
+          X,
+          references.map((r) => r.id),
+          { matchedBySettingName: true },
+        ),
+      ],
+    });
+    return app;
+  }
+
+  it('is a row that says so, with the key', () => {
+    matched(reading());
+
+    const row = [...entry().querySelectorAll('ul.occurrences > li')].find((r) =>
+      r.textContent.includes('Orders.cs'),
+    );
+    expect(row?.textContent).toContain('Matched by setting name: Orders:Url');
+    expect(row?.textContent).toContain('Unresolved');
+  });
+
+  it('does not give the dependency its label, value or status', () => {
+    matched(reading());
+
+    const heading = entry().querySelector('summary')?.textContent ?? '';
+    expect(heading).toContain('orders-db.invalid/Orders');
+    expect(heading).toContain('Confirmed');
+    expect(heading).not.toContain('Unresolved');
+  });
+
+  it('can still be opened', () => {
+    const { vscode } = matched(reading());
+
+    act(() => {
+      within(entry())
+        .getByRole('button', { name: /Orders\.cs:12/, hidden: true })
+        .click();
+    });
+
+    expect(opened(vscode)).toMatchObject([{ payload: { findingId: reading().id } }]);
+  });
+
+  it('is explained once, however many rows are matched', () => {
+    matched(reading(), reading({ id: '2'.repeat(32) }));
+
+    expect(applications().textContent.split(NOTE)).toHaveLength(2);
+  });
+
+  it('is not mentioned when nothing is matched', () => {
+    shown(setting(), source());
+
+    expect(applications().textContent).not.toContain('Matched by setting name');
+  });
+});
+
+describe('a dependency that two applications have', () => {
+  afterEach(cleanup);
+
+  it('has the same label under both, and each shows only its own evidence', () => {
+    const { results } = renderApp();
+    const other = application({ id: 'b'.repeat(32), name: 'Shop.Jobs' });
+    const declared = setting();
+    const code = source({ id: '2'.repeat(32) });
+
+    results({
+      applications: [application(), other],
+      findings: [declared],
+      sourceFindings: [code],
+      dependencies: [dependency(X)],
+      attributions: [
+        attribution(X, [declared.id]),
+        attribution(X, [code.id], { applicationId: other.id }),
+      ],
+    });
+
+    const [first, second] = entries(applications()).map(
+      (item) => item.querySelector('summary')?.textContent ?? '',
+    );
+    for (const heading of [first, second]) {
+      expect(heading).toContain('orders-db.invalid/Orders');
+      expect(heading).toContain('1 occurrence');
+    }
+    expect(first).toContain('From configuration');
+    expect(first).not.toContain('and source');
+    expect(second).toContain('From source');
+  });
+});
+
+describe('what a dependency is', () => {
+  afterEach(cleanup);
+
+  /** One dependency, as the analyzer described it, evidenced by one setting. */
+  function described(over: Partial<ExternalDependency>) {
+    const { results } = renderApp();
+    results({
+      applications: [application()],
+      findings: [setting()],
+      dependencies: [dependency(X, over)],
+      attributions: [attribution(X, [setting().id])],
+    });
+    return entry().querySelector('summary') as HTMLElement;
+  }
+
+  it.each<[ExternalDependency['category'], string]>([
+    ['http-api', 'HTTP/API'],
+    ['database', 'Database'],
+    ['messaging', 'Messaging'],
+    ['cache', 'Cache'],
+    ['storage', 'Storage'],
+    ['other', 'Other / Unclassified'],
+  ])('names the category %s as %s, beside a swatch of its colour', (category, name) => {
+    const heading = described({ category });
+
+    const tag = heading.querySelector('.category');
+    expect(tag?.textContent).toBe(name);
+    const swatch = tag?.querySelector(`.swatch.swatch-${category}`);
+    expect(swatch?.getAttribute('aria-hidden')).toBe('true');
+    expect(swatch?.textContent).toBe('');
+  });
+
+  it.each<[NonNullable<ExternalDependency['product']>, string]>([
+    ['sql-server', 'SQL Server'],
+    ['azure-sql', 'Azure SQL Database'],
+    ['postgresql', 'PostgreSQL'],
+    ['azure-postgresql', 'Azure Database for PostgreSQL'],
+    ['mysql', 'MySQL'],
+    ['azure-mysql', 'Azure Database for MySQL'],
+    ['oracle', 'Oracle Database'],
+    ['mongodb', 'MongoDB'],
+    ['mongodb-atlas', 'MongoDB Atlas'],
+    ['cosmos-db', 'Azure Cosmos DB'],
+    ['redis', 'Redis'],
+    ['azure-redis', 'Azure Cache for Redis'],
+    ['rabbitmq', 'RabbitMQ'],
+    ['azure-service-bus', 'Azure Service Bus'],
+    ['azure-event-hubs', 'Azure Event Hubs'],
+    ['kafka', 'Apache Kafka'],
+    ['amazon-sqs', 'Amazon SQS'],
+    ['azure-blob', 'Azure Blob Storage'],
+    ['azure-queue', 'Azure Queue Storage'],
+    ['azure-table', 'Azure Table Storage'],
+    ['azure-files', 'Azure Files'],
+    ['amazon-s3', 'Amazon S3'],
+  ])('names the product %s as %s', (product, name) => {
+    expect(described({ product }).querySelector('.product')?.textContent).toBe(name);
+  });
+
+  it('says nothing about a product when there is none', () => {
+    expect(described({}).querySelector('.product')).toBeNull();
+  });
+
+  it('takes the category from the dependency, not from the evidence shown', () => {
+    expect(described({ category: 'cache' }).querySelector('.category')?.textContent).toBe('Cache');
   });
 });

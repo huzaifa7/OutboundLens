@@ -178,7 +178,6 @@ export interface ConfigurationReference {
  */
 export interface SourceFinding {
   id: string;
-  groupKey: string;
   status: Confidence;
   category: Category;
   literalType:
@@ -289,16 +288,41 @@ export interface ReviewProject {
     | 'unknown_project_type';
 }
 /**
- * Graph node: an external dependency. What it shows comes from its first finding.
+ * Graph node: an external dependency. Its label and value come from its first finding that is not matched by setting name.
  *
  * This interface was referenced by `OutboundLensContracts`'s JSON-Schema
  * via the `definition` "ExternalDependency".
  */
 export interface ExternalDependency {
   id: string;
-  origin: 'configuration' | 'source';
   category: Category;
-  unresolved: boolean;
+  /**
+   * The specific product, where the evidence shows it.
+   */
+  product?:
+    | 'sql-server'
+    | 'azure-sql'
+    | 'postgresql'
+    | 'azure-postgresql'
+    | 'mysql'
+    | 'azure-mysql'
+    | 'oracle'
+    | 'mongodb'
+    | 'mongodb-atlas'
+    | 'cosmos-db'
+    | 'redis'
+    | 'azure-redis'
+    | 'rabbitmq'
+    | 'azure-service-bus'
+    | 'azure-event-hubs'
+    | 'kafka'
+    | 'amazon-sqs'
+    | 'azure-blob'
+    | 'azure-queue'
+    | 'azure-table'
+    | 'azure-files'
+    | 'amazon-s3';
+  status: Confidence;
 }
 /**
  * The only edge: application → external dependency, as static evidence.
@@ -314,6 +338,10 @@ export interface Attribution {
    * The library project the evidence is in.
    */
   library?: string;
+  /**
+   * These findings read a setting by name that this dependency's configuration declares.
+   */
+  matchedBySettingName?: true;
   /**
    * @minItems 1
    * @maxItems 100

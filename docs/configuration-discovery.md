@@ -91,7 +91,7 @@ A file that cannot be read or parsed is listed under **Problems**, and the scan 
 
 - A test project is recognised from its own project file and from test packages in the nearest shared files. A property set only in an imported file, such as `IsTestProject` in `Directory.Build.props`, is not seen.
 - Addresses written in source code are covered by [source discovery](source-discovery.md), and are not yet combined with these results.
-- Results are not grouped or assigned to applications yet.
+- How results are [grouped](dependency-classification.md) and [assigned to applications](application-attribution.md) is described separately.
 - Git ignore status is left unmarked if Git is not installed, the folder is not a repository, or Git does not answer within 10 seconds.
 
 The exact rules are in [configuration-discovery-rules.md](../specs/002-config-discovery/contracts/configuration-discovery-rules.md).

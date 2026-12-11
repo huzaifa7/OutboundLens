@@ -7,7 +7,6 @@
   "additionalProperties": false,
   "required": [
     "id",
-    "groupKey",
     "status",
     "category",
     "literalType",
@@ -22,10 +21,6 @@
   ],
   "properties": {
     "id": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{32}$"
-    },
-    "groupKey": {
       "type": "string",
       "pattern": "^[0-9a-f]{32}$"
     },

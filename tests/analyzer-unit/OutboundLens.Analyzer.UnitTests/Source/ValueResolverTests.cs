@@ -204,4 +204,91 @@ public sealed class ValueResolverTests
             One(Method("$\"https://{Environment.GetEnvironmentVariable(\"ORDERS_HOST\")}/v1\"")),
             "environment_variable",
             "ORDERS_HOST");
+
+    /// <summary>The name given to the setting the client's address is read from (classification rules section 9).</summary>
+    private static string? SettingName(string expression, string before = "", string members = "")
+    {
+        var finding = One(Method(expression, before, members));
+        Assert.Equal("configuration_key", finding.Reference?.Type);
+        return finding.Reference?.Name;
+    }
+
+    [Theory]
+    [InlineData("config.GetSection(\"Orders\").GetSection(\"Api\")[\"Url\"]", "Orders:Api:Url")]
+    [InlineData("config.GetRequiredSection(\"Orders\")[\"Url\"]", "Orders:Url")]
+    [InlineData("config.GetSection(\"Orders\").GetRequiredSection(\"Url\").Value", "Orders:Url")]
+    [InlineData("config.GetSection(\"Orders\").GetValue<string>(\"Url\")", "Orders:Url")]
+    [InlineData("config.GetSection(\"Orders\").GetConnectionString(\"Db\")", "Orders:ConnectionStrings:Db")]
+    [InlineData("ConfigurationManager.AppSettings[\"OrdersUrl\"]", "OrdersUrl")]
+    [InlineData("ConfigurationManager.ConnectionStrings[\"Orders\"]", "ConnectionStrings:Orders")]
+    public void A_setting_is_named_by_its_whole_key_path(string expression, string name) =>
+        Assert.Equal(name, SettingName(expression));
+
+    [Fact]
+    public void A_section_held_in_a_local_gives_the_whole_path()
+    {
+        Assert.Equal("Orders:Url", SettingName("section[\"Url\"]", "var section = config.GetSection(\"Orders\");"));
+        Assert.Equal("Orders:Api:Url", SettingName(
+            "inner[\"Url\"]",
+            "var outer = config.GetSection(\"Orders\"); var inner = outer.GetSection(\"Api\");"));
+        Assert.Equal("Orders", SettingName("section.Value", "var section = config.GetSection(\"Orders\");"));
+    }
+
+    [Theory]
+    [InlineData("private readonly IConfigurationSection _section = Startup.Configuration.GetSection(\"Orders\");")]
+    [InlineData("private static readonly object _section = Startup.Configuration.GetSection(\"Orders\");")]
+    public void A_section_held_in_a_readonly_field_assigned_where_declared_gives_the_whole_path(string members) =>
+        Assert.Equal("Orders:Url", SettingName("_section[\"Url\"]", members: members));
+
+    [Theory]
+    [InlineData("var section = config.GetSection(\"Orders\"); section = config.GetSection(\"Billing\");", "")]
+    [InlineData("var section = config.GetSection(parameter);", "")]
+    [InlineData("IConfigurationSection section; section = config.GetSection(\"Orders\");", "")]
+    [InlineData("var section = config.GetSection(\"Orders\").GetSection(parameter);", "")]
+    [InlineData("", "private IConfigurationSection section = Startup.Configuration.GetSection(\"Orders\");")]
+    [InlineData("", "private readonly IConfigurationSection section; Orders(IConfiguration config) { section = config.GetSection(\"Orders\"); }")]
+    [InlineData("", "private readonly IConfiguration section; Orders(IConfiguration config) { section = config.GetSection(\"Orders\"); }")]
+    [InlineData("", "private IConfigurationSection section { get; set; }")]
+    public void A_section_whose_path_cannot_be_established_gives_no_name(string before, string members) =>
+        Assert.Null(SettingName("section[\"Url\"]", before, members));
+
+    [Fact]
+    public void A_section_passed_in_as_a_parameter_gives_no_name() =>
+        Assert.Null(Assert.Single(SourceHarness.Find("""
+            using System;
+            using System.Net.Http;
+
+            class Orders
+            {
+                void Configure(HttpClient client, IConfigurationSection section) => client.BaseAddress = new Uri(section["Url"]);
+            }
+            """)).Reference!.Name);
+
+    [Theory]
+    [InlineData("IConfiguration settings")]
+    [InlineData("IConfigurationRoot settings")]
+    public void A_parameter_declared_as_the_configuration_is_taken_to_be_its_root(string parameter) =>
+        Assert.Equal("Orders:Url", Assert.Single(SourceHarness.Find($$"""
+            using System;
+            using System.Net.Http;
+
+            class Orders
+            {
+                void Configure(HttpClient client, {{parameter}}) => client.BaseAddress = new Uri(settings["Orders:Url"]);
+            }
+            """)).Reference!.Name);
+
+    [Fact]
+    public void A_member_holding_the_whole_configuration_is_its_root() =>
+        Assert.Equal("Orders:Url", SettingName(
+            "_config[\"Orders:Url\"]",
+            members: "private readonly IConfiguration _config; Orders(IConfiguration config) { _config = config; }"));
+
+    [Theory]
+    [InlineData("config.GetSection(parameter)[\"Url\"]")]
+    [InlineData("config.GetSection(\"Orders\")[parameter]")]
+    [InlineData("config.GetSection(\"not a plain name\")[\"Url\"]")]
+    [InlineData("config.GetConnectionString(parameter)")]
+    public void A_path_with_a_part_that_is_not_a_plain_constant_gives_no_name(string expression) =>
+        Assert.Null(SettingName(expression));
 }

@@ -1,0 +1,8 @@
+{
+  "protocolVersion": "1.5",
+  "type": "host/scanStatus",
+  "payload": {
+    "state": "cancelled",
+    "showingEarlierResults": true
+  }
+}

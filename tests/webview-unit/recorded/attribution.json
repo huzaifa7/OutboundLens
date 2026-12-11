@@ -1,0 +1,925 @@
+{
+  "reset": true,
+  "findings": [
+    {
+      "id": "11dbf671f35f272c324e9d66fc3a048e",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "root.invalid",
+      "maskedValue": "https://root.invalid/",
+      "location": {
+        "filePath": "appsettings.json",
+        "line": 3,
+        "column": 12
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Root:Url",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "b5d22b7d0586817ae491380140e26fa6",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "billing-settings.invalid",
+      "maskedValue": "https://billing-settings.invalid/",
+      "location": {
+        "filePath": "libs/Shop.Billing/appsettings.json",
+        "line": 3,
+        "column": 12
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Service:Url",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "48bf8471ee329b8da72b4497c2ce5c44",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "transport-settings.invalid",
+      "maskedValue": "https://transport-settings.invalid/",
+      "location": {
+        "filePath": "libs/Shop.Transport/appsettings.json",
+        "line": 3,
+        "column": 12
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Service:Url",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "1238411f1e30a5bfc2c925de63490d0e",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "payments.invalid",
+      "maskedValue": "https://payments.invalid/",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 3,
+        "column": 16
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Payments:BaseUrl",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "3c69aeb41cd3f874d0571dae042cbe1b",
+      "status": "unresolved",
+      "kind": "unknown",
+      "label": "Url",
+      "maskedValue": "%ORDERS_URL%",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 6,
+        "column": 12
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Orders:Url",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "references": [
+        {
+          "type": "environment_variable",
+          "name": "ORDERS_URL"
+        }
+      ]
+    },
+    {
+      "id": "32d2c4b624e3c4d440f600556eccd697",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "payments.invalid",
+      "maskedValue": "https://payments.invalid/",
+      "location": {
+        "filePath": "src/Shop.Worker/appsettings.json",
+        "line": 3,
+        "column": 16
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Payments:BaseUrl",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "caee9ee71070dd3a6f16ad1bdaf52f0f",
+      "status": "unresolved",
+      "kind": "unknown",
+      "label": "Url",
+      "maskedValue": "%ORDERS_URL%",
+      "location": {
+        "filePath": "src/Shop.Worker/appsettings.json",
+        "line": 6,
+        "column": 12
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Orders:Url",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "references": [
+        {
+          "type": "environment_variable",
+          "name": "ORDERS_URL"
+        }
+      ]
+    }
+  ],
+  "sourceFindings": [
+    {
+      "id": "c3a46d73551451de37b21443df123ca0",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "billing.invalid",
+      "maskedValue": "https://billing.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "libs/Shop.Billing/BillingClient.cs",
+        "line": 12,
+        "column": 32
+      },
+      "workspaceFolder": 0,
+      "containingType": "BillingClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "821fff0ccd156ca0d1fee5a86d2991e4",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "common.invalid",
+      "maskedValue": "https://common.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "libs/Shop.Common/CommonClient.cs",
+        "line": 12,
+        "column": 32
+      },
+      "workspaceFolder": 0,
+      "containingType": "CommonClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "94028fc78748ac1edcd254ecc5372fd4",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "orphan.invalid",
+      "maskedValue": "https://orphan.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "libs/Shop.Orphan/OrphanClient.cs",
+        "line": 12,
+        "column": 32
+      },
+      "workspaceFolder": 0,
+      "containingType": "OrphanClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "e232f6345b13bbacec5ebe5d41e4998c",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "test-only.invalid",
+      "maskedValue": "https://test-only.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "libs/Shop.TestOnly/TestOnlyClient.cs",
+        "line": 12,
+        "column": 32
+      },
+      "workspaceFolder": 0,
+      "containingType": "TestOnlyClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "05166903fc38a77271adbab7b5726899",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "transport.invalid",
+      "maskedValue": "https://transport.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "libs/Shop.Transport/TransportClient.cs",
+        "line": 12,
+        "column": 32
+      },
+      "workspaceFolder": 0,
+      "containingType": "TransportClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "b94eb4116013d53ca2508a2414911459",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "loose.invalid",
+      "maskedValue": "https://loose.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "loose/LooseClient.cs",
+        "line": 12,
+        "column": 32
+      },
+      "workspaceFolder": 0,
+      "containingType": "LooseClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "d9efcb19b2b8f4214972e9315ef4bdb8",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "unsure.invalid",
+      "maskedValue": "https://unsure.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "review/ConditionalOutput/UnsureClient.cs",
+        "line": 12,
+        "column": 32
+      },
+      "workspaceFolder": 0,
+      "containingType": "UnsureClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "c2861ddb2ae016d640529b00dc43a1b9",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "pair.invalid",
+      "maskedValue": "https://pair.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "review/Pair/PairClient.cs",
+        "line": 12,
+        "column": 32
+      },
+      "workspaceFolder": 0,
+      "containingType": "PairClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "7767731cada7aff789a3af8d049e14f7",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "audit.invalid",
+      "maskedValue": "https://audit.invalid/events",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "shared/Linked/AuditClient.cs",
+        "line": 11,
+        "column": 49
+      },
+      "workspaceFolder": 0,
+      "containingType": "AuditClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "5efd695193b6dfb71fd305fa4dfd570e",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "metrics.invalid",
+      "maskedValue": "https://metrics.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "shared/Wildcard/MetricsClient.cs",
+        "line": 11,
+        "column": 49
+      },
+      "workspaceFolder": 0,
+      "containingType": "MetricsClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "3056b74342c84100e65c9a26b7254f80",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "skipped.invalid",
+      "maskedValue": "https://skipped.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "shared/Wildcard/Skipped.cs",
+        "line": 11,
+        "column": 49
+      },
+      "workspaceFolder": 0,
+      "containingType": "Skipped",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "eed21988ce814ee24f133e90624591cf",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "scripts.invalid",
+      "maskedValue": "https://scripts.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "src/Shop.Admin/FSharp/ScriptsClient.cs",
+        "line": 12,
+        "column": 32
+      },
+      "workspaceFolder": 0,
+      "containingType": "ScriptsClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "1f5d5b925eac2aabac8bb212f058e329",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "payments.invalid",
+      "maskedValue": "https://payments.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "src/Shop.Api/PaymentsClient.cs",
+        "line": 14,
+        "column": 32
+      },
+      "workspaceFolder": 0,
+      "containingType": "PaymentsClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "2c9068604d5afce5374d87a795004189",
+      "status": "unresolved",
+      "category": "http-api",
+      "literalType": "none",
+      "label": "NOTIFY_URL",
+      "maskedValue": "",
+      "patternId": "http.grpc",
+      "api": "GrpcChannel.ForAddress",
+      "location": {
+        "filePath": "src/Shop.Api/PaymentsClient.cs",
+        "line": 15,
+        "column": 36
+      },
+      "workspaceFolder": 0,
+      "containingType": "PaymentsClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "reference": {
+        "type": "environment_variable",
+        "name": "NOTIFY_URL"
+      }
+    },
+    {
+      "id": "84328ffd7d34187cbe77eecba67124bd",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "payments.invalid",
+      "maskedValue": "https://payments.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "src/Shop.Worker/PaymentsJob.cs",
+        "line": 14,
+        "column": 32
+      },
+      "workspaceFolder": 0,
+      "containingType": "PaymentsJob",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "62d503ab45a1159a10b5f7db6ed1b1c6",
+      "status": "unresolved",
+      "category": "http-api",
+      "literalType": "none",
+      "label": "NOTIFY_URL",
+      "maskedValue": "",
+      "patternId": "http.grpc",
+      "api": "GrpcChannel.ForAddress",
+      "location": {
+        "filePath": "src/Shop.Worker/PaymentsJob.cs",
+        "line": 15,
+        "column": 36
+      },
+      "workspaceFolder": 0,
+      "containingType": "PaymentsJob",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "reference": {
+        "type": "environment_variable",
+        "name": "NOTIFY_URL"
+      }
+    },
+    {
+      "id": "103f7bd2963705531ae5b67cae315a40",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "migrator.invalid",
+      "maskedValue": "https://migrator.invalid/",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "tools/Shop.Migrator/MigratorClient.cs",
+        "line": 12,
+        "column": 32
+      },
+      "workspaceFolder": 0,
+      "containingType": "MigratorClient",
+      "containingMember": "CallAsync",
+      "isLocal": false,
+      "isGitIgnored": false
+    }
+  ],
+  "applications": [
+    {
+      "id": "7b163e9dad7f6f5faed64c745b00d71c",
+      "name": "Shop.Sample",
+      "kind": "console",
+      "workspaceFolder": 0,
+      "projectPath": "samples/Shop.Sample/Shop.Sample.csproj",
+      "rule": "app.exe"
+    },
+    {
+      "id": "6b964f2ba233de32c730b48cdf9cb379",
+      "name": "Shop.Admin",
+      "kind": "desktop",
+      "workspaceFolder": 0,
+      "projectPath": "src/Shop.Admin/Shop.Admin.csproj",
+      "rule": "app.windowed"
+    },
+    {
+      "id": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "name": "Shop.Api",
+      "kind": "web",
+      "workspaceFolder": 0,
+      "projectPath": "src/Shop.Api/Shop.Api.csproj",
+      "rule": "app.web_sdk"
+    },
+    {
+      "id": "d3035cb92c060b1c7b281cb8f678a132",
+      "name": "Shop.Cli",
+      "kind": "console",
+      "workspaceFolder": 0,
+      "projectPath": "src/Shop.Cli/Shop.Cli.csproj",
+      "rule": "app.exe"
+    },
+    {
+      "id": "c75205ff6b61facded1a13ea35b2e2d9",
+      "name": "Shop.Functions",
+      "kind": "azure-functions",
+      "workspaceFolder": 0,
+      "projectPath": "src/Shop.Functions/Shop.Functions.csproj",
+      "rule": "app.functions"
+    },
+    {
+      "id": "de9e99d9388ea30d233a38273946938d",
+      "name": "Shop.Kiosk",
+      "kind": "desktop",
+      "workspaceFolder": 0,
+      "projectPath": "src/Shop.Kiosk/Shop.Kiosk.csproj",
+      "rule": "app.desktop_ui"
+    },
+    {
+      "id": "4ee40d6774dbec63bc074383becc9228",
+      "name": "Shop.Worker",
+      "kind": "worker",
+      "workspaceFolder": 0,
+      "projectPath": "src/Shop.Worker/Shop.Worker.csproj",
+      "rule": "app.worker_sdk"
+    }
+  ],
+  "reviewProjects": [
+    {
+      "id": "735e104b18e0b855e72d946ccfc7d9c0",
+      "name": "ConditionalFunctions",
+      "workspaceFolder": 0,
+      "projectPath": "review/ConditionalFunctions/ConditionalFunctions.csproj",
+      "reason": "conditional_functions_setting"
+    },
+    {
+      "id": "909e1ebfd7fa5ef6a5d57a22a89cf45d",
+      "name": "ConditionalOutput",
+      "workspaceFolder": 0,
+      "projectPath": "review/ConditionalOutput/ConditionalOutput.csproj",
+      "reason": "conditional_output_type"
+    },
+    {
+      "id": "fa1f04489a242b016dd6474913382240",
+      "name": "ConditionalTool",
+      "workspaceFolder": 0,
+      "projectPath": "review/ConditionalTool/ConditionalTool.csproj",
+      "reason": "conditional_tool_setting"
+    },
+    {
+      "id": "b8f1a3ba6d0e67084c9c11c44cd7a61f",
+      "name": "LegacyWeb",
+      "workspaceFolder": 0,
+      "projectPath": "review/LegacyWeb/LegacyWeb.csproj",
+      "reason": "legacy_web_project"
+    },
+    {
+      "id": "3b5aed2c8e4963e7229227bd667e7d76",
+      "name": "OutputNotRead",
+      "workspaceFolder": 0,
+      "projectPath": "review/OutputNotRead/OutputNotRead.csproj",
+      "reason": "output_type_not_read"
+    },
+    {
+      "id": "816c007ad111ffaabf1dce6defa7e91e",
+      "name": "SdkConflict",
+      "workspaceFolder": 0,
+      "projectPath": "review/SdkConflict/SdkConflict.csproj",
+      "reason": "sdk_conflicts_with_output"
+    },
+    {
+      "id": "eaed126b982472a21c9fa1f97b1ce081",
+      "name": "UnknownType",
+      "workspaceFolder": 0,
+      "projectPath": "review/UnknownType/UnknownType.csproj",
+      "reason": "unknown_project_type"
+    },
+    {
+      "id": "3162d1f04266422038c59b513f9fb2ad",
+      "name": "Unreadable",
+      "workspaceFolder": 0,
+      "projectPath": "review/Unreadable/Unreadable.csproj",
+      "reason": "unreadable"
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "84c6e780f22fc59fac7c4b22846cce08",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "7c95988c5ab7c39f2065e82ab1b62296",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "60a75fb5ee82ac559fe6f58bc2f9f379",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "9ca7983f9cb6d593f8e2dde3d4cbc6bc",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "50544b347dfa985f93775a84a6cc4ac2",
+      "category": "other",
+      "status": "unresolved"
+    },
+    {
+      "id": "14a5511038ea12684afbb2825cc66d87",
+      "category": "other",
+      "status": "unresolved"
+    },
+    {
+      "id": "7fb85ab2e313b7615df0269a39b71298",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "d44eeecba180017a6813299bf8e7ca16",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "de2491e9ccf4efdd2f8601e82363f91c",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "935d36f19010313c10b170e960d921a6",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "0d3c0edea1ec4fddfc9587e5fa828564",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "2ede557250c70d7e443ebf72634da5f0",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "ad8109ae008497ac7155eecabbf407fb",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "bcbabfc82c4ffc8d0bb6856f22a9a2df",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "3908f438ebd99ecee59db7983c7000a1",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "095c9f7886c61f80d0d2533cbc4d465a",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "2cacc7e5c92cd564967faf01c95b921f",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "d07ae272ef6b68380019e241c4cbe5d1",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "4062eeb0ad977c92fef0e2cabab6b2ca",
+      "category": "http-api",
+      "status": "unresolved"
+    },
+    {
+      "id": "b5965a056ac9f4e5ec133bbad00f5982",
+      "category": "http-api",
+      "status": "unresolved"
+    },
+    {
+      "id": "4db1f8cd7946bc1fba272dc9080ebf38",
+      "category": "http-api",
+      "status": "confirmed"
+    }
+  ],
+  "attributions": [
+    {
+      "applicationId": "d3035cb92c060b1c7b281cb8f678a132",
+      "dependencyId": "7c95988c5ab7c39f2065e82ab1b62296",
+      "via": "included",
+      "findingIds": [
+        "b5d22b7d0586817ae491380140e26fa6"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "9ca7983f9cb6d593f8e2dde3d4cbc6bc",
+      "via": "own",
+      "findingIds": [
+        "1238411f1e30a5bfc2c925de63490d0e",
+        "1f5d5b925eac2aabac8bb212f058e329"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "50544b347dfa985f93775a84a6cc4ac2",
+      "via": "own",
+      "findingIds": [
+        "3c69aeb41cd3f874d0571dae042cbe1b"
+      ]
+    },
+    {
+      "applicationId": "4ee40d6774dbec63bc074383becc9228",
+      "dependencyId": "9ca7983f9cb6d593f8e2dde3d4cbc6bc",
+      "via": "own",
+      "findingIds": [
+        "32d2c4b624e3c4d440f600556eccd697",
+        "84328ffd7d34187cbe77eecba67124bd"
+      ]
+    },
+    {
+      "applicationId": "4ee40d6774dbec63bc074383becc9228",
+      "dependencyId": "14a5511038ea12684afbb2825cc66d87",
+      "via": "own",
+      "findingIds": [
+        "caee9ee71070dd3a6f16ad1bdaf52f0f"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "7fb85ab2e313b7615df0269a39b71298",
+      "via": "library",
+      "library": "Shop.Billing",
+      "findingIds": [
+        "c3a46d73551451de37b21443df123ca0"
+      ]
+    },
+    {
+      "applicationId": "4ee40d6774dbec63bc074383becc9228",
+      "dependencyId": "7fb85ab2e313b7615df0269a39b71298",
+      "via": "library",
+      "library": "Shop.Billing",
+      "findingIds": [
+        "c3a46d73551451de37b21443df123ca0"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "0d3c0edea1ec4fddfc9587e5fa828564",
+      "via": "library",
+      "library": "Shop.Transport",
+      "findingIds": [
+        "05166903fc38a77271adbab7b5726899"
+      ]
+    },
+    {
+      "applicationId": "4ee40d6774dbec63bc074383becc9228",
+      "dependencyId": "0d3c0edea1ec4fddfc9587e5fa828564",
+      "via": "library",
+      "library": "Shop.Transport",
+      "findingIds": [
+        "05166903fc38a77271adbab7b5726899"
+      ]
+    },
+    {
+      "applicationId": "d3035cb92c060b1c7b281cb8f678a132",
+      "dependencyId": "3908f438ebd99ecee59db7983c7000a1",
+      "via": "included",
+      "findingIds": [
+        "7767731cada7aff789a3af8d049e14f7"
+      ]
+    },
+    {
+      "applicationId": "6b964f2ba233de32c730b48cdf9cb379",
+      "dependencyId": "095c9f7886c61f80d0d2533cbc4d465a",
+      "via": "included",
+      "findingIds": [
+        "5efd695193b6dfb71fd305fa4dfd570e"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "4062eeb0ad977c92fef0e2cabab6b2ca",
+      "via": "own",
+      "findingIds": [
+        "2c9068604d5afce5374d87a795004189"
+      ]
+    },
+    {
+      "applicationId": "4ee40d6774dbec63bc074383becc9228",
+      "dependencyId": "b5965a056ac9f4e5ec133bbad00f5982",
+      "via": "own",
+      "findingIds": [
+        "62d503ab45a1159a10b5f7db6ed1b1c6"
+      ]
+    }
+  ],
+  "unassigned": [
+    {
+      "dependencyId": "84c6e780f22fc59fac7c4b22846cce08",
+      "status": "unattributed",
+      "reason": "no_owning_project",
+      "findingIds": [
+        "11dbf671f35f272c324e9d66fc3a048e"
+      ]
+    },
+    {
+      "dependencyId": "60a75fb5ee82ac559fe6f58bc2f9f379",
+      "status": "unattributed",
+      "reason": "library_configuration",
+      "project": "Shop.Transport",
+      "findingIds": [
+        "48bf8471ee329b8da72b4497c2ce5c44"
+      ]
+    },
+    {
+      "dependencyId": "d44eeecba180017a6813299bf8e7ca16",
+      "status": "shared",
+      "reason": "library_shared",
+      "project": "Shop.Common",
+      "findingIds": [
+        "821fff0ccd156ca0d1fee5a86d2991e4"
+      ]
+    },
+    {
+      "dependencyId": "de2491e9ccf4efdd2f8601e82363f91c",
+      "status": "unattributed",
+      "reason": "library_not_referenced",
+      "project": "Shop.Orphan",
+      "findingIds": [
+        "94028fc78748ac1edcd254ecc5372fd4"
+      ]
+    },
+    {
+      "dependencyId": "935d36f19010313c10b170e960d921a6",
+      "status": "unattributed",
+      "reason": "library_not_referenced",
+      "project": "Shop.TestOnly",
+      "findingIds": [
+        "e232f6345b13bbacec5ebe5d41e4998c"
+      ]
+    },
+    {
+      "dependencyId": "2ede557250c70d7e443ebf72634da5f0",
+      "status": "unattributed",
+      "reason": "no_owning_project",
+      "findingIds": [
+        "b94eb4116013d53ca2508a2414911459"
+      ]
+    },
+    {
+      "dependencyId": "ad8109ae008497ac7155eecabbf407fb",
+      "status": "unattributed",
+      "reason": "project_needs_review",
+      "project": "ConditionalOutput",
+      "findingIds": [
+        "d9efcb19b2b8f4214972e9315ef4bdb8"
+      ]
+    },
+    {
+      "dependencyId": "bcbabfc82c4ffc8d0bb6856f22a9a2df",
+      "status": "unattributed",
+      "reason": "several_projects_in_folder",
+      "findingIds": [
+        "c2861ddb2ae016d640529b00dc43a1b9"
+      ]
+    },
+    {
+      "dependencyId": "2cacc7e5c92cd564967faf01c95b921f",
+      "status": "unattributed",
+      "reason": "no_owning_project",
+      "findingIds": [
+        "3056b74342c84100e65c9a26b7254f80"
+      ]
+    },
+    {
+      "dependencyId": "d07ae272ef6b68380019e241c4cbe5d1",
+      "status": "unattributed",
+      "reason": "no_owning_project",
+      "findingIds": [
+        "eed21988ce814ee24f133e90624591cf"
+      ]
+    },
+    {
+      "dependencyId": "4db1f8cd7946bc1fba272dc9080ebf38",
+      "status": "unattributed",
+      "reason": "tooling_project",
+      "project": "Shop.Migrator",
+      "findingIds": [
+        "103f7bd2963705531ae5b67cae315a40"
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "scan.project_unreadable",
+      "severity": "warning",
+      "message": "A project file could not be read, so the project could not be classified.",
+      "source": "analyzer",
+      "location": {
+        "filePath": "review/Unreadable/Unreadable.csproj"
+      },
+      "workspaceFolder": 0
+    }
+  ],
+  "folderNames": [
+    "attribution"
+  ]
+}

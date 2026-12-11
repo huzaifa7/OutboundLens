@@ -190,6 +190,10 @@ internal sealed class AttributionHarness : IDisposable, IAttributionSink
     {
     }
 
+    void IAttributionSink.ProjectFiles(int count)
+    {
+    }
+
     void IAttributionSink.Add(Application application)
     {
         Applications.Add(application);

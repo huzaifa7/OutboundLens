@@ -1,0 +1,277 @@
+@import '@xyflow/react/dist/style.css';
+
+/* The graph uses the whole width of the panel; text keeps a readable measure. */
+.app:has(.graph-canvas) {
+  max-width: none;
+}
+
+.graph-canvas {
+  height: calc(100vh - 20rem);
+  min-height: 320px;
+  border: 1px solid var(--vscode-widget-border, var(--vscode-contrastBorder, transparent));
+}
+
+.graph-canvas .react-flow {
+  --xy-background-color: var(--vscode-editor-background);
+  --xy-edge-stroke: var(--vscode-descriptionForeground);
+  --xy-attribution-background-color: var(--vscode-editor-background);
+}
+
+.graph-node {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2px 10px;
+  border: 1px solid var(--vscode-foreground);
+  background: var(--vscode-editorWidget-background);
+  color: var(--vscode-foreground);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.graph-node > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.graph-node-name {
+  font-weight: 600;
+}
+
+.graph-node-kind {
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+}
+
+.graph-node-badges {
+  display: flex;
+  gap: 4px;
+  font-size: 10px;
+}
+
+/* Applications are rounded with a heavier border; dependencies are square with a colour bar. */
+.graph-node-application {
+  border-width: 2px;
+  border-radius: 24px;
+  padding-inline: 18px;
+}
+
+.graph-node-dependency {
+  border-left: 6px solid var(--vscode-descriptionForeground);
+}
+
+.graph-node-dependency.category-http-api {
+  border-left-color: var(--vscode-charts-blue);
+}
+
+.graph-node-dependency.category-database {
+  border-left-color: var(--vscode-charts-purple);
+}
+
+.graph-node-dependency.category-messaging {
+  border-left-color: var(--vscode-charts-orange);
+}
+
+.graph-node-dependency.category-cache {
+  border-left-color: var(--vscode-charts-red);
+}
+
+.graph-node-dependency.category-storage {
+  border-left-color: var(--vscode-charts-green);
+}
+
+/* The handles only anchor the lines; nothing can be connected. */
+.graph-canvas .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.graph-canvas .graph-line-indirect .react-flow__edge-path {
+  stroke-dasharray: 6 4;
+}
+
+/* Zoomed far out: no text, so the shape and the fill say what a node is. */
+.graph-node-far {
+  border-width: 4px;
+}
+
+.graph-node-dependency.graph-node-far {
+  background: var(--vscode-descriptionForeground);
+}
+
+.graph-node-dependency.graph-node-far.category-http-api {
+  background: var(--vscode-charts-blue);
+}
+
+.graph-node-dependency.graph-node-far.category-database {
+  background: var(--vscode-charts-purple);
+}
+
+.graph-node-dependency.graph-node-far.category-messaging {
+  background: var(--vscode-charts-orange);
+}
+
+.graph-node-dependency.graph-node-far.category-cache {
+  background: var(--vscode-charts-red);
+}
+
+.graph-node-dependency.graph-node-far.category-storage {
+  background: var(--vscode-charts-green);
+}
+
+/* The label that stays the same size at any zoom. */
+.graph-label {
+  max-width: min(20rem, 80vw);
+  padding: 4px 8px;
+  border: 1px solid var(--vscode-widget-border, var(--vscode-contrastBorder, transparent));
+  background: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background));
+  color: var(--vscode-editorHoverWidget-foreground, var(--vscode-foreground));
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.graph-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block-end: 6px;
+}
+
+.graph-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-block-start: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--vscode-widget-border, var(--vscode-contrastBorder, transparent));
+  overflow-wrap: anywhere;
+}
+
+.graph-node:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 3px;
+}
+
+.graph-canvas .react-flow__node.selected .graph-node {
+  outline: 3px solid var(--vscode-focusBorder);
+}
+
+.graph-canvas .react-flow__node.selected .graph-node:focus-visible {
+  outline-style: double;
+  outline-width: 5px;
+}
+
+.graph-canvas .graph-line-selected .react-flow__edge-path {
+  stroke: var(--vscode-focusBorder);
+  stroke-width: 3;
+}
+
+.graph-canvas .graph-faded {
+  opacity: 0.25;
+}
+
+.graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-block: 8px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.graph-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.graph-mark {
+  display: inline-block;
+  flex: none;
+  width: 1.5em;
+}
+
+.graph-mark-application {
+  height: 0.8em;
+  border: 2px solid var(--vscode-foreground);
+  border-radius: 0.6em;
+}
+
+.graph-mark-dependency {
+  height: 0.8em;
+  border: 1px solid var(--vscode-foreground);
+  border-left-width: 4px;
+}
+
+.graph-mark-line {
+  border-top: 2px solid var(--vscode-descriptionForeground);
+}
+
+.graph-mark-line-indirect {
+  border-top: 2px dashed var(--vscode-descriptionForeground);
+}
+
+/*
+ * High contrast: borders and lines take the theme's contrast colours. A dependency's left bar keeps
+ * its category colour, so that it matches the legend.
+ */
+.vscode-high-contrast .graph-node,
+.vscode-high-contrast-light .graph-node {
+  border-block-color: var(--vscode-contrastBorder);
+  border-right-color: var(--vscode-contrastBorder);
+}
+
+.vscode-high-contrast .graph-node-application,
+.vscode-high-contrast-light .graph-node-application {
+  border-left-color: var(--vscode-contrastBorder);
+}
+
+.vscode-high-contrast .graph-label,
+.vscode-high-contrast-light .graph-label {
+  border-color: var(--vscode-contrastBorder);
+}
+
+/* Faded less, so that what is not selected can still be read. */
+.vscode-high-contrast .graph-canvas .graph-faded,
+.vscode-high-contrast-light .graph-canvas .graph-faded {
+  opacity: 0.6;
+}
+
+.vscode-high-contrast .graph-canvas .react-flow,
+.vscode-high-contrast-light .graph-canvas .react-flow {
+  --xy-edge-stroke: var(--vscode-contrastBorder);
+}
+
+.vscode-high-contrast .graph-canvas .react-flow__node.selected .graph-node,
+.vscode-high-contrast-light .graph-canvas .react-flow__node.selected .graph-node {
+  outline-color: var(--vscode-contrastActiveBorder, var(--vscode-focusBorder));
+}
+
+.vscode-high-contrast .graph-node-kind,
+.vscode-high-contrast-light .graph-node-kind {
+  color: var(--vscode-foreground);
+}
+
+/* The label must not take clicks meant for the nodes under it. */
+.graph-canvas .react-flow__node-toolbar {
+  pointer-events: none;
+}
+
+.graph-state {
+  margin-block-end: 8px;
+}
+
+.graph-state p {
+  margin-block: 0 6px;
+}
+
+.graph-state button {
+  margin-inline-end: 6px;
+}

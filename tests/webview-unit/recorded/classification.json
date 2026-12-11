@@ -1,0 +1,1175 @@
+{
+  "reset": true,
+  "findings": [
+    {
+      "id": "1f59408f363015288cfc440490ae4843",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "pay-dev.invalid",
+      "maskedValue": "https://pay-dev.invalid/api",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.Development.json",
+        "line": 3,
+        "column": 12
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Payments:Url",
+      "environmentVariant": "Development",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "02ad1718d64182681eae3f44987aee3d",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "Catalogue.invalid:443",
+      "maskedValue": "https://Catalogue.invalid:443/v1/?***",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 2,
+        "column": 19
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "CatalogueUrl",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "eb2276ed5f34cac0f906b3010541ada6",
+      "status": "confirmed",
+      "kind": "connection_string",
+      "label": "orders-db.invalid/Orders",
+      "maskedValue": "Server=orders-db.invalid;Database=Orders;User Id=***;Password=***",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 4,
+        "column": 15
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "ConnectionStrings:Orders",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "78ce4cf9143067e71c5f84ab12bfc9ce",
+      "status": "confirmed",
+      "kind": "connection_string",
+      "label": "orders-db.invalid/Invoices",
+      "maskedValue": "Server=orders-db.invalid;Database=Invoices;User Id=***;Password=***",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 5,
+        "column": 17
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "ConnectionStrings:Invoices",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "7647cc7a5063cbe934dd61ed174f8f18",
+      "status": "confirmed",
+      "kind": "connection_string",
+      "label": "ledger-db.invalid/ledger",
+      "maskedValue": "Host=ledger-db.invalid;Database=ledger;Username=***;Password=***",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 6,
+        "column": 15
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "ConnectionStrings:Ledger",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "084c8d78e58168398350504ae31c1600",
+      "status": "confirmed",
+      "kind": "service_uri",
+      "label": "ledger-db.invalid:5432/ledger",
+      "maskedValue": "postgres://***@ledger-db.invalid:5432/ledger",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 9,
+        "column": 12
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Ledger:Uri",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "0406e2fb95a1d05d05aad8246b209c08",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "pay.invalid",
+      "maskedValue": "https://***@pay.invalid/api",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 12,
+        "column": 12
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Payments:Url",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "4fa6543a64c3a4e1be2d068fdfc2c25e",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "billing.invalid",
+      "maskedValue": "https://billing.invalid/api",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 15,
+        "column": 12
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Billing:Url",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "ce2912011b16d71afa11cfc7423003c3",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "nested.invalid",
+      "maskedValue": "https://nested.invalid/api",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 19,
+        "column": 14
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Outer:Inner:Url",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "5a6b218db51c55b63b9f0bfd5dcc280e",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "pay.invalid",
+      "maskedValue": "http://pay.invalid/api",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 23,
+        "column": 17
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Reports:Endpoint",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "bec22fa3e6c446d125a2efd40c06ead5",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "pay.invalid",
+      "maskedValue": "https://pay.invalid/search",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 26,
+        "column": 17
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Search:Endpoint",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "fd567f942c7c5f2463c4ea32b342d6e5",
+      "status": "confirmed",
+      "kind": "service_uri",
+      "label": "mq.invalid/orders",
+      "maskedValue": "amqp://mq.invalid/orders",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 29,
+        "column": 15
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Queues:Orders",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "77cea0c1abef13e5af7aa42f22bd5268",
+      "status": "confirmed",
+      "kind": "service_uri",
+      "label": "mq.invalid/billing",
+      "maskedValue": "amqp://mq.invalid/billing",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 30,
+        "column": 16
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Queues:Billing",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "b88bddb82d155391c12bc5cf4e112405",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "gateway.invalid",
+      "maskedValue": "https://gateway.invalid/charge",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 32,
+        "column": 18
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "PaymentsUrl",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "204fc4f70afb25017e7cb24a7608d397",
+      "status": "inferred",
+      "kind": "web_address",
+      "label": "www.invalid",
+      "maskedValue": "https://www.invalid/terms",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 33,
+        "column": 25
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "TermsOfServiceLink",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "9a0bd0523838f4806be136f80abe70d1",
+      "status": "confirmed",
+      "kind": "connection_string",
+      "label": "shop.redis.cache.windows.net:6380",
+      "maskedValue": "shop.redis.cache.windows.net:6380,password=***,ssl=***",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 35,
+        "column": 25
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Redis:ConnectionString",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "d79d6ceb1f66bf89dd2d96afdfa7c8d6",
+      "status": "confirmed",
+      "kind": "storage_endpoint",
+      "label": "shopfiles.blob.core.windows.net/uploads",
+      "maskedValue": "https://shopfiles.blob.core.windows.net/uploads?***",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 38,
+        "column": 16
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Storage:Uploads",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "4f656fb70278f1f672fe2262998b957f",
+      "status": "confirmed",
+      "kind": "service_uri",
+      "label": "events.invalid:9092",
+      "maskedValue": "kafka://events.invalid:9092",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 41,
+        "column": 15
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Events:Broker",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "504275b538d58ce638718d33a20abcc6",
+      "status": "confirmed",
+      "kind": "service_uri",
+      "label": "mail.invalid:25",
+      "maskedValue": "smtp://mail.invalid:25",
+      "location": {
+        "filePath": "src/Shop.Api/appsettings.json",
+        "line": 44,
+        "column": 15
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Mail:Server",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "da08f5a85e0261d1d51f4c39ff0b4676",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "catalogue.invalid",
+      "maskedValue": "https://catalogue.invalid/v1",
+      "location": {
+        "filePath": "src/Shop.Worker/appsettings.json",
+        "line": 2,
+        "column": 19
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "CatalogueUrl",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "a6db7b0cd4d57ba0872498a20c5f02c4",
+      "status": "confirmed",
+      "kind": "web_address",
+      "label": "pay-worker.invalid",
+      "maskedValue": "https://pay-worker.invalid/api",
+      "location": {
+        "filePath": "src/Shop.Worker/appsettings.json",
+        "line": 4,
+        "column": 12
+      },
+      "workspaceFolder": 0,
+      "configKeyPath": "Payments:Url",
+      "isLocal": false,
+      "isGitIgnored": false
+    }
+  ],
+  "sourceFindings": [
+    {
+      "id": "1f31109be5c83fcfb28884f928028498",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "web_address",
+      "label": "catalogue.invalid",
+      "maskedValue": "https://catalogue.invalid/v1?***",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "src/Shop.Api/Clients.cs",
+        "line": 18,
+        "column": 25
+      },
+      "workspaceFolder": 0,
+      "containingType": "Clients",
+      "containingMember": "Catalogue",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "33da8a51281eb70b5228c4ff2a5b8e64",
+      "status": "unresolved",
+      "category": "http-api",
+      "literalType": "none",
+      "label": "Payments:Url",
+      "maskedValue": "",
+      "patternId": "http.baseAddress",
+      "api": "HttpClient.BaseAddress",
+      "location": {
+        "filePath": "src/Shop.Api/Clients.cs",
+        "line": 24,
+        "column": 30
+      },
+      "workspaceFolder": 0,
+      "containingType": "Clients",
+      "containingMember": "Payments",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "reference": {
+        "type": "configuration_key",
+        "name": "Payments:Url"
+      }
+    },
+    {
+      "id": "44078f66195fe358c37eacecd0550601",
+      "status": "unresolved",
+      "category": "database",
+      "literalType": "none",
+      "label": "ConnectionStrings:Orders",
+      "maskedValue": "",
+      "patternId": "db.sqlServer",
+      "api": "new SqlConnection",
+      "location": {
+        "filePath": "src/Shop.Api/Clients.cs",
+        "line": 29,
+        "column": 44
+      },
+      "workspaceFolder": 0,
+      "containingType": "Clients",
+      "containingMember": "Orders",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "reference": {
+        "type": "configuration_key",
+        "name": "ConnectionStrings:Orders"
+      }
+    },
+    {
+      "id": "114561d032e17ce362e8102b31698b98",
+      "status": "unresolved",
+      "category": "http-api",
+      "literalType": "none",
+      "label": "Billing:Url",
+      "maskedValue": "",
+      "patternId": "http.baseAddress",
+      "api": "HttpClient.BaseAddress",
+      "location": {
+        "filePath": "src/Shop.Api/Clients.cs",
+        "line": 35,
+        "column": 30
+      },
+      "workspaceFolder": 0,
+      "containingType": "Clients",
+      "containingMember": "Billing",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "reference": {
+        "type": "configuration_key",
+        "name": "Billing:Url"
+      }
+    },
+    {
+      "id": "e26146655ba8e5fcf09185a99512f5b3",
+      "status": "unresolved",
+      "category": "http-api",
+      "literalType": "none",
+      "label": "Outer:Inner:Url",
+      "maskedValue": "",
+      "patternId": "http.baseAddress",
+      "api": "HttpClient.BaseAddress",
+      "location": {
+        "filePath": "src/Shop.Api/Clients.cs",
+        "line": 40,
+        "column": 30
+      },
+      "workspaceFolder": 0,
+      "containingType": "Clients",
+      "containingMember": "Nested",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "reference": {
+        "type": "configuration_key",
+        "name": "Outer:Inner:Url"
+      }
+    },
+    {
+      "id": "4fc030b5638e44516b8a574996c0cec6",
+      "status": "unresolved",
+      "category": "http-api",
+      "literalType": "none",
+      "label": "HttpClient.BaseAddress",
+      "maskedValue": "",
+      "patternId": "http.baseAddress",
+      "api": "HttpClient.BaseAddress",
+      "location": {
+        "filePath": "src/Shop.Api/Clients.cs",
+        "line": 46,
+        "column": 30
+      },
+      "workspaceFolder": 0,
+      "containingType": "Clients",
+      "containingMember": "Passed",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "reference": {
+        "type": "configuration_key"
+      }
+    },
+    {
+      "id": "a9afb4a898c8d69fa886f32b512f7118",
+      "status": "unresolved",
+      "category": "http-api",
+      "literalType": "none",
+      "label": "HttpClient.BaseAddress",
+      "maskedValue": "",
+      "patternId": "http.baseAddress",
+      "api": "HttpClient.BaseAddress",
+      "location": {
+        "filePath": "src/Shop.Api/Clients.cs",
+        "line": 51,
+        "column": 29
+      },
+      "workspaceFolder": 0,
+      "containingType": "Clients",
+      "containingMember": "Twice",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "reference": {
+        "type": "expression"
+      }
+    },
+    {
+      "id": "71455e3bba542b5ff68fe4c01667d65e",
+      "status": "unresolved",
+      "category": "http-api",
+      "literalType": "none",
+      "label": "HttpClient.BaseAddress",
+      "maskedValue": "",
+      "patternId": "http.baseAddress",
+      "api": "HttpClient.BaseAddress",
+      "location": {
+        "filePath": "src/Shop.Api/Clients.cs",
+        "line": 52,
+        "column": 30
+      },
+      "workspaceFolder": 0,
+      "containingType": "Clients",
+      "containingMember": "Twice",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "reference": {
+        "type": "expression"
+      }
+    },
+    {
+      "id": "6ca0c8cfe769831080aa1354bcda9261",
+      "status": "unresolved",
+      "category": "http-api",
+      "literalType": "none",
+      "label": "HttpClient.BaseAddress",
+      "maskedValue": "",
+      "patternId": "http.baseAddress",
+      "api": "HttpClient.BaseAddress",
+      "location": {
+        "filePath": "src/Shop.Api/Clients.cs",
+        "line": 57,
+        "column": 30
+      },
+      "workspaceFolder": 0,
+      "containingType": "Clients",
+      "containingMember": "Once",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "reference": {
+        "type": "expression"
+      }
+    },
+    {
+      "id": "bbe729a970a1ebf593ca0c667525f220",
+      "status": "confirmed",
+      "category": "cache",
+      "literalType": "host_port",
+      "label": "shared.invalid:7000",
+      "maskedValue": "shared.invalid:7000",
+      "patternId": "cache.redis",
+      "api": "ConnectionMultiplexer.Connect",
+      "location": {
+        "filePath": "src/Shop.Api/Clients.cs",
+        "line": 63,
+        "column": 51
+      },
+      "workspaceFolder": 0,
+      "containingType": "Clients",
+      "containingMember": "Shared",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "8d5288b1eeeb56e364c787bbd5f695cc",
+      "status": "confirmed",
+      "category": "database",
+      "literalType": "connection_string",
+      "label": "shared.invalid,7000",
+      "maskedValue": "Server=shared.invalid,7000",
+      "patternId": "db.sqlServer",
+      "api": "new SqlConnection",
+      "location": {
+        "filePath": "src/Shop.Api/Clients.cs",
+        "line": 64,
+        "column": 42
+      },
+      "workspaceFolder": 0,
+      "containingType": "Clients",
+      "containingMember": "Shared",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "f0a5f01c10f39dc26755b3cfb64fcac0",
+      "status": "confirmed",
+      "category": "messaging",
+      "literalType": "connection_string",
+      "label": "shop-bus.servicebus.windows.net",
+      "maskedValue": "Endpoint=sb://shop-bus.servicebus.windows.net/;SharedAccessKeyName=***;SharedAccessKey=***",
+      "patternId": "msg.serviceBus",
+      "api": "new ServiceBusClient",
+      "location": {
+        "filePath": "src/Shop.Api/Infrastructure.cs",
+        "line": 13,
+        "column": 40
+      },
+      "workspaceFolder": 0,
+      "containingType": "Infrastructure",
+      "containingMember": "Messages",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "976d173c873fedb6372b4280626f42c4",
+      "status": "confirmed",
+      "category": "storage",
+      "literalType": "storage_endpoint",
+      "label": "shopfiles.blob.core.windows.net/uploads",
+      "maskedValue": "https://shopfiles.blob.core.windows.net/uploads#***",
+      "patternId": "storage.azureBlob",
+      "api": "new BlobServiceClient",
+      "location": {
+        "filePath": "src/Shop.Api/Infrastructure.cs",
+        "line": 19,
+        "column": 45
+      },
+      "workspaceFolder": 0,
+      "containingType": "Infrastructure",
+      "containingMember": "Files",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "0481961b12a77a21c17596ed4850f8b5",
+      "status": "confirmed",
+      "category": "http-api",
+      "literalType": "storage_endpoint",
+      "label": "shopexports.blob.core.windows.net/exports",
+      "maskedValue": "https://shopexports.blob.core.windows.net/exports",
+      "patternId": "http.request",
+      "api": "HttpClient.GetAsync",
+      "location": {
+        "filePath": "src/Shop.Api/Infrastructure.cs",
+        "line": 25,
+        "column": 25
+      },
+      "workspaceFolder": 0,
+      "containingType": "Infrastructure",
+      "containingMember": "Export",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "fadea1e45d433ac8101d83694836aa6a",
+      "status": "confirmed",
+      "category": "database",
+      "literalType": "connection_string",
+      "label": "ledger-db.invalid/ledger",
+      "maskedValue": "Host=ledger-db.invalid;Database=ledger",
+      "patternId": "db.efCore",
+      "api": "UseNpgsql",
+      "location": {
+        "filePath": "src/Shop.Api/Infrastructure.cs",
+        "line": 31,
+        "column": 27
+      },
+      "workspaceFolder": 0,
+      "containingType": "Infrastructure",
+      "containingMember": "Ledger",
+      "isLocal": false,
+      "isGitIgnored": false
+    },
+    {
+      "id": "cf66d42befbc8941e61014be0cdb0268",
+      "status": "unresolved",
+      "category": "http-api",
+      "literalType": "none",
+      "label": "Payments:Url",
+      "maskedValue": "",
+      "patternId": "http.baseAddress",
+      "api": "HttpClient.BaseAddress",
+      "location": {
+        "filePath": "src/Shop.Worker/Jobs.cs",
+        "line": 12,
+        "column": 30
+      },
+      "workspaceFolder": 0,
+      "containingType": "Jobs",
+      "containingMember": "Pay",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "reference": {
+        "type": "configuration_key",
+        "name": "Payments:Url"
+      }
+    },
+    {
+      "id": "8d5ed5052d69ed1789211c7cd8479a4b",
+      "status": "unresolved",
+      "category": "http-api",
+      "literalType": "none",
+      "label": "Reports:Endpoint",
+      "maskedValue": "",
+      "patternId": "http.baseAddress",
+      "api": "HttpClient.BaseAddress",
+      "location": {
+        "filePath": "src/Shop.Worker/Jobs.cs",
+        "line": 18,
+        "column": 30
+      },
+      "workspaceFolder": 0,
+      "containingType": "Jobs",
+      "containingMember": "Report",
+      "isLocal": false,
+      "isGitIgnored": false,
+      "reference": {
+        "type": "configuration_key",
+        "name": "Reports:Endpoint"
+      }
+    }
+  ],
+  "applications": [
+    {
+      "id": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "name": "Shop.Api",
+      "kind": "web",
+      "workspaceFolder": 0,
+      "projectPath": "src/Shop.Api/Shop.Api.csproj",
+      "rule": "app.web_sdk"
+    },
+    {
+      "id": "4ee40d6774dbec63bc074383becc9228",
+      "name": "Shop.Worker",
+      "kind": "worker",
+      "workspaceFolder": 0,
+      "projectPath": "src/Shop.Worker/Shop.Worker.csproj",
+      "rule": "app.worker_sdk"
+    }
+  ],
+  "reviewProjects": [],
+  "dependencies": [
+    {
+      "id": "b46b2363b5fef59132bfbf5fd4837a40",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "234a00ab757e7a3d36b445c802f3c046",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "cbb04fbb916b04128749f621b1e8aa17",
+      "category": "database",
+      "product": "sql-server",
+      "status": "confirmed"
+    },
+    {
+      "id": "bf03df793233393a9880fdbc5d9e8294",
+      "category": "database",
+      "status": "confirmed"
+    },
+    {
+      "id": "53552fedcefa0455a24c694dedd587f6",
+      "category": "database",
+      "product": "postgresql",
+      "status": "confirmed"
+    },
+    {
+      "id": "3afa344a376ca3c5e786a618370acfff",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "8a9518524e505ff2f500b7f4e5469952",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "a4d6d8cb7b16f9d997ed5f5fefccaec2",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "ce9cf9688ce0905433d5e0b883798070",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "ed0e3031eaa560d927c38d0c4df8c2b9",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "65512f9e6da2e8b13757a34b2aaf7eea",
+      "category": "messaging",
+      "status": "confirmed"
+    },
+    {
+      "id": "36fdb74a30962ce4b0a41471aedd6ab1",
+      "category": "messaging",
+      "status": "confirmed"
+    },
+    {
+      "id": "4ccc6a2d808a5add6d33d7388148841a",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "f15ac8d570f788311123304a53a59eae",
+      "category": "other",
+      "status": "inferred"
+    },
+    {
+      "id": "e357c3480e879f69f3ff0530c1921ac4",
+      "category": "cache",
+      "product": "azure-redis",
+      "status": "confirmed"
+    },
+    {
+      "id": "5de39c157c808bf0510001d7dcf9fb1c",
+      "category": "storage",
+      "product": "azure-blob",
+      "status": "confirmed"
+    },
+    {
+      "id": "3a5b7f8c6b86cc9aad917a95c07e29d0",
+      "category": "messaging",
+      "product": "kafka",
+      "status": "confirmed"
+    },
+    {
+      "id": "6860f3bff4c1adef17ac0f62cb6e6fa2",
+      "category": "other",
+      "status": "confirmed"
+    },
+    {
+      "id": "1b640375453b6ccfb8f64c894a07d2d3",
+      "category": "http-api",
+      "status": "confirmed"
+    },
+    {
+      "id": "4340c0119f8f3f017be34da438e074ba",
+      "category": "http-api",
+      "status": "unresolved"
+    },
+    {
+      "id": "48d08475215584becba3d822f58e9e93",
+      "category": "http-api",
+      "status": "unresolved"
+    },
+    {
+      "id": "36d427fb104093481b99ff81f79cb25c",
+      "category": "http-api",
+      "status": "unresolved"
+    },
+    {
+      "id": "3239a88c6171f4d056fca408fce1b731",
+      "category": "cache",
+      "product": "redis",
+      "status": "confirmed"
+    },
+    {
+      "id": "d0328c0c6ceaca60c807638987fd984b",
+      "category": "database",
+      "product": "sql-server",
+      "status": "confirmed"
+    },
+    {
+      "id": "1dee08b6b134046d979edbcdd5254b24",
+      "category": "messaging",
+      "product": "azure-service-bus",
+      "status": "confirmed"
+    },
+    {
+      "id": "1c914992aaabecbeb787bc9dde45fbd3",
+      "category": "storage",
+      "product": "azure-blob",
+      "status": "confirmed"
+    },
+    {
+      "id": "0bf77dcb9f68c73a0812f4075ec92789",
+      "category": "http-api",
+      "status": "unresolved"
+    }
+  ],
+  "attributions": [
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "b46b2363b5fef59132bfbf5fd4837a40",
+      "via": "own",
+      "findingIds": [
+        "1f59408f363015288cfc440490ae4843"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "234a00ab757e7a3d36b445c802f3c046",
+      "via": "own",
+      "findingIds": [
+        "02ad1718d64182681eae3f44987aee3d",
+        "1f31109be5c83fcfb28884f928028498"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "cbb04fbb916b04128749f621b1e8aa17",
+      "via": "own",
+      "findingIds": [
+        "eb2276ed5f34cac0f906b3010541ada6"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "bf03df793233393a9880fdbc5d9e8294",
+      "via": "own",
+      "findingIds": [
+        "78ce4cf9143067e71c5f84ab12bfc9ce"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "53552fedcefa0455a24c694dedd587f6",
+      "via": "own",
+      "findingIds": [
+        "7647cc7a5063cbe934dd61ed174f8f18",
+        "084c8d78e58168398350504ae31c1600",
+        "fadea1e45d433ac8101d83694836aa6a"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "3afa344a376ca3c5e786a618370acfff",
+      "via": "own",
+      "findingIds": [
+        "0406e2fb95a1d05d05aad8246b209c08"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "8a9518524e505ff2f500b7f4e5469952",
+      "via": "own",
+      "findingIds": [
+        "4fa6543a64c3a4e1be2d068fdfc2c25e"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "a4d6d8cb7b16f9d997ed5f5fefccaec2",
+      "via": "own",
+      "findingIds": [
+        "ce2912011b16d71afa11cfc7423003c3"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "ce9cf9688ce0905433d5e0b883798070",
+      "via": "own",
+      "findingIds": [
+        "5a6b218db51c55b63b9f0bfd5dcc280e"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "ed0e3031eaa560d927c38d0c4df8c2b9",
+      "via": "own",
+      "findingIds": [
+        "bec22fa3e6c446d125a2efd40c06ead5"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "65512f9e6da2e8b13757a34b2aaf7eea",
+      "via": "own",
+      "findingIds": [
+        "fd567f942c7c5f2463c4ea32b342d6e5"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "36fdb74a30962ce4b0a41471aedd6ab1",
+      "via": "own",
+      "findingIds": [
+        "77cea0c1abef13e5af7aa42f22bd5268"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "4ccc6a2d808a5add6d33d7388148841a",
+      "via": "own",
+      "findingIds": [
+        "b88bddb82d155391c12bc5cf4e112405"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "f15ac8d570f788311123304a53a59eae",
+      "via": "own",
+      "findingIds": [
+        "204fc4f70afb25017e7cb24a7608d397"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "e357c3480e879f69f3ff0530c1921ac4",
+      "via": "own",
+      "findingIds": [
+        "9a0bd0523838f4806be136f80abe70d1"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "5de39c157c808bf0510001d7dcf9fb1c",
+      "via": "own",
+      "findingIds": [
+        "d79d6ceb1f66bf89dd2d96afdfa7c8d6",
+        "976d173c873fedb6372b4280626f42c4"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "3a5b7f8c6b86cc9aad917a95c07e29d0",
+      "via": "own",
+      "findingIds": [
+        "4f656fb70278f1f672fe2262998b957f"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "6860f3bff4c1adef17ac0f62cb6e6fa2",
+      "via": "own",
+      "findingIds": [
+        "504275b538d58ce638718d33a20abcc6"
+      ]
+    },
+    {
+      "applicationId": "4ee40d6774dbec63bc074383becc9228",
+      "dependencyId": "234a00ab757e7a3d36b445c802f3c046",
+      "via": "own",
+      "findingIds": [
+        "da08f5a85e0261d1d51f4c39ff0b4676"
+      ]
+    },
+    {
+      "applicationId": "4ee40d6774dbec63bc074383becc9228",
+      "dependencyId": "1b640375453b6ccfb8f64c894a07d2d3",
+      "via": "own",
+      "findingIds": [
+        "a6db7b0cd4d57ba0872498a20c5f02c4"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "b46b2363b5fef59132bfbf5fd4837a40",
+      "via": "own",
+      "matchedBySettingName": true,
+      "findingIds": [
+        "33da8a51281eb70b5228c4ff2a5b8e64"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "3afa344a376ca3c5e786a618370acfff",
+      "via": "own",
+      "matchedBySettingName": true,
+      "findingIds": [
+        "33da8a51281eb70b5228c4ff2a5b8e64"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "cbb04fbb916b04128749f621b1e8aa17",
+      "via": "own",
+      "matchedBySettingName": true,
+      "findingIds": [
+        "44078f66195fe358c37eacecd0550601"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "8a9518524e505ff2f500b7f4e5469952",
+      "via": "own",
+      "matchedBySettingName": true,
+      "findingIds": [
+        "114561d032e17ce362e8102b31698b98"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "a4d6d8cb7b16f9d997ed5f5fefccaec2",
+      "via": "own",
+      "matchedBySettingName": true,
+      "findingIds": [
+        "e26146655ba8e5fcf09185a99512f5b3"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "4340c0119f8f3f017be34da438e074ba",
+      "via": "own",
+      "findingIds": [
+        "4fc030b5638e44516b8a574996c0cec6"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "48d08475215584becba3d822f58e9e93",
+      "via": "own",
+      "findingIds": [
+        "a9afb4a898c8d69fa886f32b512f7118",
+        "71455e3bba542b5ff68fe4c01667d65e"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "36d427fb104093481b99ff81f79cb25c",
+      "via": "own",
+      "findingIds": [
+        "6ca0c8cfe769831080aa1354bcda9261"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "3239a88c6171f4d056fca408fce1b731",
+      "via": "own",
+      "findingIds": [
+        "bbe729a970a1ebf593ca0c667525f220"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "d0328c0c6ceaca60c807638987fd984b",
+      "via": "own",
+      "findingIds": [
+        "8d5288b1eeeb56e364c787bbd5f695cc"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "1dee08b6b134046d979edbcdd5254b24",
+      "via": "own",
+      "findingIds": [
+        "f0a5f01c10f39dc26755b3cfb64fcac0"
+      ]
+    },
+    {
+      "applicationId": "e56695d7ef1c81a8e5d1d25be38341fc",
+      "dependencyId": "1c914992aaabecbeb787bc9dde45fbd3",
+      "via": "own",
+      "findingIds": [
+        "0481961b12a77a21c17596ed4850f8b5"
+      ]
+    },
+    {
+      "applicationId": "4ee40d6774dbec63bc074383becc9228",
+      "dependencyId": "1b640375453b6ccfb8f64c894a07d2d3",
+      "via": "own",
+      "matchedBySettingName": true,
+      "findingIds": [
+        "cf66d42befbc8941e61014be0cdb0268"
+      ]
+    },
+    {
+      "applicationId": "4ee40d6774dbec63bc074383becc9228",
+      "dependencyId": "0bf77dcb9f68c73a0812f4075ec92789",
+      "via": "own",
+      "findingIds": [
+        "8d5ed5052d69ed1789211c7cd8479a4b"
+      ]
+    }
+  ],
+  "unassigned": [],
+  "diagnostics": [],
+  "folderNames": [
+    "classification"
+  ]
+}

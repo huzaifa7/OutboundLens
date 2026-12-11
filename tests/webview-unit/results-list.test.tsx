@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
@@ -28,15 +28,16 @@ const finding = (over: Partial<ConfigurationFinding> = {}): ConfigurationFinding
 function renderApp() {
   const vscode = new FakeVsCode();
   render(<App bridge={createBridge(vscode)} />);
+  fireEvent.click(screen.getByRole('button', { name: 'List' }));
   const status = (payload: ScanStatusPayload): void => {
     act(() => {
-      vscode.deliver({ protocolVersion: '1.4', type: 'host/scanStatus', payload });
+      vscode.deliver({ protocolVersion: '1.5', type: 'host/scanStatus', payload });
     });
   };
   const results = (payload: Partial<ScanResultsPayload>): void => {
     act(() => {
       vscode.deliver({
-        protocolVersion: '1.4',
+        protocolVersion: '1.5',
         type: 'host/scanResults',
         payload: {
           reset: true,
@@ -90,8 +91,8 @@ describe('scan results view', () => {
     await user.keyboard(' ');
 
     expect(vscode.ofType('webview/requestScan')).toEqual([
-      { protocolVersion: '1.4', type: 'webview/requestScan', payload: {} },
-      { protocolVersion: '1.4', type: 'webview/requestScan', payload: {} },
+      { protocolVersion: '1.5', type: 'webview/requestScan', payload: {} },
+      { protocolVersion: '1.5', type: 'webview/requestScan', payload: {} },
     ]);
   });
 
@@ -189,7 +190,7 @@ describe('scan results view', () => {
     await user.keyboard('{Enter}');
 
     expect(vscode.ofType('webview/cancelScan')).toEqual([
-      { protocolVersion: '1.4', type: 'webview/cancelScan', payload: {} },
+      { protocolVersion: '1.5', type: 'webview/cancelScan', payload: {} },
     ]);
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Scan workspace' }));
     status({ state: 'cancelled' });
@@ -239,10 +240,11 @@ describe('scan results view', () => {
     const vscode = Object.assign(new FakeVsCode(), { setState, getState: vi.fn() });
     const storage = vi.spyOn(Storage.prototype, 'setItem');
     render(<App bridge={createBridge(vscode)} />);
+    fireEvent.click(screen.getByRole('button', { name: 'List' }));
 
     act(() => {
       vscode.deliver({
-        protocolVersion: '1.4',
+        protocolVersion: '1.5',
         type: 'host/scanResults',
         payload: {
           reset: true,
@@ -258,7 +260,7 @@ describe('scan results view', () => {
         },
       });
       vscode.deliver({
-        protocolVersion: '1.4',
+        protocolVersion: '1.5',
         type: 'host/scanStatus',
         payload: { state: 'complete', summary },
       });

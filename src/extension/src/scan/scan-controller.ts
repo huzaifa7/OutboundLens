@@ -65,21 +65,43 @@ const noAttribution = (): AttributionRecords => ({
   unassigned: [],
 });
 
+/** The results of one scan. */
+interface Results {
+  findings: ConfigurationFinding[];
+  sourceFindings: SourceFinding[];
+  attribution: AttributionRecords;
+  diagnostics: Diagnostic[];
+  folderNames: string[];
+  /** Where each scanned folder is, to open a file a result points at. Never leaves the host. */
+  folderPaths: string[];
+}
+
+const noResults = (folders: readonly ScanFolder[]): Results => ({
+  findings: [],
+  sourceFindings: [],
+  attribution: noAttribution(),
+  diagnostics: [],
+  folderNames: folders.map((f) => f.name),
+  folderPaths: folders.map((f) => f.path),
+});
+
 /**
  * Owns the scan state (data-model.md ScanState) and the last result. Both are held in memory only:
  * nothing about a scan is written to editor or Webview storage (FR-016).
+ *
+ * Results that can be drawn as a graph are not taken away by a new scan: what it finds is collected
+ * aside and replaces them only when it finishes (F5 data model, "Held results").
  */
 export class ScanController {
   private readonly deps: ScanControllerDeps;
   private readonly listeners = new Set<ScanListener>();
   private current: ScanStatusPayload = { state: 'idle' };
-  private findings: ConfigurationFinding[] = [];
-  private sourceFindings: SourceFinding[] = [];
-  private attribution = noAttribution();
-  private diagnostics: Diagnostic[] = [];
-  private folderNames: string[] = [];
-  /** Where each scanned folder is, to open a file a result points at. Never leaves the host. */
-  private folderPaths: string[] = [];
+  /** What the Webview shows. */
+  private held = noResults([]);
+  /** What the running scan has found, while earlier results are still held. */
+  private incoming: Results | undefined;
+  /** The held results are older than the latest scan. */
+  private earlier = false;
   private running: { done: Promise<void>; abort: AbortController } | undefined;
 
   constructor(deps: ScanControllerDeps) {
@@ -92,17 +114,18 @@ export class ScanController {
 
   /** Everything held, as a message that replaces what the Webview shows. */
   results(): ScanResultsPayload {
+    const { findings, sourceFindings, attribution, diagnostics, folderNames } = this.held;
     return {
       reset: true,
-      findings: [...this.findings],
-      sourceFindings: [...this.sourceFindings],
-      applications: [...this.attribution.applications],
-      reviewProjects: [...this.attribution.reviewProjects],
-      dependencies: [...this.attribution.dependencies],
-      attributions: [...this.attribution.attributions],
-      unassigned: [...this.attribution.unassigned],
-      diagnostics: [...this.diagnostics],
-      folderNames: [...this.folderNames],
+      findings: [...findings],
+      sourceFindings: [...sourceFindings],
+      applications: [...attribution.applications],
+      reviewProjects: [...attribution.reviewProjects],
+      dependencies: [...attribution.dependencies],
+      attributions: [...attribution.attributions],
+      unassigned: [...attribution.unassigned],
+      diagnostics: [...diagnostics],
+      folderNames: [...folderNames],
     };
   }
 
@@ -111,10 +134,10 @@ export class ScanController {
     workspaceFolder: number,
     findingId: string,
   ): { finding: SourceFinding; folderPath: string } | undefined {
-    const finding = this.sourceFindings.find(
+    const finding = this.held.sourceFindings.find(
       (f) => f.workspaceFolder === workspaceFolder && f.id === findingId,
     );
-    const folderPath = this.folderPaths[workspaceFolder];
+    const folderPath = this.held.folderPaths[workspaceFolder];
     return finding && folderPath !== undefined ? { finding, folderPath } : undefined;
   }
 
@@ -132,27 +155,34 @@ export class ScanController {
       return this.running.done;
     }
     const folders = this.deps.workspaceFolders().slice(0, MAX_FOLDERS);
-    this.findings = [];
-    this.sourceFindings = [];
-    this.attribution = noAttribution();
-    this.diagnostics = [];
-    this.folderNames = folders.map((f) => f.name);
-    this.folderPaths = folders.map((f) => f.path);
     if (folders.length === 0) {
+      this.held = noResults([]);
+      this.earlier = false;
       this.publishStatus({ state: 'no_workspace' });
       this.publishResults(this.results());
       return Promise.resolve();
     }
 
+    const { applications, dependencies } = this.held.attribution;
+    this.earlier = applications.length + dependencies.length > 0;
+    this.incoming = this.earlier ? noResults(folders) : undefined;
+    if (!this.earlier) this.held = noResults(folders);
+
     const abort = new AbortController();
     this.publishStatus({ state: 'running' });
-    this.publishResults(this.results());
-    const done = this.run([...this.folderPaths], abort.signal);
+    if (!this.earlier) this.publishResults(this.results());
+    const done = this.run(
+      folders.map((f) => f.path),
+      abort.signal,
+    );
     this.running = { done, abort };
     return done;
   }
 
-  /** Stops the running scan, if any. What it has found so far is kept. */
+  /**
+   * Stops the running scan, if any. What it has found so far is kept, unless earlier results are
+   * still held.
+   */
   cancel(): void {
     this.running?.abort.abort();
   }
@@ -185,8 +215,16 @@ export class ScanController {
 
     this.running = undefined;
     notification?.close();
+    const incoming = this.incoming;
+    this.incoming = undefined;
     switch (outcome.kind) {
       case 'completed':
+        if (incoming) {
+          this.held = incoming;
+          this.earlier = false;
+          // Before the status, so the Webview never takes the old results for the new ones.
+          this.publishResults(this.results());
+        }
         this.publishStatus({ state: outcome.summary.state, summary: outcome.summary });
         break;
       case 'cancelled':
@@ -209,27 +247,29 @@ export class ScanController {
       attributions: batch.attributions ?? [],
       unassigned: batch.unassigned ?? [],
     };
-    this.findings.push(...findings);
-    this.sourceFindings.push(...sourceFindings);
-    this.attribution.applications.push(...added.applications);
-    this.attribution.reviewProjects.push(...added.reviewProjects);
-    this.attribution.dependencies.push(...added.dependencies);
-    this.attribution.attributions.push(...added.attributions);
-    this.attribution.unassigned.push(...added.unassigned);
-    this.diagnostics.push(...diagnostics);
+    const target = this.incoming ?? this.held;
+    target.findings.push(...findings);
+    target.sourceFindings.push(...sourceFindings);
+    target.attribution.applications.push(...added.applications);
+    target.attribution.reviewProjects.push(...added.reviewProjects);
+    target.attribution.dependencies.push(...added.dependencies);
+    target.attribution.attributions.push(...added.attributions);
+    target.attribution.unassigned.push(...added.unassigned);
+    target.diagnostics.push(...diagnostics);
+    if (this.incoming) return;
     this.publishResults({
       reset: false,
       findings,
       sourceFindings,
       ...added,
       diagnostics,
-      folderNames: [...this.folderNames],
+      folderNames: [...target.folderNames],
     });
   }
 
   private publishStatus(payload: ScanStatusPayload): void {
-    this.current = payload;
-    for (const listener of this.listeners) listener.status(payload);
+    this.current = this.earlier ? { ...payload, showingEarlierResults: true } : payload;
+    for (const listener of this.listeners) listener.status(this.current);
   }
 
   private publishResults(payload: ScanResultsPayload): void {

@@ -192,7 +192,7 @@ describe('ScanController', () => {
     expect(controller.results().sourceFindings).toEqual([]);
   });
 
-  it('holds, publishes and appends attribution records, and clears them for a new scan', async () => {
+  it('holds, publishes and appends attribution records', async () => {
     const { controller, run, results } = setup();
     const done = controller.start();
     const { application, reviewProject, dependency, attribution, unassigned } = attributionRecords(
@@ -229,10 +229,6 @@ describe('ScanController', () => {
       attributions: [attribution],
       unassigned: [unassigned],
     });
-
-    void controller.start();
-
-    expect(controller.results()).toMatchObject(nothingAttributed);
   });
 
   it('finds a held source reference together with the folder it was found in', () => {
@@ -452,5 +448,166 @@ describe('ScanController', () => {
 
     expect(extra).toEqual([]);
     expect(statuses).toHaveLength(1);
+  });
+});
+
+describe('ScanController while scanning again (Feature 5, FR-028)', () => {
+  const records = attributionRecords(finding(1).id);
+  /** What a scan that found an application and a dependency sends. */
+  const grouped = (line: number) => ({
+    findings: [finding(line)],
+    sourceFindings: [sourceFinding(line)],
+    diagnostics: [],
+    applications: [records.application],
+    dependencies: [records.dependency],
+    attributions: [records.attribution],
+  });
+  const diagnostic: Diagnostic = {
+    code: 'analyzer.exit_nonzero',
+    severity: 'error',
+    message: 'Stopped.',
+    source: 'extension',
+  };
+  const lines = (payload: ScanResultsPayload): (number | undefined)[] =>
+    payload.findings.map((f) => f.location.line);
+
+  async function scannedOnce(folders?: ScanFolder[]) {
+    const scan = setup(folders);
+    const done = scan.controller.start();
+    scan.run().handlers.batch(grouped(1));
+    scan.run().finish({ kind: 'completed', summary });
+    await done;
+    scan.results.length = 0;
+    scan.statuses.length = 0;
+    return scan;
+  }
+
+  it('keeps the earlier results and sends nothing new while the scan runs', async () => {
+    const { controller, run, results, statuses } = await scannedOnce();
+
+    void controller.start();
+    run(1).handlers.batch(grouped(2));
+    run(1).handlers.progress({ directoriesVisited: 1, filesAnalysed: 1, findingsSoFar: 1 });
+
+    expect(results).toEqual([]);
+    expect(lines(controller.results())).toEqual([1]);
+    expect(statuses.map((s) => [s.state, s.showingEarlierResults])).toEqual([
+      ['running', true],
+      ['running', true],
+    ]);
+  });
+
+  it.each(['complete', 'partial'] as const)(
+    'replaces them in one message, before saying the scan is %s',
+    async (state) => {
+      const { controller, run } = await scannedOnce();
+      const sent: unknown[] = [];
+      controller.subscribe({
+        status: (payload) => sent.push(payload.state),
+        results: (payload) => sent.push([payload.reset, lines(payload)]),
+      });
+
+      const done = controller.start();
+      run(1).handlers.batch(grouped(2));
+      run(1).handlers.batch({ findings: [finding(3)], diagnostics: [] });
+      run(1).finish({ kind: 'completed', summary: { ...summary, state } });
+      await done;
+
+      expect(sent).toEqual(['running', [true, [2, 3]], state]);
+      expect(lines(controller.results())).toEqual([2, 3]);
+      expect(controller.status().showingEarlierResults).toBeUndefined();
+    },
+  );
+
+  it('replaces them even when the new scan found less', async () => {
+    const { controller, run } = await scannedOnce();
+
+    const done = controller.start();
+    run(1).finish({ kind: 'completed', summary });
+    await done;
+
+    expect(controller.results().applications).toEqual([]);
+    expect(controller.results().findings).toEqual([]);
+  });
+
+  it.each<ScanOutcome>([{ kind: 'cancelled' }, { kind: 'failed', diagnostic }])(
+    'keeps them, labelled, and drops the new ones when the scan ends as $kind',
+    async (outcome) => {
+      const { controller, run, results } = await scannedOnce();
+
+      const done = controller.start();
+      run(1).handlers.batch(grouped(2));
+      run(1).finish(outcome);
+      await done;
+
+      expect(results).toEqual([]);
+      expect(lines(controller.results())).toEqual([1]);
+      expect(controller.status()).toMatchObject({
+        state: outcome.kind,
+        showingEarlierResults: true,
+      });
+    },
+  );
+
+  it('stays labelled until a scan finishes', async () => {
+    const { controller, run } = await scannedOnce();
+    const second = controller.start();
+    run(1).finish({ kind: 'cancelled' });
+    await second;
+
+    const third = controller.start();
+    expect(controller.status().showingEarlierResults).toBe(true);
+    run(2).handlers.batch(grouped(3));
+    run(2).finish({ kind: 'completed', summary });
+    await third;
+
+    expect(controller.status().showingEarlierResults).toBeUndefined();
+    expect(lines(controller.results())).toEqual([3]);
+  });
+
+  it('streams a new scan as before when the last one had nothing to draw', async () => {
+    const { controller, run, results } = setup();
+    const first = controller.start();
+    run().handlers.batch({ findings: [finding(1)], diagnostics: [] });
+    run().finish({ kind: 'completed', summary });
+    await first;
+    results.length = 0;
+
+    void controller.start();
+    run(1).handlers.batch({ findings: [finding(2)], diagnostics: [] });
+
+    expect(results.map((r) => [r.reset, lines(r)])).toEqual([
+      [true, []],
+      [false, [2]],
+    ]);
+    expect(controller.status()).toEqual({ state: 'running' });
+  });
+
+  it('opens files from the results that are showing', async () => {
+    const { controller, run, folders } = await scannedOnce();
+    folders[0] = { name: 'billing', path: '/work/billing' };
+
+    const done = controller.start();
+
+    expect(controller.results().folderNames).toEqual(['shop']);
+    expect(controller.sourceFinding(0, sourceFinding(1).id)?.folderPath).toBe('/work/shop');
+
+    run(1).handlers.batch(grouped(2));
+    run(1).finish({ kind: 'completed', summary });
+    await done;
+
+    expect(controller.results().folderNames).toEqual(['billing']);
+    expect(controller.sourceFinding(0, sourceFinding(2).id)?.folderPath).toBe('/work/billing');
+  });
+
+  it('forgets everything when no folder is open', async () => {
+    const { controller, folders } = await scannedOnce();
+    folders.length = 0;
+
+    void controller.start();
+
+    expect(controller.status()).toEqual({ state: 'no_workspace' });
+    expect(controller.results().applications).toEqual([]);
+    expect(controller.results().findings).toEqual([]);
   });
 });

@@ -268,7 +268,7 @@ public sealed class ScanProtocolTests
         new(new HealthHandler("0.1.0", "10.0.0").Handle, onUnhandled: null, scanner, sourceScanner);
 
     private static string WorkspaceRequest(string @params) =>
-        $$"""{"protocolVersion":"1.4","id":"{{Id}}","method":"scanWorkspace","params":{{@params}}}""";
+        $$"""{"protocolVersion":"1.5","id":"{{Id}}","method":"scanWorkspace","params":{{@params}}}""";
 
     private static SourceFinding Source(int line, string maskedValue = "https://orders.invalid/") => new()
     {
@@ -319,6 +319,32 @@ public sealed class ScanProtocolTests
         Assert.Equal(2, summary.FilesFailed);
         Assert.Equal(3, summary.FindingCount);
         Assert.Equal(12, summary.DurationMs);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    public void A_workspace_scan_says_how_many_project_files_it_found(int count)
+    {
+        var attributor = new FakeAttributor((_, sink) =>
+        {
+            if (count > 0)
+            {
+                sink.ProjectFiles(count);
+            }
+        });
+
+        var (response, _) = Run(Dispatcher(new FakeScanner(), new FakeSourceScanner(), attributor), WorkspaceRequest(Folders(1)));
+
+        Assert.Equal(count, Assert.IsType<ScanSummary>(response.Result).ProjectFilesFound);
+    }
+
+    [Fact]
+    public void A_configuration_scan_says_nothing_about_project_files()
+    {
+        var (response, _) = Run(Dispatcher(new FakeScanner()), ScanRequest(Folders(1)));
+
+        Assert.Null(Assert.IsType<ScanSummary>(response.Result).ProjectFilesFound);
     }
 
     [Fact]

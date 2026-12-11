@@ -4,6 +4,7 @@ import {
   validateWebviewMessage,
   type Diagnostic,
   type HostAnalyzerHealth,
+  type HostGraphView,
   type HostPing,
   type HostScanResults,
   type HostScanStatus,
@@ -12,11 +13,13 @@ import {
   type WebviewOpenSource,
   type WebviewPong,
   type WebviewRequestAnalyzerHealth,
+  type WebviewSaveGraphView,
 } from '@outboundlens/contracts';
 import type { HealthOutcome } from '../analyzer/analyzer-client.ts';
 import type { Logger } from '../logging/logger.ts';
 import type { ScanController } from '../scan/scan-controller.ts';
 import { createNonce } from './csp.ts';
+import type { GraphViewStore } from './graph-view-store.ts';
 import type { WebviewMessageHandlers } from './message-router.ts';
 
 export const PING_TIMEOUT_MS = 10_000;
@@ -25,6 +28,7 @@ export interface HostSessionDeps {
   analyzer: { health(): Promise<HealthOutcome> };
   scan: Pick<ScanController, 'start' | 'cancel' | 'status' | 'results' | 'subscribe'>;
   sourceOpener: { open(payload: OpenSourcePayload): Promise<void> };
+  graphView: GraphViewStore;
   logger: Logger;
   /** Shows an analyzer failure to the user (FR-026). */
   onDiagnostic?: (diagnostic: Diagnostic) => void;
@@ -47,8 +51,8 @@ function deferred(): Deferred {
 
 /**
  * The host side of the Webview conversation (contracts/webview-messages.md): readiness, the validated
- * ping round-trip (FR-028), analyzer health requests and scans. Every outgoing message is validated
- * first.
+ * ping round-trip (FR-028), analyzer health requests, scans and the graph view that is remembered.
+ * Every outgoing message is validated first.
  */
 export class HostSession implements WebviewMessageHandlers {
   private readonly deps: HostSessionDeps;
@@ -64,6 +68,8 @@ export class HostSession implements WebviewMessageHandlers {
     this.deps = deps;
     deps.scan.subscribe({
       status: (payload) => {
+        // With no folder open there is nothing the remembered view could be about.
+        if (payload.state === 'no_workspace') deps.graphView.clear();
         this.sendScanStatus(payload);
       },
       results: (payload) => {
@@ -92,9 +98,18 @@ export class HostSession implements WebviewMessageHandlers {
     return this.lastHealth;
   }
 
-  /** The Webview keeps no state, so each time it loads it is sent the scan status and results again. */
+  /**
+   * The Webview keeps no state, so each time it loads it is sent the graph view, the scan status and
+   * the results again. The view goes first, so the graph is first drawn as it was left.
+   */
   ready(): void {
     this.readiness.resolve();
+    const view: HostGraphView = {
+      protocolVersion: PROTOCOL_VERSION,
+      type: 'host/graphView',
+      payload: this.deps.graphView.get(),
+    };
+    this.send(view);
     this.sendScanStatus(this.deps.scan.status());
     this.sendScanResults(this.deps.scan.results());
   }
@@ -105,6 +120,10 @@ export class HostSession implements WebviewMessageHandlers {
 
   cancelScan(): void {
     this.deps.scan.cancel();
+  }
+
+  saveGraphView(message: WebviewSaveGraphView): void {
+    this.deps.graphView.set(message.payload);
   }
 
   openSource(message: WebviewOpenSource): void {

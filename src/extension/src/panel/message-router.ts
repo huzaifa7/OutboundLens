@@ -8,6 +8,7 @@ import {
   type WebviewReady,
   type WebviewRequestAnalyzerHealth,
   type WebviewRequestScan,
+  type WebviewSaveGraphView,
 } from '@outboundlens/contracts';
 import type { Logger } from '../logging/logger.ts';
 
@@ -19,6 +20,7 @@ export const WEBVIEW_TO_HOST_TYPES = [
   'webview/requestScan',
   'webview/cancelScan',
   'webview/openSource',
+  'webview/saveGraphView',
 ] as const;
 
 export type WebviewToHostMessage =
@@ -27,7 +29,8 @@ export type WebviewToHostMessage =
   | WebviewRequestAnalyzerHealth
   | WebviewRequestScan
   | WebviewCancelScan
-  | WebviewOpenSource;
+  | WebviewOpenSource
+  | WebviewSaveGraphView;
 
 export interface WebviewMessageHandlers {
   ready(message: WebviewReady): void;
@@ -36,6 +39,7 @@ export interface WebviewMessageHandlers {
   requestScan(message: WebviewRequestScan): void;
   cancelScan(message: WebviewCancelScan): void;
   openSource(message: WebviewOpenSource): void;
+  saveGraphView(message: WebviewSaveGraphView): void;
 }
 
 export type RejectionReason = 'not_object' | 'type_not_allowed' | 'schema' | 'protocol_version';
@@ -93,6 +97,9 @@ export class MessageRouter {
         break;
       case 'webview/openSource':
         this.handlers.openSource(message);
+        break;
+      case 'webview/saveGraphView':
+        this.handlers.saveGraphView(message);
         break;
     }
     return { accepted: true, type: message.type };

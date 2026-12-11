@@ -5,6 +5,7 @@ import {
   type HostPing,
   type WebviewMessage,
 } from '@outboundlens/contracts';
+import { GraphViewStore } from '../../src/extension/src/panel/graph-view-store.ts';
 import { HostSession } from '../../src/extension/src/panel/host-session.ts';
 import { ScanController } from '../../src/extension/src/scan/scan-controller.ts';
 import type {
@@ -25,7 +26,10 @@ const health: HealthResult = {
   capabilities: [],
 };
 
-function setup(outcome: HealthOutcome = { ok: true, health, durationMs: 5 }) {
+function setup(
+  outcome: HealthOutcome = { ok: true, health, durationMs: 5 },
+  folders = [{ name: 'shop', path: '/work/shop' }],
+) {
   const logs: string[] = [];
   const push = (line: string): void => {
     logs.push(line);
@@ -47,13 +51,15 @@ function setup(outcome: HealthOutcome = { ok: true, health, durationMs: 5 }) {
         return new Promise(() => undefined);
       },
     },
-    workspaceFolders: () => [{ name: 'shop', path: '/work/shop' }],
+    workspaceFolders: () => folders,
     logger,
   });
+  const graphView = new GraphViewStore();
   const session = new HostSession({
     analyzer: { health: () => Promise.resolve(outcome) },
     scan,
     sourceOpener: { open: openSource },
+    graphView,
     logger,
     onDiagnostic,
     newId: () => ID,
@@ -62,10 +68,57 @@ function setup(outcome: HealthOutcome = { ok: true, health, durationMs: 5 }) {
   session.attach((message) => {
     posted.push(message);
   });
-  return { session, posted, logs, onDiagnostic, openSource, scan, scanned, handlers };
+  return { session, posted, logs, onDiagnostic, openSource, scan, scanned, handlers, graphView };
 }
 
 describe('HostSession', () => {
+  const saved = {
+    protocolVersion: '1.5',
+    type: 'webview/saveGraphView' as const,
+    payload: {
+      view: 'list' as const,
+      selectedId: 'a'.repeat(32),
+      moved: [{ id: 'a'.repeat(32), x: 120, y: 40 }],
+    },
+  };
+
+  it('gives the Webview back the graph view it saved, before the results', () => {
+    const { session, posted } = setup();
+    session.saveGraphView(saved);
+
+    session.ready();
+
+    expect(posted[0]).toEqual({
+      protocolVersion: '1.5',
+      type: 'host/graphView',
+      payload: saved.payload,
+    });
+    expect(posted.map((m) => m.type)).toEqual([
+      'host/graphView',
+      'host/scanStatus',
+      'host/scanResults',
+    ]);
+    expect(posted.every((m) => validateWebviewMessage(m))).toBe(true);
+  });
+
+  it('writes nothing about the saved view to the log', () => {
+    const { session, logs } = setup();
+
+    session.saveGraphView(saved);
+    session.ready();
+
+    expect(logs.join('\n')).not.toContain('a'.repeat(32));
+  });
+
+  it('forgets the graph view when there is no folder to scan', () => {
+    const { session, graphView } = setup(undefined, []);
+    session.saveGraphView(saved);
+
+    session.requestScan();
+
+    expect(graphView.get()).toEqual({ view: 'graph', moved: [] });
+  });
+
   it('sends the scan status and held results each time the Webview is ready', () => {
     const { session, posted } = setup();
 
@@ -73,8 +126,10 @@ describe('HostSession', () => {
     session.ready();
 
     expect(posted.map((m) => m.type)).toEqual([
+      'host/graphView',
       'host/scanStatus',
       'host/scanResults',
+      'host/graphView',
       'host/scanStatus',
       'host/scanResults',
     ]);
@@ -142,7 +197,7 @@ describe('HostSession', () => {
     });
 
     session.pong({
-      protocolVersion: '1.4',
+      protocolVersion: '1.5',
       type: 'webview/pong',
       requestId: ID,
       payload: { nonce: 'wrong-wrong-wrong-wrong' },
@@ -151,7 +206,7 @@ describe('HostSession', () => {
       logs.some((l) => l.startsWith('webview.message_rejected') && l.includes('pong_mismatch')),
     ).toBe(true);
     session.pong({
-      protocolVersion: '1.4',
+      protocolVersion: '1.5',
       type: 'webview/pong',
       requestId: ID,
       payload: ping.payload,
@@ -163,14 +218,14 @@ describe('HostSession', () => {
   it('answers a health request with a validated host/analyzerHealth carrying its requestId', async () => {
     const { session, posted } = setup();
     await session.checkAnalyzerHealth({
-      protocolVersion: '1.4',
+      protocolVersion: '1.5',
       type: 'webview/requestAnalyzerHealth',
       requestId: ID,
       payload: {},
     });
     const message = session.lastAnalyzerHealth();
     expect(message).toEqual({
-      protocolVersion: '1.4',
+      protocolVersion: '1.5',
       type: 'host/analyzerHealth',
       requestId: ID,
       payload: { state: 'ok', health },
@@ -188,7 +243,7 @@ describe('HostSession', () => {
     };
     const { session, onDiagnostic } = setup({ ok: false, diagnostic });
     await session.checkAnalyzerHealth({
-      protocolVersion: '1.4',
+      protocolVersion: '1.5',
       type: 'webview/requestAnalyzerHealth',
       payload: {},
     });
@@ -212,7 +267,7 @@ describe('HostSession', () => {
     const { session, openSource } = setup();
     const payload = { workspaceFolder: 0, findingId: 'a'.repeat(32), target: 'use' as const };
 
-    session.openSource({ protocolVersion: '1.4', type: 'webview/openSource', payload });
+    session.openSource({ protocolVersion: '1.5', type: 'webview/openSource', payload });
 
     expect(openSource).toHaveBeenCalledWith(payload);
   });

@@ -37,6 +37,8 @@ internal sealed class BatchingScanSink(string id, Action<AnalyzerNotification> s
 
     public int ApplicationCount { get; private set; }
 
+    public int ProjectFilesFound { get; private set; }
+
     /// <summary>Every finding added, for attribution.</summary>
     public ScannedFindings Findings => new(_allFindings, _allSourceFindings);
 
@@ -98,6 +100,8 @@ internal sealed class BatchingScanSink(string id, Action<AnalyzerNotification> s
         Add(diagnostic, ProtocolJsonContext.Default.Diagnostic, () => _diagnostics);
         DiagnosticCount++;
     }
+
+    public void ProjectFiles(int count) => ProjectFilesFound = count;
 
     public void Add(Application application)
     {

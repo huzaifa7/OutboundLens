@@ -1,4 +1,5 @@
 import type {
+  GraphViewPayload,
   HostAnalyzerHealth,
   ScanResultsPayload,
   ScanStatusPayload,
@@ -23,6 +24,8 @@ export interface OutboundLensTestApi {
   scanStatus(): ScanStatusPayload;
   /** The held results, as sent in `host/scanResults`. */
   scanResults(): ScanResultsPayload;
+  /** The remembered graph view, as the Webview last saved it. */
+  graphView(): GraphViewPayload;
   /** Routes a raw value exactly as if the Webview had posted it. */
   injectRawWebviewMessage(raw: unknown): RouteOutcome;
   /** Every line written to the OutboundLens log channel in this session (test runs only). */

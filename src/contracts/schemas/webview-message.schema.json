@@ -32,6 +32,12 @@
       "$ref": "#/$defs/HostScanStatus"
     },
     {
+      "$ref": "#/$defs/WebviewSaveGraphView"
+    },
+    {
+      "$ref": "#/$defs/HostGraphView"
+    },
+    {
       "$ref": "#/$defs/HostScanResults"
     }
   ],
@@ -289,6 +295,11 @@
             },
             "diagnostic": {
               "$ref": "urn:outboundlens:schema:diagnostic:v1"
+            },
+            "showingEarlierResults": {
+              "type": "boolean",
+              "const": true,
+              "description": "The results the Webview holds are from an earlier scan than this status describes."
             }
           }
         }
@@ -422,6 +433,109 @@
             "target": {
               "type": "string",
               "enum": ["use", "declaration"]
+            }
+          }
+        }
+      }
+    },
+    "WebviewSaveGraphView": {
+      "title": "WebviewSaveGraphView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "type", "payload"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "type": {
+          "type": "string",
+          "const": "webview/saveGraphView"
+        },
+        "payload": {
+          "$ref": "#/$defs/GraphViewPayload"
+        }
+      }
+    },
+    "HostGraphView": {
+      "title": "HostGraphView",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocolVersion", "type", "payload"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$",
+          "description": "MAJOR.MINOR protocol version (research R4)."
+        },
+        "type": {
+          "type": "string",
+          "const": "host/graphView"
+        },
+        "payload": {
+          "$ref": "#/$defs/GraphViewPayload"
+        }
+      }
+    },
+    "GraphViewPayload": {
+      "title": "GraphViewPayload",
+      "description": "How the developer left the graph. Only identifiers and numbers; held by the host in memory.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["view", "moved"],
+      "properties": {
+        "view": {
+          "type": "string",
+          "enum": ["graph", "list"]
+        },
+        "selectedId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "moved": {
+          "type": "array",
+          "maxItems": 5000,
+          "items": {
+            "title": "MovedNode",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "x", "y"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              "x": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              }
+            }
+          }
+        },
+        "viewport": {
+          "title": "GraphViewport",
+          "description": "Absent means that the whole graph is fitted to view.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y", "zoom"],
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "zoom": {
+              "type": "number",
+              "minimum": 0.02,
+              "maximum": 4
             }
           }
         }

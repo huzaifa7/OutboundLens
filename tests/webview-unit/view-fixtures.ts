@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import type {
   Application,
@@ -108,18 +108,20 @@ export const summary = {
   durationMs: 10,
 };
 
-export function renderApp() {
+/** The panel, showing the list unless a test is about the graph. */
+export function renderApp(view: 'graph' | 'list' = 'list') {
   const vscode = new FakeVsCode();
   render(createElement(App, { bridge: createBridge(vscode) }));
+  if (view === 'list') fireEvent.click(screen.getByRole('button', { name: 'List' }));
   const status = (payload: ScanStatusPayload): void => {
     act(() => {
-      vscode.deliver({ protocolVersion: '1.4', type: 'host/scanStatus', payload });
+      vscode.deliver({ protocolVersion: '1.5', type: 'host/scanStatus', payload });
     });
   };
   const results = (payload: Partial<ScanResultsPayload>): void => {
     act(() => {
       vscode.deliver({
-        protocolVersion: '1.4',
+        protocolVersion: '1.5',
         type: 'host/scanResults',
         payload: {
           reset: true,

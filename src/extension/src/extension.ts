@@ -6,6 +6,7 @@ import { buildAnalyzerEnvironment } from './analyzer/environment.ts';
 import { locateRuntime } from './analyzer/runtime-locator.ts';
 import { Logger, type LogSink } from './logging/logger.ts';
 import { createRedactor } from './logging/redactor.ts';
+import { GraphViewStore } from './panel/graph-view-store.ts';
 import { HostSession } from './panel/host-session.ts';
 import { MessageRouter } from './panel/message-router.ts';
 import { OutboundLensPanel } from './panel/panel.ts';
@@ -145,7 +146,15 @@ export function activate(context: vscode.ExtensionContext): OutboundLensTestApi 
     },
     logger,
   });
-  const session = new HostSession({ analyzer: client, scan, sourceOpener, logger, onDiagnostic });
+  const graphView = new GraphViewStore();
+  const session = new HostSession({
+    analyzer: client,
+    scan,
+    sourceOpener,
+    graphView,
+    logger,
+    onDiagnostic,
+  });
   const router = new MessageRouter(session, logger);
   const openPanel = (): void => {
     OutboundLensPanel.show(context.extensionUri, session, router, logger);
@@ -169,6 +178,7 @@ export function activate(context: vscode.ExtensionContext): OutboundLensTestApi 
     whenPanelReady: () => session.whenReady(),
     pingWebview: () => session.ping(),
     lastAnalyzerHealth: () => session.lastAnalyzerHealth(),
+    graphView: () => graphView.get(),
     whenScanFinished: () => (scan.status().state === 'running' ? scan.start() : Promise.resolve()),
     scanStatus: () => scan.status(),
     scanResults: () => scan.results(),

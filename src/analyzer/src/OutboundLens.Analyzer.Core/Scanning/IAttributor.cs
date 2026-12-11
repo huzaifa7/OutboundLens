@@ -24,6 +24,9 @@ public interface IAttributionSink
     /// <summary>Reports that work goes on; the counts do not change.</summary>
     void Heartbeat();
 
+    /// <summary>Says how many C# project files there are, classified or not.</summary>
+    void ProjectFiles(int count);
+
     void Add(Application application);
 
     void Add(ReviewProject project);

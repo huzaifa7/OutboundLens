@@ -7,11 +7,14 @@ import { organise, type DependencyItem, type Results } from './organise.ts';
 /** A list of dependencies that no application has; not shown when empty. */
 function Section({
   title,
+  entry,
   items,
   folderNames,
   onOpen,
 }: {
   title: string;
+  /** Lets the panel put focus on the section's heading. */
+  entry?: string;
   items: DependencyItem[];
   folderNames: string[];
   onOpen: OpenSource;
@@ -20,7 +23,7 @@ function Section({
   if (items.length === 0) return null;
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId}>
+      <h2 id={headingId} data-node-id={entry} tabIndex={entry === undefined ? undefined : -1}>
         {title} ({items.length})
       </h2>
       <DependencyList items={items} folderNames={folderNames} onOpen={onOpen} />
@@ -73,7 +76,9 @@ function Problems({
   const headingId = useId();
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId}>Problems ({diagnostics.length})</h2>
+      <h2 id={headingId} data-node-id="problems" tabIndex={-1}>
+        Problems ({diagnostics.length})
+      </h2>
       <ul className="findings">
         {diagnostics.map((diagnostic, index) => (
           <Problem
@@ -137,7 +142,12 @@ export function ResultsList({
       <Section title="Shared" items={organised.shared} {...shared} />
       <Section title="Unattributed" items={organised.unattributed} {...shared} />
       <ReviewProjects projects={reviewProjects} folderNames={folderNames} />
-      <Section title="Not yet organised" items={organised.notYetOrganised} {...shared} />
+      <Section
+        title="Not yet organised"
+        entry="ungrouped"
+        items={organised.notYetOrganised}
+        {...shared}
+      />
       {found && <Problems diagnostics={diagnostics} folderNames={folderNames} />}
     </>
   );

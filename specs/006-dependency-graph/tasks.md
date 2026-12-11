@@ -159,7 +159,7 @@ Run npm and Vitest from PowerShell (Vitest fails from Git Bash on this machine).
 - [X] T045 [P] Extend `tests/extension-e2e/walking-skeleton.test.ts`: after a scan the panel still answers a ping with the graph drawn, and no planted canary appears in the results or in `graphView()` (SC-008)
 - [X] T046 Run `node scripts/measure-graph.ts` on the finished graph, including selection, pan and zoom, and complete `specs/006-dependency-graph/evidence/performance.md` against SC-004 and SC-005
 - [X] T047 Run `npm run check`, `npm test`, `npm run package` and `npm run package:verify`; confirm no new warnings and that the Webview security policy in `EXT/panel/csp.ts` is unchanged
-- [ ] T048 Carry out the by-hand steps of [quickstart.md](quickstart.md), including the SC-003 timing check (using `node scripts/measure-graph.ts --show`) and the three themes (which need the maintainer), and record each result, including any not run, in `specs/006-dependency-graph/evidence/validation.md`
+- [X] T048 Carry out the by-hand steps of [quickstart.md](quickstart.md), including the SC-003 timing check (using `node scripts/measure-graph.ts --show`) and the three themes (which need the maintainer), and record each result, including any not run, in `specs/006-dependency-graph/evidence/validation.md` (the maintainer accepted Claude's runs in place of their own, 2026-12-11)
 - [X] T049 Tell the maintainer that the Notion architecture reference still names ELK.js, and update it only with their approval (Constitution IV)
 
 ---

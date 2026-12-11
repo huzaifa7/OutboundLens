@@ -15,7 +15,7 @@ A dependency listed under an application was found in its files or libraries. It
 | Not yet organised       | Results of a scan that is still running, or that stopped before the end |
 | Problems                | Files that could not be analysed, and references that lead nowhere      |
 
-The same destination used by two applications appears under both. A destination that could not be resolved, such as a setting name, is listed separately for each application, because the same name can hold a different value in each.
+The same destination used by two applications appears under both, with each application's own evidence. A destination that could not be resolved, such as an environment variable's name, is a separate dependency in each application, because the same name can hold a different value in each. [What each dependency is](dependency-classification.md) explains categories and what is grouped together.
 
 ## Which projects are applications
 

@@ -122,7 +122,7 @@ public sealed class AttributionScanTests
             Assert.Contains(Text(r, "applicationId"), applications);
             Assert.Contains(Text(r, "dependencyId"), dependencies);
             Assert.Subset(
-                new HashSet<string> { "applicationId", "dependencyId", "via", "library", "findingIds" },
+                new HashSet<string> { "applicationId", "dependencyId", "via", "library", "matchedBySettingName", "findingIds" },
                 r.Select(p => p.Key).ToHashSet());
         });
     }
@@ -131,7 +131,7 @@ public sealed class AttributionScanTests
     public void A_dependency_is_unresolved_exactly_when_its_findings_are()
     {
         var findings = FindingsById;
-        var unresolved = Scan.Dependencies.ToDictionary(d => Text(d, "id"), d => d["unresolved"]!.GetValue<bool>());
+        var unresolved = Scan.Dependencies.ToDictionary(d => Text(d, "id"), d => Text(d, "status") == "unresolved");
 
         Assert.All(Scan.Attributions.Concat(Scan.Unassigned), r =>
             Assert.All(FindingIds(r), id => Assert.Equal(unresolved[Text(r, "dependencyId")], Text(findings[id], "status") == "unresolved")));

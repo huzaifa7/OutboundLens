@@ -135,7 +135,10 @@ public sealed class SourcePerformanceTests : IDisposable
     }
 }
 
-/// <summary>Feature 3 SC-007: attribution over a large workspace, and cancelling it.</summary>
+/// <summary>
+/// Feature 3 SC-007 and Feature 4 SC-007: attributing and grouping a large workspace, and cancelling it. Every
+/// file has a destination of its own, one that all of them share, and a read of a setting of its application.
+/// </summary>
 public sealed class AttributionPerformanceTests : IDisposable
 {
     private const int Projects = 100;
@@ -155,6 +158,7 @@ public sealed class AttributionPerformanceTests : IDisposable
         for (var p = 0; p < Projects; p++)
         {
             var directory = Directory.CreateDirectory(Path.Combine(_root, $"App{p}")).FullName;
+            File.WriteAllText(Path.Combine(directory, "appsettings.json"), """{ "Api": { "Url": "https://common.invalid/" } }""");
             File.WriteAllText(
                 Path.Combine(directory, $"App{p}.csproj"),
                 """<Project Sdk="Microsoft.NET.Sdk.Web"><ItemGroup><Compile Include="../Shared/**/*.cs" /></ItemGroup></Project>""");
@@ -168,13 +172,19 @@ public sealed class AttributionPerformanceTests : IDisposable
     public void Dispose() => Directory.Delete(_root, recursive: true);
 
     private static string Client(string name, string url) => $$"""
+        using System;
         using System.Net.Http;
+        using Microsoft.Extensions.Configuration;
 
         public sealed class {{name}}
         {
             private readonly HttpClient _client = new();
 
             public void Call() => _client.GetAsync("{{url}}");
+
+            public void Common() => _client.GetAsync("https://common.invalid/");
+
+            public void Configured(IConfiguration configuration) => _client.BaseAddress = new Uri(configuration["Api:Url"]);
         }
         """;
 
@@ -188,8 +198,12 @@ public sealed class AttributionPerformanceTests : IDisposable
         Assert.True(timer.Elapsed < TimeSpan.FromSeconds(60), $"took {timer.Elapsed}");
         TestContext.Current.TestOutputHelper?.WriteLine($"[SC-007] {Projects} projects in {timer.Elapsed}");
         Assert.Equal(Projects, scan.Applications.Count);
-        // Each application has its own files and every shared one.
-        Assert.Equal(Projects * (FilesPerProject + SharedFiles), scan.Attributions.Sum(a => a["findingIds"]!.AsArray().Count));
+        // Each application has its setting, and three references in each of its own and the shared files.
+        static int Links(IEnumerable<System.Text.Json.Nodes.JsonObject> records) => records.Sum(a => a["findingIds"]!.AsArray().Count);
+        Assert.Equal(Projects * (((FilesPerProject + SharedFiles) * 3) + 1), Links(scan.Attributions));
+        Assert.Equal(Projects * (FilesPerProject + SharedFiles), Links(scan.Attributions.Where(a => a["matchedBySettingName"] is not null)));
+        // One for each file's own destination, and one that everything else shares.
+        Assert.Equal((Projects * FilesPerProject) + SharedFiles + 1, scan.Dependencies.Count);
         Assert.Equal("complete", (string?)scan.Summary["state"]);
     }
 

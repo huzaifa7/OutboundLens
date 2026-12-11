@@ -11,8 +11,6 @@ public sealed record SourceFinding
 {
     public required string Id { get; init; }
 
-    public required string GroupKey { get; init; }
-
     public required string Status { get; init; }
 
     public required string Category { get; init; }

@@ -5,26 +5,7 @@ import type {
 } from '@outboundlens/contracts';
 import type { DependencyItem, Evidence } from './organise.ts';
 import { UNASSIGNED_REASON_TEXT } from './reasons.ts';
-import { STATUS_TEXT } from './text.ts';
-
-const KIND_TEXT: Record<ConfigurationFinding['kind'], string> = {
-  web_address: 'Web address',
-  connection_string: 'Connection string',
-  service_uri: 'Service address',
-  host_port: 'Host',
-  broker_address: 'Message broker',
-  storage_endpoint: 'Storage',
-  unknown: 'Unknown',
-};
-
-const CATEGORY_TEXT: Record<SourceFinding['category'], string> = {
-  'http-api': 'HTTP API',
-  database: 'Database',
-  messaging: 'Messaging',
-  cache: 'Cache',
-  storage: 'Storage',
-  other: 'Unknown',
-};
+import { CATEGORY_TEXT, KIND_TEXT, MATCHED_TEXT, PRODUCT_TEXT, STATUS_TEXT } from './text.ts';
 
 type ConfigurationReference = NonNullable<ConfigurationFinding['references']>[number];
 
@@ -129,17 +110,29 @@ function EvidenceRow({
   evidence,
   folderName,
   shownValue,
+  shownStatus,
   onOpen,
 }: {
   evidence: Evidence;
   folderName: string | undefined;
   shownValue: string;
+  /** The status in the heading, which is not repeated. */
+  shownStatus: Evidence['finding']['status'];
   onOpen: OpenSource;
 }) {
   const { finding } = evidence;
   const variant = evidence.origin === 'configuration' && evidence.finding.environmentVariant;
   return (
     <li>
+      <div className="finding-heading">
+        <span className="tag">{evidence.origin === 'source' ? 'Source' : 'Configuration'}</span>
+        {evidence.origin === 'configuration' && (
+          <span className="tag">{KIND_TEXT[evidence.finding.kind]}</span>
+        )}
+        {finding.status !== shownStatus && (
+          <span className="tag">{STATUS_TEXT[finding.status]}</span>
+        )}
+      </div>
       {evidence.origin === 'source' ? (
         <SourceEvidence finding={evidence.finding} folderName={folderName} onOpen={onOpen} />
       ) : (
@@ -148,6 +141,11 @@ function EvidenceRow({
           folderName={folderName}
           shownValue={shownValue}
         />
+      )}
+      {evidence.matched && evidence.origin === 'source' && (
+        <div className="finding-source">
+          {MATCHED_TEXT}: {evidence.finding.reference?.name}
+        </div>
       )}
       {(finding.isLocal || finding.isGitIgnored || variant) && (
         <div className="finding-heading">
@@ -160,8 +158,16 @@ function EvidenceRow({
   );
 }
 
+/** Which kinds of file the evidence shown here is in. */
+function originText(evidence: Evidence[]): string {
+  const configuration = evidence.some((e) => e.origin === 'configuration');
+  const source = evidence.some((e) => e.origin === 'source');
+  if (configuration && source) return 'From configuration and source';
+  return source ? 'From source' : 'From configuration';
+}
+
 /**
- * One dependency and its evidence (contracts/webview-application-view.md, A dependency).
+ * One dependency and its evidence (contracts/webview-dependency-view.md).
  * Everything from the repository is rendered as React text nodes.
  */
 export function DependencyEntry({
@@ -173,8 +179,8 @@ export function DependencyEntry({
   folderNames: string[];
   onOpen: OpenSource;
 }) {
-  const { first, evidence } = item;
-  const { label, maskedValue, status } = first.finding;
+  const { first, evidence, status, category, product } = item;
+  const { label, maskedValue } = first.finding;
   const count = evidence.length;
   return (
     <li className="finding">
@@ -182,11 +188,14 @@ export function DependencyEntry({
         <summary>
           <span className="finding-heading">
             <span className="finding-label">{label}</span>
-            <span className="tag">
-              {first.origin === 'source'
-                ? CATEGORY_TEXT[first.finding.category]
-                : KIND_TEXT[first.finding.kind]}
-            </span>
+            {category && (
+              <span className="tag category">
+                {/* The colour repeats the name, which is what carries the meaning. */}
+                <span className={`swatch swatch-${category}`} aria-hidden="true" />
+                {CATEGORY_TEXT[category]}
+              </span>
+            )}
+            {product && <span className="tag product">{PRODUCT_TEXT[product]}</span>}
             <span className="tag">{STATUS_TEXT[status]}</span>
             {evidence.every((e) => e.finding.isLocal) && <span className="tag">Local</span>}
             {evidence.every((e) => e.finding.isGitIgnored) && (
@@ -198,7 +207,7 @@ export function DependencyEntry({
           </span>
           {maskedValue !== '' && <code className="finding-value">{maskedValue}</code>}
           <span className="finding-source">
-            {first.origin === 'source' ? 'From source' : 'From configuration'}
+            {originText(evidence)}
             {item.libraries.length > 0 && ` · Through ${item.libraries.join(', ')}`}
           </span>
           {item.reasons.map(({ reason, project }) => (
@@ -217,6 +226,7 @@ export function DependencyEntry({
                 folderNames.length > 1 ? folderNames[e.finding.workspaceFolder] : undefined
               }
               shownValue={maskedValue}
+              shownStatus={status}
               onOpen={onOpen}
             />
           ))}

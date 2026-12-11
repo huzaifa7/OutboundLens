@@ -1,0 +1,214 @@
+{
+  "dependencies": [
+    {
+      "category": "http-api",
+      "status": "confirmed",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Clients.cs:24 (matched)",
+        "Shop.Api: src/Shop.Api/appsettings.Development.json Payments:Url"
+      ]
+    },
+    {
+      "category": "http-api",
+      "status": "confirmed",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Clients.cs:18",
+        "Shop.Api: src/Shop.Api/appsettings.json CatalogueUrl",
+        "Shop.Worker: src/Shop.Worker/appsettings.json CatalogueUrl"
+      ]
+    },
+    {
+      "category": "database",
+      "status": "confirmed",
+      "product": "sql-server",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Clients.cs:29 (matched)",
+        "Shop.Api: src/Shop.Api/appsettings.json ConnectionStrings:Orders"
+      ]
+    },
+    {
+      "category": "database",
+      "status": "confirmed",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/appsettings.json ConnectionStrings:Invoices"
+      ]
+    },
+    {
+      "category": "database",
+      "status": "confirmed",
+      "product": "postgresql",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Infrastructure.cs:31",
+        "Shop.Api: src/Shop.Api/appsettings.json ConnectionStrings:Ledger",
+        "Shop.Api: src/Shop.Api/appsettings.json Ledger:Uri"
+      ]
+    },
+    {
+      "category": "http-api",
+      "status": "confirmed",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Clients.cs:24 (matched)",
+        "Shop.Api: src/Shop.Api/appsettings.json Payments:Url"
+      ]
+    },
+    {
+      "category": "http-api",
+      "status": "confirmed",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Clients.cs:35 (matched)",
+        "Shop.Api: src/Shop.Api/appsettings.json Billing:Url"
+      ]
+    },
+    {
+      "category": "http-api",
+      "status": "confirmed",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Clients.cs:40 (matched)",
+        "Shop.Api: src/Shop.Api/appsettings.json Outer:Inner:Url"
+      ]
+    },
+    {
+      "category": "http-api",
+      "status": "confirmed",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/appsettings.json Reports:Endpoint"
+      ]
+    },
+    {
+      "category": "http-api",
+      "status": "confirmed",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/appsettings.json Search:Endpoint"
+      ]
+    },
+    {
+      "category": "messaging",
+      "status": "confirmed",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/appsettings.json Queues:Orders"
+      ]
+    },
+    {
+      "category": "messaging",
+      "status": "confirmed",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/appsettings.json Queues:Billing"
+      ]
+    },
+    {
+      "category": "http-api",
+      "status": "confirmed",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/appsettings.json PaymentsUrl"
+      ]
+    },
+    {
+      "category": "other",
+      "status": "inferred",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/appsettings.json TermsOfServiceLink"
+      ]
+    },
+    {
+      "category": "cache",
+      "status": "confirmed",
+      "product": "azure-redis",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/appsettings.json Redis:ConnectionString"
+      ]
+    },
+    {
+      "category": "storage",
+      "status": "confirmed",
+      "product": "azure-blob",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Infrastructure.cs:19",
+        "Shop.Api: src/Shop.Api/appsettings.json Storage:Uploads"
+      ]
+    },
+    {
+      "category": "messaging",
+      "status": "confirmed",
+      "product": "kafka",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/appsettings.json Events:Broker"
+      ]
+    },
+    {
+      "category": "other",
+      "status": "confirmed",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/appsettings.json Mail:Server"
+      ]
+    },
+    {
+      "category": "http-api",
+      "status": "confirmed",
+      "evidence": [
+        "Shop.Worker: src/Shop.Worker/Jobs.cs:12 (matched)",
+        "Shop.Worker: src/Shop.Worker/appsettings.json Payments:Url"
+      ]
+    },
+    {
+      "category": "http-api",
+      "status": "unresolved",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Clients.cs:46"
+      ]
+    },
+    {
+      "category": "http-api",
+      "status": "unresolved",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Clients.cs:51",
+        "Shop.Api: src/Shop.Api/Clients.cs:52"
+      ]
+    },
+    {
+      "category": "http-api",
+      "status": "unresolved",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Clients.cs:57"
+      ]
+    },
+    {
+      "category": "cache",
+      "status": "confirmed",
+      "product": "redis",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Clients.cs:63"
+      ]
+    },
+    {
+      "category": "database",
+      "status": "confirmed",
+      "product": "sql-server",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Clients.cs:64"
+      ]
+    },
+    {
+      "category": "messaging",
+      "status": "confirmed",
+      "product": "azure-service-bus",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Infrastructure.cs:13"
+      ]
+    },
+    {
+      "category": "storage",
+      "status": "confirmed",
+      "product": "azure-blob",
+      "evidence": [
+        "Shop.Api: src/Shop.Api/Infrastructure.cs:25"
+      ]
+    },
+    {
+      "category": "http-api",
+      "status": "unresolved",
+      "evidence": [
+        "Shop.Worker: src/Shop.Worker/Jobs.cs:18"
+      ]
+    }
+  ]
+}

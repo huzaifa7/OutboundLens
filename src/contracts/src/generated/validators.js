@@ -6,8 +6,8 @@ const schema32 = {"title":"ScanProgress","type":"object","additionalProperties":
 const pattern4 = new RegExp("^\\d+\\.\\d+$", "u");
 const pattern5 = new RegExp("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", "u");
 const schema33 = {"title":"ScanBatch","type":"object","additionalProperties":false,"required":["findings","diagnostics"],"properties":{"findings":{"type":"array","maxItems":100,"items":{"$ref":"urn:outboundlens:schema:configuration-finding:v1"}},"sourceFindings":{"type":"array","maxItems":100,"items":{"$ref":"urn:outboundlens:schema:source-finding:v1"}},"diagnostics":{"type":"array","maxItems":100,"items":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}},"applications":{"type":"array","maxItems":100,"items":{"$ref":"urn:outboundlens:schema:application:v1"}},"reviewProjects":{"type":"array","maxItems":100,"items":{"$ref":"urn:outboundlens:schema:review-project:v1"}},"dependencies":{"type":"array","maxItems":100,"items":{"$ref":"urn:outboundlens:schema:external-dependency:v1"}},"attributions":{"type":"array","maxItems":100,"items":{"$ref":"urn:outboundlens:schema:attribution:v1"}},"unassigned":{"type":"array","maxItems":100,"items":{"$ref":"urn:outboundlens:schema:unassigned:v1"}}}};
-const schema50 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:attribution:v1","title":"Attribution","description":"The only edge: application → external dependency, as static evidence.","type":"object","additionalProperties":false,"required":["applicationId","dependencyId","via","findingIds"],"properties":{"applicationId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"dependencyId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"via":{"type":"string","enum":["own","included","library"]},"library":{"type":"string","minLength":1,"maxLength":200,"description":"The library project the evidence is in."},"findingIds":{"type":"array","minItems":1,"maxItems":100,"items":{"type":"string","pattern":"^[0-9a-f]{32}$"}}},"if":{"properties":{"via":{"const":"library"}}},"then":{"required":["library"]},"else":{"not":{"required":["library"]}}};
-const schema51 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:unassigned:v1","title":"Unassigned","description":"Evidence of a dependency that no application can be shown to have.","type":"object","additionalProperties":false,"required":["dependencyId","status","reason","findingIds"],"properties":{"dependencyId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"status":{"type":"string","enum":["shared","unattributed"]},"reason":{"type":"string","enum":["no_owning_project","several_projects_in_folder","library_not_referenced","library_shared","library_configuration","project_needs_review","tooling_project","attribution_limit"]},"project":{"type":"string","minLength":1,"maxLength":200,"description":"The project concerned, when there is one."},"findingIds":{"type":"array","minItems":1,"maxItems":100,"items":{"type":"string","pattern":"^[0-9a-f]{32}$"}}},"if":{"properties":{"status":{"const":"shared"}}},"then":{"properties":{"reason":{"const":"library_shared"}}},"else":{"properties":{"reason":{"not":{"const":"library_shared"}}}}};
+const schema51 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:attribution:v1","title":"Attribution","description":"The only edge: application → external dependency, as static evidence.","type":"object","additionalProperties":false,"required":["applicationId","dependencyId","via","findingIds"],"properties":{"applicationId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"dependencyId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"via":{"type":"string","enum":["own","included","library"]},"library":{"type":"string","minLength":1,"maxLength":200,"description":"The library project the evidence is in."},"matchedBySettingName":{"const":true,"description":"These findings read a setting by name that this dependency's configuration declares."},"findingIds":{"type":"array","minItems":1,"maxItems":100,"items":{"type":"string","pattern":"^[0-9a-f]{32}$"}}},"if":{"properties":{"via":{"const":"library"}}},"then":{"required":["library"]},"else":{"not":{"required":["library"]}}};
+const schema52 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:unassigned:v1","title":"Unassigned","description":"Evidence of a dependency that no application can be shown to have.","type":"object","additionalProperties":false,"required":["dependencyId","status","reason","findingIds"],"properties":{"dependencyId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"status":{"type":"string","enum":["shared","unattributed"]},"reason":{"type":"string","enum":["no_owning_project","several_projects_in_folder","library_not_referenced","library_shared","library_configuration","project_needs_review","tooling_project","attribution_limit"]},"project":{"type":"string","minLength":1,"maxLength":200,"description":"The project concerned, when there is one."},"findingIds":{"type":"array","minItems":1,"maxItems":100,"items":{"type":"string","pattern":"^[0-9a-f]{32}$"}}},"if":{"properties":{"status":{"const":"shared"}}},"then":{"properties":{"reason":{"const":"library_shared"}}},"else":{"properties":{"reason":{"not":{"const":"library_shared"}}}}};
 const schema34 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:configuration-finding:v1","title":"ConfigurationFinding","type":"object","additionalProperties":false,"required":["id","status","kind","label","maskedValue","location","workspaceFolder","configKeyPath","isLocal","isGitIgnored"],"properties":{"id":{"type":"string","pattern":"^[0-9a-f]{32}$"},"status":{"$ref":"urn:outboundlens:schema:confidence:v1"},"kind":{"type":"string","enum":["web_address","connection_string","service_uri","host_port","broker_address","storage_endpoint","unknown"]},"label":{"type":"string","minLength":1,"maxLength":200},"maskedValue":{"type":"string","maxLength":1024,"description":"Masked; never a raw value."},"location":{"$ref":"urn:outboundlens:schema:source-location:v1"},"workspaceFolder":{"type":"integer","minimum":0},"configKeyPath":{"type":"string","minLength":1,"maxLength":512},"environmentVariant":{"type":"string","minLength":1,"maxLength":200},"isLocal":{"type":"boolean"},"isGitIgnored":{"type":"boolean"},"references":{"type":"array","items":{"title":"ConfigurationReference","type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"type":"string","enum":["environment_variable","placeholder","secret_store"]},"name":{"type":"string","minLength":1,"maxLength":64}}}}},"description":"One external value, or one unresolved reference, found in configuration.","if":{"properties":{"status":{"const":"unresolved"}},"required":["status"]},"then":{"required":["references"],"properties":{"references":{"type":"array","minItems":1}}}};
 const schema35 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:confidence:v1","title":"Confidence","type":"string","enum":["confirmed","inferred","unresolved"]};
 const func1 = Object.prototype.hasOwnProperty;
@@ -627,9 +627,9 @@ return errors === 0;
 }
 validate22.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema38 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:source-finding:v1","title":"SourceFinding","description":"One reference to something external, found in production source code.","type":"object","additionalProperties":false,"required":["id","groupKey","status","category","literalType","label","maskedValue","patternId","api","location","workspaceFolder","isLocal","isGitIgnored"],"properties":{"id":{"type":"string","pattern":"^[0-9a-f]{32}$"},"groupKey":{"type":"string","pattern":"^[0-9a-f]{32}$"},"status":{"$ref":"urn:outboundlens:schema:confidence:v1"},"category":{"$ref":"urn:outboundlens:schema:category:v1"},"literalType":{"type":"string","enum":["web_address","connection_string","service_uri","host_port","broker_address","storage_endpoint","unknown","none"]},"label":{"type":"string","minLength":1,"maxLength":200},"maskedValue":{"type":"string","maxLength":1024,"description":"Masked; never a raw value."},"patternId":{"type":"string","maxLength":64,"pattern":"^[a-z]+(\\.[A-Za-z0-9]+)+$"},"api":{"type":"string","minLength":1,"maxLength":200,"description":"Fixed text from the pattern catalogue; never source text."},"location":{"$ref":"#/$defs/CodeLocation"},"declaredAt":{"$ref":"#/$defs/CodeLocation"},"workspaceFolder":{"type":"integer","minimum":0},"containingType":{"type":"string","minLength":1,"maxLength":512},"containingMember":{"type":"string","minLength":1,"maxLength":512},"isLocal":{"type":"boolean"},"isGitIgnored":{"type":"boolean"},"reference":{"title":"SourceReference","type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"type":"string","enum":["configuration_key","environment_variable","expression"]},"name":{"type":"string","minLength":1,"maxLength":64}}}},"if":{"properties":{"status":{"const":"unresolved"}},"required":["status"]},"then":{"required":["reference"],"properties":{"literalType":{"type":"string","const":"none"},"maskedValue":{"type":"string","maxLength":0}}},"else":{"properties":{"literalType":{"type":"string","not":{"const":"none"}}}},"$defs":{"CodeLocation":{"title":"CodeLocation","description":"A source location that always has a line and a column.","type":"object","additionalProperties":false,"required":["filePath","line","column"],"properties":{"filePath":{"$ref":"urn:outboundlens:schema:source-location:v1#/$defs/WorkspacePath"},"line":{"type":"integer","minimum":1},"column":{"type":"integer","minimum":1},"endLine":{"type":"integer","minimum":1},"endColumn":{"type":"integer","minimum":1}}}}};
+const schema38 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:source-finding:v1","title":"SourceFinding","description":"One reference to something external, found in production source code.","type":"object","additionalProperties":false,"required":["id","status","category","literalType","label","maskedValue","patternId","api","location","workspaceFolder","isLocal","isGitIgnored"],"properties":{"id":{"type":"string","pattern":"^[0-9a-f]{32}$"},"status":{"$ref":"urn:outboundlens:schema:confidence:v1"},"category":{"$ref":"urn:outboundlens:schema:category:v1"},"literalType":{"type":"string","enum":["web_address","connection_string","service_uri","host_port","broker_address","storage_endpoint","unknown","none"]},"label":{"type":"string","minLength":1,"maxLength":200},"maskedValue":{"type":"string","maxLength":1024,"description":"Masked; never a raw value."},"patternId":{"type":"string","maxLength":64,"pattern":"^[a-z]+(\\.[A-Za-z0-9]+)+$"},"api":{"type":"string","minLength":1,"maxLength":200,"description":"Fixed text from the pattern catalogue; never source text."},"location":{"$ref":"#/$defs/CodeLocation"},"declaredAt":{"$ref":"#/$defs/CodeLocation"},"workspaceFolder":{"type":"integer","minimum":0},"containingType":{"type":"string","minLength":1,"maxLength":512},"containingMember":{"type":"string","minLength":1,"maxLength":512},"isLocal":{"type":"boolean"},"isGitIgnored":{"type":"boolean"},"reference":{"title":"SourceReference","type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"type":"string","enum":["configuration_key","environment_variable","expression"]},"name":{"type":"string","minLength":1,"maxLength":64}}}},"if":{"properties":{"status":{"const":"unresolved"}},"required":["status"]},"then":{"required":["reference"],"properties":{"literalType":{"type":"string","const":"none"},"maskedValue":{"type":"string","maxLength":0}}},"else":{"properties":{"literalType":{"type":"string","not":{"const":"none"}}}},"$defs":{"CodeLocation":{"title":"CodeLocation","description":"A source location that always has a line and a column.","type":"object","additionalProperties":false,"required":["filePath","line","column"],"properties":{"filePath":{"$ref":"urn:outboundlens:schema:source-location:v1#/$defs/WorkspacePath"},"line":{"type":"integer","minimum":1},"column":{"type":"integer","minimum":1},"endLine":{"type":"integer","minimum":1},"endColumn":{"type":"integer","minimum":1}}}}};
 const schema40 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:category:v1","title":"Category","type":"string","enum":["http-api","database","messaging","cache","storage","other"],"description":"What kind of external system a dependency is."};
-const pattern10 = new RegExp("^[a-z]+(\\.[A-Za-z0-9]+)+$", "u");
+const pattern9 = new RegExp("^[a-z]+(\\.[A-Za-z0-9]+)+$", "u");
 const schema41 = {"title":"CodeLocation","description":"A source location that always has a line and a column.","type":"object","additionalProperties":false,"required":["filePath","line","column"],"properties":{"filePath":{"$ref":"urn:outboundlens:schema:source-location:v1#/$defs/WorkspacePath"},"line":{"type":"integer","minimum":1},"column":{"type":"integer","minimum":1},"endLine":{"type":"integer","minimum":1},"endColumn":{"type":"integer","minimum":1}}};
 
 function validate27(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -969,7 +969,7 @@ return false;
 if(errors === 0){
 if(data && typeof data == "object" && !Array.isArray(data)){
 let missing2;
-if((((((((((((((data.id === undefined) && (missing2 = "id")) || ((data.groupKey === undefined) && (missing2 = "groupKey"))) || ((data.status === undefined) && (missing2 = "status"))) || ((data.category === undefined) && (missing2 = "category"))) || ((data.literalType === undefined) && (missing2 = "literalType"))) || ((data.label === undefined) && (missing2 = "label"))) || ((data.maskedValue === undefined) && (missing2 = "maskedValue"))) || ((data.patternId === undefined) && (missing2 = "patternId"))) || ((data.api === undefined) && (missing2 = "api"))) || ((data.location === undefined) && (missing2 = "location"))) || ((data.workspaceFolder === undefined) && (missing2 = "workspaceFolder"))) || ((data.isLocal === undefined) && (missing2 = "isLocal"))) || ((data.isGitIgnored === undefined) && (missing2 = "isGitIgnored"))){
+if(((((((((((((data.id === undefined) && (missing2 = "id")) || ((data.status === undefined) && (missing2 = "status"))) || ((data.category === undefined) && (missing2 = "category"))) || ((data.literalType === undefined) && (missing2 = "literalType"))) || ((data.label === undefined) && (missing2 = "label"))) || ((data.maskedValue === undefined) && (missing2 = "maskedValue"))) || ((data.patternId === undefined) && (missing2 = "patternId"))) || ((data.api === undefined) && (missing2 = "api"))) || ((data.location === undefined) && (missing2 = "location"))) || ((data.workspaceFolder === undefined) && (missing2 = "workspaceFolder"))) || ((data.isLocal === undefined) && (missing2 = "isLocal"))) || ((data.isGitIgnored === undefined) && (missing2 = "isGitIgnored"))){
 validate26.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing2},message:"must have required property '"+missing2+"'"}];
 return false;
 }
@@ -1004,20 +1004,16 @@ else {
 var valid5 = true;
 }
 if(valid5){
-if(data.groupKey !== undefined){
-let data5 = data.groupKey;
+if(data.status !== undefined){
+let data5 = data.status;
 const _errs17 = errors;
-if(errors === _errs17){
-if(typeof data5 === "string"){
-if(!pattern6.test(data5)){
-validate26.errors = [{instancePath:instancePath+"/groupKey",schemaPath:"#/properties/groupKey/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{32}$"},message:"must match pattern \""+"^[0-9a-f]{32}$"+"\""}];
+if(typeof data5 !== "string"){
+validate26.errors = [{instancePath:instancePath+"/status",schemaPath:"urn:outboundlens:schema:confidence:v1/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
-}
-else {
-validate26.errors = [{instancePath:instancePath+"/groupKey",schemaPath:"#/properties/groupKey/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+if(!(((data5 === "confirmed") || (data5 === "inferred")) || (data5 === "unresolved"))){
+validate26.errors = [{instancePath:instancePath+"/status",schemaPath:"urn:outboundlens:schema:confidence:v1/enum",keyword:"enum",params:{allowedValues: schema35.enum},message:"must be equal to one of the allowed values"}];
 return false;
-}
 }
 var valid5 = _errs17 === errors;
 }
@@ -1025,68 +1021,51 @@ else {
 var valid5 = true;
 }
 if(valid5){
-if(data.status !== undefined){
-let data6 = data.status;
-const _errs19 = errors;
-if(typeof data6 !== "string"){
-validate26.errors = [{instancePath:instancePath+"/status",schemaPath:"urn:outboundlens:schema:confidence:v1/type",keyword:"type",params:{type: "string"},message:"must be string"}];
-return false;
-}
-if(!(((data6 === "confirmed") || (data6 === "inferred")) || (data6 === "unresolved"))){
-validate26.errors = [{instancePath:instancePath+"/status",schemaPath:"urn:outboundlens:schema:confidence:v1/enum",keyword:"enum",params:{allowedValues: schema35.enum},message:"must be equal to one of the allowed values"}];
-return false;
-}
-var valid5 = _errs19 === errors;
-}
-else {
-var valid5 = true;
-}
-if(valid5){
 if(data.category !== undefined){
-let data7 = data.category;
-const _errs22 = errors;
-if(typeof data7 !== "string"){
+let data6 = data.category;
+const _errs20 = errors;
+if(typeof data6 !== "string"){
 validate26.errors = [{instancePath:instancePath+"/category",schemaPath:"urn:outboundlens:schema:category:v1/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
-if(!((((((data7 === "http-api") || (data7 === "database")) || (data7 === "messaging")) || (data7 === "cache")) || (data7 === "storage")) || (data7 === "other"))){
+if(!((((((data6 === "http-api") || (data6 === "database")) || (data6 === "messaging")) || (data6 === "cache")) || (data6 === "storage")) || (data6 === "other"))){
 validate26.errors = [{instancePath:instancePath+"/category",schemaPath:"urn:outboundlens:schema:category:v1/enum",keyword:"enum",params:{allowedValues: schema40.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
-var valid5 = _errs22 === errors;
+var valid5 = _errs20 === errors;
 }
 else {
 var valid5 = true;
 }
 if(valid5){
 if(data.literalType !== undefined){
-let data8 = data.literalType;
-const _errs25 = errors;
-if(typeof data8 !== "string"){
+let data7 = data.literalType;
+const _errs23 = errors;
+if(typeof data7 !== "string"){
 validate26.errors = [{instancePath:instancePath+"/literalType",schemaPath:"#/properties/literalType/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
-if(!((((((((data8 === "web_address") || (data8 === "connection_string")) || (data8 === "service_uri")) || (data8 === "host_port")) || (data8 === "broker_address")) || (data8 === "storage_endpoint")) || (data8 === "unknown")) || (data8 === "none"))){
+if(!((((((((data7 === "web_address") || (data7 === "connection_string")) || (data7 === "service_uri")) || (data7 === "host_port")) || (data7 === "broker_address")) || (data7 === "storage_endpoint")) || (data7 === "unknown")) || (data7 === "none"))){
 validate26.errors = [{instancePath:instancePath+"/literalType",schemaPath:"#/properties/literalType/enum",keyword:"enum",params:{allowedValues: schema38.properties.literalType.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
-var valid5 = _errs25 === errors;
+var valid5 = _errs23 === errors;
 }
 else {
 var valid5 = true;
 }
 if(valid5){
 if(data.label !== undefined){
-let data9 = data.label;
-const _errs27 = errors;
-if(errors === _errs27){
-if(typeof data9 === "string"){
-if(data9.length > 200){
+let data8 = data.label;
+const _errs25 = errors;
+if(errors === _errs25){
+if(typeof data8 === "string"){
+if(data8.length > 200){
 validate26.errors = [{instancePath:instancePath+"/label",schemaPath:"#/properties/label/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"}];
 return false;
 }
 else {
-if(data9.length < 1){
+if(data8.length < 1){
 validate26.errors = [{instancePath:instancePath+"/label",schemaPath:"#/properties/label/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"}];
 return false;
 }
@@ -1097,18 +1076,18 @@ validate26.errors = [{instancePath:instancePath+"/label",schemaPath:"#/propertie
 return false;
 }
 }
-var valid5 = _errs27 === errors;
+var valid5 = _errs25 === errors;
 }
 else {
 var valid5 = true;
 }
 if(valid5){
 if(data.maskedValue !== undefined){
-let data10 = data.maskedValue;
-const _errs29 = errors;
-if(errors === _errs29){
-if(typeof data10 === "string"){
-if(data10.length > 1024){
+let data9 = data.maskedValue;
+const _errs27 = errors;
+if(errors === _errs27){
+if(typeof data9 === "string"){
+if(data9.length > 1024){
 validate26.errors = [{instancePath:instancePath+"/maskedValue",schemaPath:"#/properties/maskedValue/maxLength",keyword:"maxLength",params:{limit: 1024},message:"must NOT have more than 1024 characters"}];
 return false;
 }
@@ -1118,23 +1097,23 @@ validate26.errors = [{instancePath:instancePath+"/maskedValue",schemaPath:"#/pro
 return false;
 }
 }
-var valid5 = _errs29 === errors;
+var valid5 = _errs27 === errors;
 }
 else {
 var valid5 = true;
 }
 if(valid5){
 if(data.patternId !== undefined){
-let data11 = data.patternId;
-const _errs31 = errors;
-if(errors === _errs31){
-if(typeof data11 === "string"){
-if(data11.length > 64){
+let data10 = data.patternId;
+const _errs29 = errors;
+if(errors === _errs29){
+if(typeof data10 === "string"){
+if(data10.length > 64){
 validate26.errors = [{instancePath:instancePath+"/patternId",schemaPath:"#/properties/patternId/maxLength",keyword:"maxLength",params:{limit: 64},message:"must NOT have more than 64 characters"}];
 return false;
 }
 else {
-if(!pattern10.test(data11)){
+if(!pattern9.test(data10)){
 validate26.errors = [{instancePath:instancePath+"/patternId",schemaPath:"#/properties/patternId/pattern",keyword:"pattern",params:{pattern: "^[a-z]+(\\.[A-Za-z0-9]+)+$"},message:"must match pattern \""+"^[a-z]+(\\.[A-Za-z0-9]+)+$"+"\""}];
 return false;
 }
@@ -1145,23 +1124,23 @@ validate26.errors = [{instancePath:instancePath+"/patternId",schemaPath:"#/prope
 return false;
 }
 }
-var valid5 = _errs31 === errors;
+var valid5 = _errs29 === errors;
 }
 else {
 var valid5 = true;
 }
 if(valid5){
 if(data.api !== undefined){
-let data12 = data.api;
-const _errs33 = errors;
-if(errors === _errs33){
-if(typeof data12 === "string"){
-if(data12.length > 200){
+let data11 = data.api;
+const _errs31 = errors;
+if(errors === _errs31){
+if(typeof data11 === "string"){
+if(data11.length > 200){
 validate26.errors = [{instancePath:instancePath+"/api",schemaPath:"#/properties/api/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"}];
 return false;
 }
 else {
-if(data12.length < 1){
+if(data11.length < 1){
 validate26.errors = [{instancePath:instancePath+"/api",schemaPath:"#/properties/api/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"}];
 return false;
 }
@@ -1172,17 +1151,50 @@ validate26.errors = [{instancePath:instancePath+"/api",schemaPath:"#/properties/
 return false;
 }
 }
-var valid5 = _errs33 === errors;
+var valid5 = _errs31 === errors;
 }
 else {
 var valid5 = true;
 }
 if(valid5){
 if(data.location !== undefined){
-const _errs35 = errors;
+const _errs33 = errors;
 if(!(validate27(data.location, {instancePath:instancePath+"/location",parentData:data,parentDataProperty:"location",rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate27.errors : vErrors.concat(validate27.errors);
 errors = vErrors.length;
+}
+var valid5 = _errs33 === errors;
+}
+else {
+var valid5 = true;
+}
+if(valid5){
+if(data.declaredAt !== undefined){
+const _errs34 = errors;
+if(!(validate27(data.declaredAt, {instancePath:instancePath+"/declaredAt",parentData:data,parentDataProperty:"declaredAt",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate27.errors : vErrors.concat(validate27.errors);
+errors = vErrors.length;
+}
+var valid5 = _errs34 === errors;
+}
+else {
+var valid5 = true;
+}
+if(valid5){
+if(data.workspaceFolder !== undefined){
+let data14 = data.workspaceFolder;
+const _errs35 = errors;
+if(!(((typeof data14 == "number") && (!(data14 % 1) && !isNaN(data14))) && (isFinite(data14)))){
+validate26.errors = [{instancePath:instancePath+"/workspaceFolder",schemaPath:"#/properties/workspaceFolder/type",keyword:"type",params:{type: "integer"},message:"must be integer"}];
+return false;
+}
+if(errors === _errs35){
+if((typeof data14 == "number") && (isFinite(data14))){
+if(data14 < 0 || isNaN(data14)){
+validate26.errors = [{instancePath:instancePath+"/workspaceFolder",schemaPath:"#/properties/workspaceFolder/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"}];
+return false;
+}
+}
 }
 var valid5 = _errs35 === errors;
 }
@@ -1190,50 +1202,17 @@ else {
 var valid5 = true;
 }
 if(valid5){
-if(data.declaredAt !== undefined){
-const _errs36 = errors;
-if(!(validate27(data.declaredAt, {instancePath:instancePath+"/declaredAt",parentData:data,parentDataProperty:"declaredAt",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate27.errors : vErrors.concat(validate27.errors);
-errors = vErrors.length;
-}
-var valid5 = _errs36 === errors;
-}
-else {
-var valid5 = true;
-}
-if(valid5){
-if(data.workspaceFolder !== undefined){
-let data15 = data.workspaceFolder;
-const _errs37 = errors;
-if(!(((typeof data15 == "number") && (!(data15 % 1) && !isNaN(data15))) && (isFinite(data15)))){
-validate26.errors = [{instancePath:instancePath+"/workspaceFolder",schemaPath:"#/properties/workspaceFolder/type",keyword:"type",params:{type: "integer"},message:"must be integer"}];
-return false;
-}
-if(errors === _errs37){
-if((typeof data15 == "number") && (isFinite(data15))){
-if(data15 < 0 || isNaN(data15)){
-validate26.errors = [{instancePath:instancePath+"/workspaceFolder",schemaPath:"#/properties/workspaceFolder/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"}];
-return false;
-}
-}
-}
-var valid5 = _errs37 === errors;
-}
-else {
-var valid5 = true;
-}
-if(valid5){
 if(data.containingType !== undefined){
-let data16 = data.containingType;
-const _errs39 = errors;
-if(errors === _errs39){
-if(typeof data16 === "string"){
-if(data16.length > 512){
+let data15 = data.containingType;
+const _errs37 = errors;
+if(errors === _errs37){
+if(typeof data15 === "string"){
+if(data15.length > 512){
 validate26.errors = [{instancePath:instancePath+"/containingType",schemaPath:"#/properties/containingType/maxLength",keyword:"maxLength",params:{limit: 512},message:"must NOT have more than 512 characters"}];
 return false;
 }
 else {
-if(data16.length < 1){
+if(data15.length < 1){
 validate26.errors = [{instancePath:instancePath+"/containingType",schemaPath:"#/properties/containingType/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"}];
 return false;
 }
@@ -1244,23 +1223,23 @@ validate26.errors = [{instancePath:instancePath+"/containingType",schemaPath:"#/
 return false;
 }
 }
-var valid5 = _errs39 === errors;
+var valid5 = _errs37 === errors;
 }
 else {
 var valid5 = true;
 }
 if(valid5){
 if(data.containingMember !== undefined){
-let data17 = data.containingMember;
-const _errs41 = errors;
-if(errors === _errs41){
-if(typeof data17 === "string"){
-if(data17.length > 512){
+let data16 = data.containingMember;
+const _errs39 = errors;
+if(errors === _errs39){
+if(typeof data16 === "string"){
+if(data16.length > 512){
 validate26.errors = [{instancePath:instancePath+"/containingMember",schemaPath:"#/properties/containingMember/maxLength",keyword:"maxLength",params:{limit: 512},message:"must NOT have more than 512 characters"}];
 return false;
 }
 else {
-if(data17.length < 1){
+if(data16.length < 1){
 validate26.errors = [{instancePath:instancePath+"/containingMember",schemaPath:"#/properties/containingMember/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"}];
 return false;
 }
@@ -1271,16 +1250,28 @@ validate26.errors = [{instancePath:instancePath+"/containingMember",schemaPath:"
 return false;
 }
 }
-var valid5 = _errs41 === errors;
+var valid5 = _errs39 === errors;
 }
 else {
 var valid5 = true;
 }
 if(valid5){
 if(data.isLocal !== undefined){
-const _errs43 = errors;
+const _errs41 = errors;
 if(typeof data.isLocal !== "boolean"){
 validate26.errors = [{instancePath:instancePath+"/isLocal",schemaPath:"#/properties/isLocal/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+return false;
+}
+var valid5 = _errs41 === errors;
+}
+else {
+var valid5 = true;
+}
+if(valid5){
+if(data.isGitIgnored !== undefined){
+const _errs43 = errors;
+if(typeof data.isGitIgnored !== "boolean"){
+validate26.errors = [{instancePath:instancePath+"/isGitIgnored",schemaPath:"#/properties/isGitIgnored/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
 return false;
 }
 var valid5 = _errs43 === errors;
@@ -1289,66 +1280,54 @@ else {
 var valid5 = true;
 }
 if(valid5){
-if(data.isGitIgnored !== undefined){
-const _errs45 = errors;
-if(typeof data.isGitIgnored !== "boolean"){
-validate26.errors = [{instancePath:instancePath+"/isGitIgnored",schemaPath:"#/properties/isGitIgnored/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
-return false;
-}
-var valid5 = _errs45 === errors;
-}
-else {
-var valid5 = true;
-}
-if(valid5){
 if(data.reference !== undefined){
-let data20 = data.reference;
-const _errs47 = errors;
-if(errors === _errs47){
-if(data20 && typeof data20 == "object" && !Array.isArray(data20)){
+let data19 = data.reference;
+const _errs45 = errors;
+if(errors === _errs45){
+if(data19 && typeof data19 == "object" && !Array.isArray(data19)){
 let missing3;
-if((data20.type === undefined) && (missing3 = "type")){
+if((data19.type === undefined) && (missing3 = "type")){
 validate26.errors = [{instancePath:instancePath+"/reference",schemaPath:"#/properties/reference/required",keyword:"required",params:{missingProperty: missing3},message:"must have required property '"+missing3+"'"}];
 return false;
 }
 else {
-const _errs49 = errors;
-for(const key1 in data20){
+const _errs47 = errors;
+for(const key1 in data19){
 if(!((key1 === "type") || (key1 === "name"))){
 validate26.errors = [{instancePath:instancePath+"/reference",schemaPath:"#/properties/reference/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"}];
 return false;
 break;
 }
 }
-if(_errs49 === errors){
-if(data20.type !== undefined){
-let data21 = data20.type;
-const _errs50 = errors;
-if(typeof data21 !== "string"){
+if(_errs47 === errors){
+if(data19.type !== undefined){
+let data20 = data19.type;
+const _errs48 = errors;
+if(typeof data20 !== "string"){
 validate26.errors = [{instancePath:instancePath+"/reference/type",schemaPath:"#/properties/reference/properties/type/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
-if(!(((data21 === "configuration_key") || (data21 === "environment_variable")) || (data21 === "expression"))){
+if(!(((data20 === "configuration_key") || (data20 === "environment_variable")) || (data20 === "expression"))){
 validate26.errors = [{instancePath:instancePath+"/reference/type",schemaPath:"#/properties/reference/properties/type/enum",keyword:"enum",params:{allowedValues: schema38.properties.reference.properties.type.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
-var valid8 = _errs50 === errors;
+var valid8 = _errs48 === errors;
 }
 else {
 var valid8 = true;
 }
 if(valid8){
-if(data20.name !== undefined){
-let data22 = data20.name;
-const _errs52 = errors;
-if(errors === _errs52){
-if(typeof data22 === "string"){
-if(data22.length > 64){
+if(data19.name !== undefined){
+let data21 = data19.name;
+const _errs50 = errors;
+if(errors === _errs50){
+if(typeof data21 === "string"){
+if(data21.length > 64){
 validate26.errors = [{instancePath:instancePath+"/reference/name",schemaPath:"#/properties/reference/properties/name/maxLength",keyword:"maxLength",params:{limit: 64},message:"must NOT have more than 64 characters"}];
 return false;
 }
 else {
-if(data22.length < 1){
+if(data21.length < 1){
 validate26.errors = [{instancePath:instancePath+"/reference/name",schemaPath:"#/properties/reference/properties/name/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"}];
 return false;
 }
@@ -1359,7 +1338,7 @@ validate26.errors = [{instancePath:instancePath+"/reference/name",schemaPath:"#/
 return false;
 }
 }
-var valid8 = _errs52 === errors;
+var valid8 = _errs50 === errors;
 }
 else {
 var valid8 = true;
@@ -1373,11 +1352,10 @@ validate26.errors = [{instancePath:instancePath+"/reference",schemaPath:"#/prope
 return false;
 }
 }
-var valid5 = _errs47 === errors;
+var valid5 = _errs45 === errors;
 }
 else {
 var valid5 = true;
-}
 }
 }
 }
@@ -1408,7 +1386,7 @@ return errors === 0;
 validate26.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema43 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:diagnostic:v1","title":"Diagnostic","type":"object","additionalProperties":false,"required":["code","severity","message","source"],"properties":{"code":{"type":"string","pattern":"^[a-z]+(\\.[a-z_]+)+$"},"severity":{"type":"string","enum":["error","warning","info"]},"message":{"type":"string","minLength":1,"maxLength":500,"description":"Actionable; never contains secrets."},"source":{"type":"string","enum":["extension","analyzer","webview"]},"location":{"$ref":"urn:outboundlens:schema:source-location:v1"},"workspaceFolder":{"type":"integer","minimum":0,"description":"Index of the workspace folder, for diagnostics about a file or directory."}}};
-const pattern12 = new RegExp("^[a-z]+(\\.[a-z_]+)+$", "u");
+const pattern11 = new RegExp("^[a-z]+(\\.[a-z_]+)+$", "u");
 
 function validate31(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="urn:outboundlens:schema:diagnostic:v1" */;
@@ -1443,7 +1421,7 @@ let data0 = data.code;
 const _errs2 = errors;
 if(errors === _errs2){
 if(typeof data0 === "string"){
-if(!pattern12.test(data0)){
+if(!pattern11.test(data0)){
 validate31.errors = [{instancePath:instancePath+"/code",schemaPath:"#/properties/code/pattern",keyword:"pattern",params:{pattern: "^[a-z]+(\\.[a-z_]+)+$"},message:"must match pattern \""+"^[a-z]+(\\.[a-z_]+)+$"+"\""}];
 return false;
 }
@@ -1920,7 +1898,7 @@ return errors === 0;
 }
 validate36.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema48 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:external-dependency:v1","title":"ExternalDependency","description":"Graph node: an external dependency. What it shows comes from its first finding.","type":"object","additionalProperties":false,"required":["id","origin","category","unresolved"],"properties":{"id":{"type":"string","pattern":"^[0-9a-f]{32}$"},"origin":{"type":"string","enum":["configuration","source"]},"category":{"$ref":"urn:outboundlens:schema:category:v1"},"unresolved":{"type":"boolean"}}};
+const schema48 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:external-dependency:v1","title":"ExternalDependency","description":"Graph node: an external dependency. Its label and value come from its first finding that is not matched by setting name.","type":"object","additionalProperties":false,"required":["id","category","status"],"properties":{"id":{"type":"string","pattern":"^[0-9a-f]{32}$"},"category":{"$ref":"urn:outboundlens:schema:category:v1"},"product":{"type":"string","enum":["sql-server","azure-sql","postgresql","azure-postgresql","mysql","azure-mysql","oracle","mongodb","mongodb-atlas","cosmos-db","redis","azure-redis","rabbitmq","azure-service-bus","azure-event-hubs","kafka","amazon-sqs","azure-blob","azure-queue","azure-table","azure-files","amazon-s3"],"description":"The specific product, where the evidence shows it."},"status":{"$ref":"urn:outboundlens:schema:confidence:v1"}}};
 
 function validate38(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="urn:outboundlens:schema:external-dependency:v1" */;
@@ -1936,14 +1914,14 @@ evaluated0.items = undefined;
 if(errors === 0){
 if(data && typeof data == "object" && !Array.isArray(data)){
 let missing0;
-if(((((data.id === undefined) && (missing0 = "id")) || ((data.origin === undefined) && (missing0 = "origin"))) || ((data.category === undefined) && (missing0 = "category"))) || ((data.unresolved === undefined) && (missing0 = "unresolved"))){
+if((((data.id === undefined) && (missing0 = "id")) || ((data.category === undefined) && (missing0 = "category"))) || ((data.status === undefined) && (missing0 = "status"))){
 validate38.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
 return false;
 }
 else {
 const _errs1 = errors;
 for(const key0 in data){
-if(!((((key0 === "id") || (key0 === "origin")) || (key0 === "category")) || (key0 === "unresolved"))){
+if(!((((key0 === "id") || (key0 === "category")) || (key0 === "product")) || (key0 === "status"))){
 validate38.errors = [{instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"}];
 return false;
 break;
@@ -1971,15 +1949,15 @@ else {
 var valid0 = true;
 }
 if(valid0){
-if(data.origin !== undefined){
-let data1 = data.origin;
+if(data.category !== undefined){
+let data1 = data.category;
 const _errs4 = errors;
 if(typeof data1 !== "string"){
-validate38.errors = [{instancePath:instancePath+"/origin",schemaPath:"#/properties/origin/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+validate38.errors = [{instancePath:instancePath+"/category",schemaPath:"urn:outboundlens:schema:category:v1/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
-if(!((data1 === "configuration") || (data1 === "source"))){
-validate38.errors = [{instancePath:instancePath+"/origin",schemaPath:"#/properties/origin/enum",keyword:"enum",params:{allowedValues: schema48.properties.origin.enum},message:"must be equal to one of the allowed values"}];
+if(!((((((data1 === "http-api") || (data1 === "database")) || (data1 === "messaging")) || (data1 === "cache")) || (data1 === "storage")) || (data1 === "other"))){
+validate38.errors = [{instancePath:instancePath+"/category",schemaPath:"urn:outboundlens:schema:category:v1/enum",keyword:"enum",params:{allowedValues: schema40.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid0 = _errs4 === errors;
@@ -1988,27 +1966,32 @@ else {
 var valid0 = true;
 }
 if(valid0){
-if(data.category !== undefined){
-let data2 = data.category;
-const _errs6 = errors;
+if(data.product !== undefined){
+let data2 = data.product;
+const _errs7 = errors;
 if(typeof data2 !== "string"){
-validate38.errors = [{instancePath:instancePath+"/category",schemaPath:"urn:outboundlens:schema:category:v1/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+validate38.errors = [{instancePath:instancePath+"/product",schemaPath:"#/properties/product/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
-if(!((((((data2 === "http-api") || (data2 === "database")) || (data2 === "messaging")) || (data2 === "cache")) || (data2 === "storage")) || (data2 === "other"))){
-validate38.errors = [{instancePath:instancePath+"/category",schemaPath:"urn:outboundlens:schema:category:v1/enum",keyword:"enum",params:{allowedValues: schema40.enum},message:"must be equal to one of the allowed values"}];
+if(!((((((((((((((((((((((data2 === "sql-server") || (data2 === "azure-sql")) || (data2 === "postgresql")) || (data2 === "azure-postgresql")) || (data2 === "mysql")) || (data2 === "azure-mysql")) || (data2 === "oracle")) || (data2 === "mongodb")) || (data2 === "mongodb-atlas")) || (data2 === "cosmos-db")) || (data2 === "redis")) || (data2 === "azure-redis")) || (data2 === "rabbitmq")) || (data2 === "azure-service-bus")) || (data2 === "azure-event-hubs")) || (data2 === "kafka")) || (data2 === "amazon-sqs")) || (data2 === "azure-blob")) || (data2 === "azure-queue")) || (data2 === "azure-table")) || (data2 === "azure-files")) || (data2 === "amazon-s3"))){
+validate38.errors = [{instancePath:instancePath+"/product",schemaPath:"#/properties/product/enum",keyword:"enum",params:{allowedValues: schema48.properties.product.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
-var valid0 = _errs6 === errors;
+var valid0 = _errs7 === errors;
 }
 else {
 var valid0 = true;
 }
 if(valid0){
-if(data.unresolved !== undefined){
+if(data.status !== undefined){
+let data3 = data.status;
 const _errs9 = errors;
-if(typeof data.unresolved !== "boolean"){
-validate38.errors = [{instancePath:instancePath+"/unresolved",schemaPath:"#/properties/unresolved/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
+if(typeof data3 !== "string"){
+validate38.errors = [{instancePath:instancePath+"/status",schemaPath:"urn:outboundlens:schema:confidence:v1/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+if(!(((data3 === "confirmed") || (data3 === "inferred")) || (data3 === "unresolved"))){
+validate38.errors = [{instancePath:instancePath+"/status",schemaPath:"urn:outboundlens:schema:confidence:v1/enum",keyword:"enum",params:{allowedValues: schema35.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid0 = _errs9 === errors;
@@ -2392,7 +2375,7 @@ return false;
 else {
 const _errs32 = errors;
 for(const key1 in data13){
-if(!(((((key1 === "applicationId") || (key1 === "dependencyId")) || (key1 === "via")) || (key1 === "library")) || (key1 === "findingIds"))){
+if(!((((((key1 === "applicationId") || (key1 === "dependencyId")) || (key1 === "via")) || (key1 === "library")) || (key1 === "matchedBySettingName")) || (key1 === "findingIds"))){
 validate21.errors = [{instancePath:instancePath+"/attributions/" + i6,schemaPath:"urn:outboundlens:schema:attribution:v1/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"}];
 return false;
 break;
@@ -2449,7 +2432,7 @@ validate21.errors = [{instancePath:instancePath+"/attributions/" + i6+"/via",sch
 return false;
 }
 if(!(((data17 === "own") || (data17 === "included")) || (data17 === "library"))){
-validate21.errors = [{instancePath:instancePath+"/attributions/" + i6+"/via",schemaPath:"urn:outboundlens:schema:attribution:v1/properties/via/enum",keyword:"enum",params:{allowedValues: schema50.properties.via.enum},message:"must be equal to one of the allowed values"}];
+validate21.errors = [{instancePath:instancePath+"/attributions/" + i6+"/via",schemaPath:"urn:outboundlens:schema:attribution:v1/properties/via/enum",keyword:"enum",params:{allowedValues: schema51.properties.via.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid12 = _errs37 === errors;
@@ -2485,29 +2468,41 @@ else {
 var valid12 = true;
 }
 if(valid12){
-if(data13.findingIds !== undefined){
-let data19 = data13.findingIds;
+if(data13.matchedBySettingName !== undefined){
 const _errs41 = errors;
-if(errors === _errs41){
-if(Array.isArray(data19)){
-if(data19.length > 100){
+if(true !== data13.matchedBySettingName){
+validate21.errors = [{instancePath:instancePath+"/attributions/" + i6+"/matchedBySettingName",schemaPath:"urn:outboundlens:schema:attribution:v1/properties/matchedBySettingName/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"}];
+return false;
+}
+var valid12 = _errs41 === errors;
+}
+else {
+var valid12 = true;
+}
+if(valid12){
+if(data13.findingIds !== undefined){
+let data20 = data13.findingIds;
+const _errs42 = errors;
+if(errors === _errs42){
+if(Array.isArray(data20)){
+if(data20.length > 100){
 validate21.errors = [{instancePath:instancePath+"/attributions/" + i6+"/findingIds",schemaPath:"urn:outboundlens:schema:attribution:v1/properties/findingIds/maxItems",keyword:"maxItems",params:{limit: 100},message:"must NOT have more than 100 items"}];
 return false;
 }
 else {
-if(data19.length < 1){
+if(data20.length < 1){
 validate21.errors = [{instancePath:instancePath+"/attributions/" + i6+"/findingIds",schemaPath:"urn:outboundlens:schema:attribution:v1/properties/findingIds/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"}];
 return false;
 }
 else {
 var valid13 = true;
-const len7 = data19.length;
+const len7 = data20.length;
 for(let i7=0; i7<len7; i7++){
-let data20 = data19[i7];
-const _errs43 = errors;
-if(errors === _errs43){
-if(typeof data20 === "string"){
-if(!pattern6.test(data20)){
+let data21 = data20[i7];
+const _errs44 = errors;
+if(errors === _errs44){
+if(typeof data21 === "string"){
+if(!pattern6.test(data21)){
 validate21.errors = [{instancePath:instancePath+"/attributions/" + i6+"/findingIds/" + i7,schemaPath:"urn:outboundlens:schema:attribution:v1/properties/findingIds/items/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{32}$"},message:"must match pattern \""+"^[0-9a-f]{32}$"+"\""}];
 return false;
 }
@@ -2517,7 +2512,7 @@ validate21.errors = [{instancePath:instancePath+"/attributions/" + i6+"/findingI
 return false;
 }
 }
-var valid13 = _errs43 === errors;
+var valid13 = _errs44 === errors;
 if(!valid13){
 break;
 }
@@ -2530,10 +2525,11 @@ validate21.errors = [{instancePath:instancePath+"/attributions/" + i6+"/findingI
 return false;
 }
 }
-var valid12 = _errs41 === errors;
+var valid12 = _errs42 === errors;
 }
 else {
 var valid12 = true;
+}
 }
 }
 }
@@ -2566,27 +2562,27 @@ var valid0 = true;
 }
 if(valid0){
 if(data.unassigned !== undefined){
-let data21 = data.unassigned;
-const _errs45 = errors;
-if(errors === _errs45){
-if(Array.isArray(data21)){
-if(data21.length > 100){
+let data22 = data.unassigned;
+const _errs46 = errors;
+if(errors === _errs46){
+if(Array.isArray(data22)){
+if(data22.length > 100){
 validate21.errors = [{instancePath:instancePath+"/unassigned",schemaPath:"#/properties/unassigned/maxItems",keyword:"maxItems",params:{limit: 100},message:"must NOT have more than 100 items"}];
 return false;
 }
 else {
 var valid14 = true;
-const len8 = data21.length;
+const len8 = data22.length;
 for(let i8=0; i8<len8; i8++){
-let data22 = data21[i8];
-const _errs47 = errors;
+let data23 = data22[i8];
 const _errs48 = errors;
-const _errs50 = errors;
-let valid16 = true;
+const _errs49 = errors;
 const _errs51 = errors;
-if(data22 && typeof data22 == "object" && !Array.isArray(data22)){
-if(data22.status !== undefined){
-if("shared" !== data22.status){
+let valid16 = true;
+const _errs52 = errors;
+if(data23 && typeof data23 == "object" && !Array.isArray(data23)){
+if(data23.status !== undefined){
+if("shared" !== data23.status){
 const err3 = {};
 if(vErrors === null){
 vErrors = [err3];
@@ -2598,11 +2594,11 @@ errors++;
 }
 }
 }
-var _valid1 = _errs51 === errors;
-errors = _errs50;
+var _valid1 = _errs52 === errors;
+errors = _errs51;
 if(vErrors !== null){
-if(_errs50){
-vErrors.length = _errs50;
+if(_errs51){
+vErrors.length = _errs51;
 }
 else {
 vErrors = null;
@@ -2610,16 +2606,16 @@ vErrors = null;
 }
 let ifClause1;
 if(_valid1){
-const _errs53 = errors;
-if(data22 && typeof data22 == "object" && !Array.isArray(data22)){
-if(data22.reason !== undefined){
-if("library_shared" !== data22.reason){
+const _errs54 = errors;
+if(data23 && typeof data23 == "object" && !Array.isArray(data23)){
+if(data23.reason !== undefined){
+if("library_shared" !== data23.reason){
 validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/reason",schemaPath:"urn:outboundlens:schema:unassigned:v1/then/properties/reason/const",keyword:"const",params:{allowedValue: "library_shared"},message:"must be equal to constant"}];
 return false;
 }
 }
 }
-var _valid1 = _errs53 === errors;
+var _valid1 = _errs54 === errors;
 valid16 = _valid1;
 if(valid16){
 var props0 = {};
@@ -2629,12 +2625,12 @@ props0.status = true;
 ifClause1 = "then";
 }
 else {
-const _errs55 = errors;
-if(data22 && typeof data22 == "object" && !Array.isArray(data22)){
-if(data22.reason !== undefined){
-const _errs57 = errors;
+const _errs56 = errors;
+if(data23 && typeof data23 == "object" && !Array.isArray(data23)){
+if(data23.reason !== undefined){
 const _errs58 = errors;
-if("library_shared" !== data22.reason){
+const _errs59 = errors;
+if("library_shared" !== data23.reason){
 const err4 = {};
 if(vErrors === null){
 vErrors = [err4];
@@ -2644,16 +2640,16 @@ vErrors.push(err4);
 }
 errors++;
 }
-var valid20 = _errs58 === errors;
+var valid20 = _errs59 === errors;
 if(valid20){
 validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/reason",schemaPath:"urn:outboundlens:schema:unassigned:v1/else/properties/reason/not",keyword:"not",params:{},message:"must NOT be valid"}];
 return false;
 }
 else {
-errors = _errs57;
+errors = _errs58;
 if(vErrors !== null){
-if(_errs57){
-vErrors.length = _errs57;
+if(_errs58){
+vErrors.length = _errs58;
 }
 else {
 vErrors = null;
@@ -2662,7 +2658,7 @@ vErrors = null;
 }
 }
 }
-var _valid1 = _errs55 === errors;
+var _valid1 = _errs56 === errors;
 valid16 = _valid1;
 if(valid16){
 if(props0 !== true){
@@ -2684,29 +2680,29 @@ errors++;
 validate21.errors = vErrors;
 return false;
 }
-if(errors === _errs48){
-if(data22 && typeof data22 == "object" && !Array.isArray(data22)){
+if(errors === _errs49){
+if(data23 && typeof data23 == "object" && !Array.isArray(data23)){
 let missing4;
-if(((((data22.dependencyId === undefined) && (missing4 = "dependencyId")) || ((data22.status === undefined) && (missing4 = "status"))) || ((data22.reason === undefined) && (missing4 = "reason"))) || ((data22.findingIds === undefined) && (missing4 = "findingIds"))){
+if(((((data23.dependencyId === undefined) && (missing4 = "dependencyId")) || ((data23.status === undefined) && (missing4 = "status"))) || ((data23.reason === undefined) && (missing4 = "reason"))) || ((data23.findingIds === undefined) && (missing4 = "findingIds"))){
 validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8,schemaPath:"urn:outboundlens:schema:unassigned:v1/required",keyword:"required",params:{missingProperty: missing4},message:"must have required property '"+missing4+"'"}];
 return false;
 }
 else {
-const _errs59 = errors;
-for(const key2 in data22){
+const _errs60 = errors;
+for(const key2 in data23){
 if(!(((((key2 === "dependencyId") || (key2 === "status")) || (key2 === "reason")) || (key2 === "project")) || (key2 === "findingIds"))){
 validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8,schemaPath:"urn:outboundlens:schema:unassigned:v1/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"}];
 return false;
 break;
 }
 }
-if(_errs59 === errors){
-if(data22.dependencyId !== undefined){
-let data26 = data22.dependencyId;
-const _errs60 = errors;
-if(errors === _errs60){
-if(typeof data26 === "string"){
-if(!pattern6.test(data26)){
+if(_errs60 === errors){
+if(data23.dependencyId !== undefined){
+let data27 = data23.dependencyId;
+const _errs61 = errors;
+if(errors === _errs61){
+if(typeof data27 === "string"){
+if(!pattern6.test(data27)){
 validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/dependencyId",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/dependencyId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{32}$"},message:"must match pattern \""+"^[0-9a-f]{32}$"+"\""}];
 return false;
 }
@@ -2716,57 +2712,57 @@ validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/dependency
 return false;
 }
 }
-var valid21 = _errs60 === errors;
+var valid21 = _errs61 === errors;
 }
 else {
 var valid21 = true;
 }
 if(valid21){
-if(data22.status !== undefined){
-let data27 = data22.status;
-const _errs62 = errors;
-if(typeof data27 !== "string"){
+if(data23.status !== undefined){
+let data28 = data23.status;
+const _errs63 = errors;
+if(typeof data28 !== "string"){
 validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/status",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/status/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
-if(!((data27 === "shared") || (data27 === "unattributed"))){
-validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/status",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/status/enum",keyword:"enum",params:{allowedValues: schema51.properties.status.enum},message:"must be equal to one of the allowed values"}];
+if(!((data28 === "shared") || (data28 === "unattributed"))){
+validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/status",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/status/enum",keyword:"enum",params:{allowedValues: schema52.properties.status.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
-var valid21 = _errs62 === errors;
+var valid21 = _errs63 === errors;
 }
 else {
 var valid21 = true;
 }
 if(valid21){
-if(data22.reason !== undefined){
-let data28 = data22.reason;
-const _errs64 = errors;
-if(typeof data28 !== "string"){
+if(data23.reason !== undefined){
+let data29 = data23.reason;
+const _errs65 = errors;
+if(typeof data29 !== "string"){
 validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/reason",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/reason/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
-if(!((((((((data28 === "no_owning_project") || (data28 === "several_projects_in_folder")) || (data28 === "library_not_referenced")) || (data28 === "library_shared")) || (data28 === "library_configuration")) || (data28 === "project_needs_review")) || (data28 === "tooling_project")) || (data28 === "attribution_limit"))){
-validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/reason",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/reason/enum",keyword:"enum",params:{allowedValues: schema51.properties.reason.enum},message:"must be equal to one of the allowed values"}];
+if(!((((((((data29 === "no_owning_project") || (data29 === "several_projects_in_folder")) || (data29 === "library_not_referenced")) || (data29 === "library_shared")) || (data29 === "library_configuration")) || (data29 === "project_needs_review")) || (data29 === "tooling_project")) || (data29 === "attribution_limit"))){
+validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/reason",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/reason/enum",keyword:"enum",params:{allowedValues: schema52.properties.reason.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
-var valid21 = _errs64 === errors;
+var valid21 = _errs65 === errors;
 }
 else {
 var valid21 = true;
 }
 if(valid21){
-if(data22.project !== undefined){
-let data29 = data22.project;
-const _errs66 = errors;
-if(errors === _errs66){
-if(typeof data29 === "string"){
-if(data29.length > 200){
+if(data23.project !== undefined){
+let data30 = data23.project;
+const _errs67 = errors;
+if(errors === _errs67){
+if(typeof data30 === "string"){
+if(data30.length > 200){
 validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/project",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/project/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"}];
 return false;
 }
 else {
-if(data29.length < 1){
+if(data30.length < 1){
 validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/project",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/project/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"}];
 return false;
 }
@@ -2777,35 +2773,35 @@ validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/project",s
 return false;
 }
 }
-var valid21 = _errs66 === errors;
+var valid21 = _errs67 === errors;
 }
 else {
 var valid21 = true;
 }
 if(valid21){
-if(data22.findingIds !== undefined){
-let data30 = data22.findingIds;
-const _errs68 = errors;
-if(errors === _errs68){
-if(Array.isArray(data30)){
-if(data30.length > 100){
+if(data23.findingIds !== undefined){
+let data31 = data23.findingIds;
+const _errs69 = errors;
+if(errors === _errs69){
+if(Array.isArray(data31)){
+if(data31.length > 100){
 validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/findingIds",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/findingIds/maxItems",keyword:"maxItems",params:{limit: 100},message:"must NOT have more than 100 items"}];
 return false;
 }
 else {
-if(data30.length < 1){
+if(data31.length < 1){
 validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/findingIds",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/findingIds/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"}];
 return false;
 }
 else {
 var valid22 = true;
-const len9 = data30.length;
+const len9 = data31.length;
 for(let i9=0; i9<len9; i9++){
-let data31 = data30[i9];
-const _errs70 = errors;
-if(errors === _errs70){
-if(typeof data31 === "string"){
-if(!pattern6.test(data31)){
+let data32 = data31[i9];
+const _errs71 = errors;
+if(errors === _errs71){
+if(typeof data32 === "string"){
+if(!pattern6.test(data32)){
 validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/findingIds/" + i9,schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/findingIds/items/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{32}$"},message:"must match pattern \""+"^[0-9a-f]{32}$"+"\""}];
 return false;
 }
@@ -2815,7 +2811,7 @@ validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/findingIds
 return false;
 }
 }
-var valid22 = _errs70 === errors;
+var valid22 = _errs71 === errors;
 if(!valid22){
 break;
 }
@@ -2828,7 +2824,7 @@ validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8+"/findingIds
 return false;
 }
 }
-var valid21 = _errs68 === errors;
+var valid21 = _errs69 === errors;
 }
 else {
 var valid21 = true;
@@ -2845,7 +2841,7 @@ validate21.errors = [{instancePath:instancePath+"/unassigned/" + i8,schemaPath:"
 return false;
 }
 }
-var valid14 = _errs47 === errors;
+var valid14 = _errs48 === errors;
 if(!valid14){
 break;
 }
@@ -2857,7 +2853,7 @@ validate21.errors = [{instancePath:instancePath+"/unassigned",schemaPath:"#/prop
 return false;
 }
 }
-var valid0 = _errs45 === errors;
+var valid0 = _errs46 === errors;
 }
 else {
 var valid0 = true;
@@ -3228,12 +3224,12 @@ return errors === 0;
 validate20.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 export const validateAnalyzerRequest = validate41;
-const schema52 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:analyzer-request:v1","title":"AnalyzerRequest","description":"Host → analyzer request (contracts/analyzer-protocol.md), a discriminated union on method.","oneOf":[{"$ref":"#/$defs/HealthRequest"},{"$ref":"#/$defs/ScanConfigurationRequest"},{"$ref":"#/$defs/ScanWorkspaceRequest"}],"$defs":{"HealthRequest":{"title":"HealthRequest","type":"object","additionalProperties":false,"required":["protocolVersion","id","method","params"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"method":{"type":"string","const":"health"},"params":{"title":"HealthParams","type":"object","additionalProperties":false,"required":[],"properties":{},"description":"Empty for health."}}},"ScanConfigurationRequest":{"title":"ScanConfigurationRequest","type":"object","additionalProperties":false,"required":["protocolVersion","id","method","params"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"method":{"type":"string","const":"scanConfiguration"},"params":{"title":"ScanParams","type":"object","additionalProperties":false,"required":["workspaceFolders"],"properties":{"workspaceFolders":{"type":"array","minItems":1,"maxItems":50,"items":{"title":"ScanWorkspaceFolder","type":"object","additionalProperties":false,"required":["path"],"properties":{"path":{"type":"string","maxLength":4096,"pattern":"^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)","description":"Absolute local directory path: the only absolute path in any contract. Never logged."}}}}}}}},"ScanWorkspaceRequest":{"title":"ScanWorkspaceRequest","type":"object","additionalProperties":false,"required":["protocolVersion","id","method","params"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"method":{"type":"string","const":"scanWorkspace"},"params":{"$ref":"#/$defs/ScanConfigurationRequest/properties/params"}}}}};
-const schema53 = {"title":"HealthRequest","type":"object","additionalProperties":false,"required":["protocolVersion","id","method","params"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"method":{"type":"string","const":"health"},"params":{"title":"HealthParams","type":"object","additionalProperties":false,"required":[],"properties":{},"description":"Empty for health."}}};
-const schema54 = {"title":"ScanConfigurationRequest","type":"object","additionalProperties":false,"required":["protocolVersion","id","method","params"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"method":{"type":"string","const":"scanConfiguration"},"params":{"title":"ScanParams","type":"object","additionalProperties":false,"required":["workspaceFolders"],"properties":{"workspaceFolders":{"type":"array","minItems":1,"maxItems":50,"items":{"title":"ScanWorkspaceFolder","type":"object","additionalProperties":false,"required":["path"],"properties":{"path":{"type":"string","maxLength":4096,"pattern":"^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)","description":"Absolute local directory path: the only absolute path in any contract. Never logged."}}}}}}}};
-const pattern27 = new RegExp("^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)", "u");
-const schema55 = {"title":"ScanWorkspaceRequest","type":"object","additionalProperties":false,"required":["protocolVersion","id","method","params"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"method":{"type":"string","const":"scanWorkspace"},"params":{"$ref":"#/$defs/ScanConfigurationRequest/properties/params"}}};
-const schema56 = {"title":"ScanParams","type":"object","additionalProperties":false,"required":["workspaceFolders"],"properties":{"workspaceFolders":{"type":"array","minItems":1,"maxItems":50,"items":{"title":"ScanWorkspaceFolder","type":"object","additionalProperties":false,"required":["path"],"properties":{"path":{"type":"string","maxLength":4096,"pattern":"^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)","description":"Absolute local directory path: the only absolute path in any contract. Never logged."}}}}}};
+const schema53 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:analyzer-request:v1","title":"AnalyzerRequest","description":"Host → analyzer request (contracts/analyzer-protocol.md), a discriminated union on method.","oneOf":[{"$ref":"#/$defs/HealthRequest"},{"$ref":"#/$defs/ScanConfigurationRequest"},{"$ref":"#/$defs/ScanWorkspaceRequest"}],"$defs":{"HealthRequest":{"title":"HealthRequest","type":"object","additionalProperties":false,"required":["protocolVersion","id","method","params"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"method":{"type":"string","const":"health"},"params":{"title":"HealthParams","type":"object","additionalProperties":false,"required":[],"properties":{},"description":"Empty for health."}}},"ScanConfigurationRequest":{"title":"ScanConfigurationRequest","type":"object","additionalProperties":false,"required":["protocolVersion","id","method","params"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"method":{"type":"string","const":"scanConfiguration"},"params":{"title":"ScanParams","type":"object","additionalProperties":false,"required":["workspaceFolders"],"properties":{"workspaceFolders":{"type":"array","minItems":1,"maxItems":50,"items":{"title":"ScanWorkspaceFolder","type":"object","additionalProperties":false,"required":["path"],"properties":{"path":{"type":"string","maxLength":4096,"pattern":"^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)","description":"Absolute local directory path: the only absolute path in any contract. Never logged."}}}}}}}},"ScanWorkspaceRequest":{"title":"ScanWorkspaceRequest","type":"object","additionalProperties":false,"required":["protocolVersion","id","method","params"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"method":{"type":"string","const":"scanWorkspace"},"params":{"$ref":"#/$defs/ScanConfigurationRequest/properties/params"}}}}};
+const schema54 = {"title":"HealthRequest","type":"object","additionalProperties":false,"required":["protocolVersion","id","method","params"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"method":{"type":"string","const":"health"},"params":{"title":"HealthParams","type":"object","additionalProperties":false,"required":[],"properties":{},"description":"Empty for health."}}};
+const schema55 = {"title":"ScanConfigurationRequest","type":"object","additionalProperties":false,"required":["protocolVersion","id","method","params"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"method":{"type":"string","const":"scanConfiguration"},"params":{"title":"ScanParams","type":"object","additionalProperties":false,"required":["workspaceFolders"],"properties":{"workspaceFolders":{"type":"array","minItems":1,"maxItems":50,"items":{"title":"ScanWorkspaceFolder","type":"object","additionalProperties":false,"required":["path"],"properties":{"path":{"type":"string","maxLength":4096,"pattern":"^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)","description":"Absolute local directory path: the only absolute path in any contract. Never logged."}}}}}}}};
+const pattern26 = new RegExp("^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)", "u");
+const schema56 = {"title":"ScanWorkspaceRequest","type":"object","additionalProperties":false,"required":["protocolVersion","id","method","params"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"method":{"type":"string","const":"scanWorkspace"},"params":{"$ref":"#/$defs/ScanConfigurationRequest/properties/params"}}};
+const schema57 = {"title":"ScanParams","type":"object","additionalProperties":false,"required":["workspaceFolders"],"properties":{"workspaceFolders":{"type":"array","minItems":1,"maxItems":50,"items":{"title":"ScanWorkspaceFolder","type":"object","additionalProperties":false,"required":["path"],"properties":{"path":{"type":"string","maxLength":4096,"pattern":"^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)","description":"Absolute local directory path: the only absolute path in any contract. Never logged."}}}}}};
 
 function validate42(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -3389,7 +3385,7 @@ validate42.errors = [{instancePath:instancePath+"/params/workspaceFolders/" + i0
 return false;
 }
 else {
-if(!pattern27.test(data6)){
+if(!pattern26.test(data6)){
 validate42.errors = [{instancePath:instancePath+"/params/workspaceFolders/" + i0+"/path",schemaPath:"#/$defs/ScanConfigurationRequest/properties/params/properties/workspaceFolders/items/properties/path/pattern",keyword:"pattern",params:{pattern: "^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)"},message:"must match pattern \""+"^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)"+"\""}];
 return false;
 }
@@ -3884,7 +3880,7 @@ vErrors.push(err25);
 errors++;
 }
 else {
-if(!pattern27.test(data10)){
+if(!pattern26.test(data10)){
 const err26 = {instancePath:instancePath+"/params/workspaceFolders/" + i0+"/path",schemaPath:"#/$defs/ScanConfigurationRequest/properties/params/properties/workspaceFolders/items/properties/path/pattern",keyword:"pattern",params:{pattern: "^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)"},message:"must match pattern \""+"^(/|[A-Za-z]:[\\\\/]|\\\\\\\\)"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -4041,11 +4037,11 @@ return errors === 0;
 validate41.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 export const validateAnalyzerResponse = validate44;
-const schema57 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:analyzer-response:v1","title":"AnalyzerResponse","description":"Analyzer → host response: exactly one of result or error. id is null only with error.","type":"object","additionalProperties":false,"required":["protocolVersion","id"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":["string","null"],"pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"result":{"oneOf":[{"$ref":"urn:outboundlens:schema:health-result:v1"},{"$ref":"urn:outboundlens:schema:scan-summary:v1"}]},"error":{"$ref":"#/$defs/AnalyzerError"}},"oneOf":[{"required":["result"],"not":{"required":["error"]},"properties":{"id":{"type":"string"}}},{"required":["error"],"not":{"required":["result"]}}],"$defs":{"AnalyzerError":{"title":"AnalyzerError","type":"object","additionalProperties":false,"required":["code","message"],"properties":{"code":{"type":"string","enum":["parse_error","invalid_request","method_not_found","unsupported_protocol_version","internal_error"]},"message":{"type":"string","maxLength":500,"description":"Never contains repository content."},"data":{"title":"AnalyzerErrorData","type":"object","additionalProperties":false,"properties":{"supportedVersions":{"type":"array","items":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."}}}}}}}};
-const schema58 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:health-result:v1","title":"HealthResult","description":"The F0 placeholder health response. No business data.","type":"object","additionalProperties":false,"required":["status","placeholder","analyzerVersion","runtimeVersion","supportedProtocolVersions","capabilities"],"properties":{"status":{"type":"string","const":"ok"},"placeholder":{"type":"boolean","const":true,"description":"Always true in F0."},"analyzerVersion":{"type":"string","pattern":"^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"},"runtimeVersion":{"type":"string","minLength":1,"maxLength":64},"supportedProtocolVersions":{"type":"array","minItems":1,"items":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."}},"capabilities":{"type":"array","maxItems":0,"items":{"type":"string"},"description":"Empty in F0."}}};
-const schema59 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:scan-summary:v1","title":"ScanSummary","type":"object","additionalProperties":false,"required":["state","configFilesFound","filesAnalysed","filesSkipped","filesFailed","findingCount","diagnosticCount","durationMs"],"properties":{"state":{"type":"string","enum":["complete","partial"]},"applicationCount":{"type":"integer","minimum":0,"description":"Applications identified; only a workspace scan has it."},"configFilesFound":{"type":"integer","minimum":0},"sourceFilesFound":{"type":"integer","minimum":0},"filesAnalysed":{"type":"integer","minimum":0},"filesSkipped":{"type":"integer","minimum":0},"filesFailed":{"type":"integer","minimum":0},"findingCount":{"type":"integer","minimum":0},"diagnosticCount":{"type":"integer","minimum":0},"durationMs":{"type":"integer","minimum":0}},"description":"The final result of a configuration or workspace scan."};
-const schema60 = {"title":"AnalyzerError","type":"object","additionalProperties":false,"required":["code","message"],"properties":{"code":{"type":"string","enum":["parse_error","invalid_request","method_not_found","unsupported_protocol_version","internal_error"]},"message":{"type":"string","maxLength":500,"description":"Never contains repository content."},"data":{"title":"AnalyzerErrorData","type":"object","additionalProperties":false,"properties":{"supportedVersions":{"type":"array","items":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."}}}}}};
-const pattern33 = new RegExp("^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$", "u");
+const schema58 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:analyzer-response:v1","title":"AnalyzerResponse","description":"Analyzer → host response: exactly one of result or error. id is null only with error.","type":"object","additionalProperties":false,"required":["protocolVersion","id"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"id":{"type":["string","null"],"pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"result":{"oneOf":[{"$ref":"urn:outboundlens:schema:health-result:v1"},{"$ref":"urn:outboundlens:schema:scan-summary:v1"}]},"error":{"$ref":"#/$defs/AnalyzerError"}},"oneOf":[{"required":["result"],"not":{"required":["error"]},"properties":{"id":{"type":"string"}}},{"required":["error"],"not":{"required":["result"]}}],"$defs":{"AnalyzerError":{"title":"AnalyzerError","type":"object","additionalProperties":false,"required":["code","message"],"properties":{"code":{"type":"string","enum":["parse_error","invalid_request","method_not_found","unsupported_protocol_version","internal_error"]},"message":{"type":"string","maxLength":500,"description":"Never contains repository content."},"data":{"title":"AnalyzerErrorData","type":"object","additionalProperties":false,"properties":{"supportedVersions":{"type":"array","items":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."}}}}}}}};
+const schema59 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:health-result:v1","title":"HealthResult","description":"The F0 placeholder health response. No business data.","type":"object","additionalProperties":false,"required":["status","placeholder","analyzerVersion","runtimeVersion","supportedProtocolVersions","capabilities"],"properties":{"status":{"type":"string","const":"ok"},"placeholder":{"type":"boolean","const":true,"description":"Always true in F0."},"analyzerVersion":{"type":"string","pattern":"^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"},"runtimeVersion":{"type":"string","minLength":1,"maxLength":64},"supportedProtocolVersions":{"type":"array","minItems":1,"items":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."}},"capabilities":{"type":"array","maxItems":0,"items":{"type":"string"},"description":"Empty in F0."}}};
+const schema60 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:scan-summary:v1","title":"ScanSummary","type":"object","additionalProperties":false,"required":["state","configFilesFound","filesAnalysed","filesSkipped","filesFailed","findingCount","diagnosticCount","durationMs"],"properties":{"state":{"type":"string","enum":["complete","partial"]},"applicationCount":{"type":"integer","minimum":0,"description":"Applications identified; only a workspace scan has it."},"configFilesFound":{"type":"integer","minimum":0},"sourceFilesFound":{"type":"integer","minimum":0},"filesAnalysed":{"type":"integer","minimum":0},"filesSkipped":{"type":"integer","minimum":0},"filesFailed":{"type":"integer","minimum":0},"findingCount":{"type":"integer","minimum":0},"diagnosticCount":{"type":"integer","minimum":0},"durationMs":{"type":"integer","minimum":0}},"description":"The final result of a configuration or workspace scan."};
+const schema61 = {"title":"AnalyzerError","type":"object","additionalProperties":false,"required":["code","message"],"properties":{"code":{"type":"string","enum":["parse_error","invalid_request","method_not_found","unsupported_protocol_version","internal_error"]},"message":{"type":"string","maxLength":500,"description":"Never contains repository content."},"data":{"title":"AnalyzerErrorData","type":"object","additionalProperties":false,"properties":{"supportedVersions":{"type":"array","items":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."}}}}}};
+const pattern32 = new RegExp("^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$", "u");
 
 function validate44(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="urn:outboundlens:schema:analyzer-response:v1" */;
@@ -4264,7 +4260,7 @@ if(data.id !== undefined){
 let data2 = data.id;
 const _errs13 = errors;
 if((typeof data2 !== "string") && (data2 !== null)){
-validate44.errors = [{instancePath:instancePath+"/id",schemaPath:"#/properties/id/type",keyword:"type",params:{type: schema57.properties.id.type},message:"must be string,null"}];
+validate44.errors = [{instancePath:instancePath+"/id",schemaPath:"#/properties/id/type",keyword:"type",params:{type: schema58.properties.id.type},message:"must be string,null"}];
 return false;
 }
 if(errors === _errs13){
@@ -4381,7 +4377,7 @@ let data6 = data3.analyzerVersion;
 const _errs25 = errors;
 if(errors === _errs25){
 if(typeof data6 === "string"){
-if(!pattern33.test(data6)){
+if(!pattern32.test(data6)){
 const err14 = {instancePath:instancePath+"/result/analyzerVersion",schemaPath:"urn:outboundlens:schema:health-result:v1/properties/analyzerVersion/pattern",keyword:"pattern",params:{pattern: "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"},message:"must match pattern \""+"^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -4619,7 +4615,7 @@ errors++;
 else {
 const _errs40 = errors;
 for(const key2 in data3){
-if(!(func1.call(schema59.properties, key2))){
+if(!(func1.call(schema60.properties, key2))){
 const err28 = {instancePath:instancePath+"/result",schemaPath:"urn:outboundlens:schema:scan-summary:v1/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err28];
@@ -4646,7 +4642,7 @@ vErrors.push(err29);
 errors++;
 }
 if(!((data12 === "complete") || (data12 === "partial"))){
-const err30 = {instancePath:instancePath+"/result/state",schemaPath:"urn:outboundlens:schema:scan-summary:v1/properties/state/enum",keyword:"enum",params:{allowedValues: schema59.properties.state.enum},message:"must be equal to one of the allowed values"};
+const err30 = {instancePath:instancePath+"/result/state",schemaPath:"urn:outboundlens:schema:scan-summary:v1/properties/state/enum",keyword:"enum",params:{allowedValues: schema60.properties.state.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err30];
 }
@@ -5052,7 +5048,7 @@ validate44.errors = [{instancePath:instancePath+"/error/code",schemaPath:"#/$def
 return false;
 }
 if(!(((((data23 === "parse_error") || (data23 === "invalid_request")) || (data23 === "method_not_found")) || (data23 === "unsupported_protocol_version")) || (data23 === "internal_error"))){
-validate44.errors = [{instancePath:instancePath+"/error/code",schemaPath:"#/$defs/AnalyzerError/properties/code/enum",keyword:"enum",params:{allowedValues: schema60.properties.code.enum},message:"must be equal to one of the allowed values"}];
+validate44.errors = [{instancePath:instancePath+"/error/code",schemaPath:"#/$defs/AnalyzerError/properties/code/enum",keyword:"enum",params:{allowedValues: schema61.properties.code.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid13 = _errs65 === errors;
@@ -5288,7 +5284,7 @@ return false;
 else {
 const _errs8 = errors;
 for(const key0 in data){
-if(!(((((key0 === "applicationId") || (key0 === "dependencyId")) || (key0 === "via")) || (key0 === "library")) || (key0 === "findingIds"))){
+if(!((((((key0 === "applicationId") || (key0 === "dependencyId")) || (key0 === "via")) || (key0 === "library")) || (key0 === "matchedBySettingName")) || (key0 === "findingIds"))){
 validate45.errors = [{instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"}];
 return false;
 break;
@@ -5345,7 +5341,7 @@ validate45.errors = [{instancePath:instancePath+"/via",schemaPath:"#/properties/
 return false;
 }
 if(!(((data3 === "own") || (data3 === "included")) || (data3 === "library"))){
-validate45.errors = [{instancePath:instancePath+"/via",schemaPath:"#/properties/via/enum",keyword:"enum",params:{allowedValues: schema50.properties.via.enum},message:"must be equal to one of the allowed values"}];
+validate45.errors = [{instancePath:instancePath+"/via",schemaPath:"#/properties/via/enum",keyword:"enum",params:{allowedValues: schema51.properties.via.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid3 = _errs13 === errors;
@@ -5381,29 +5377,41 @@ else {
 var valid3 = true;
 }
 if(valid3){
-if(data.findingIds !== undefined){
-let data5 = data.findingIds;
+if(data.matchedBySettingName !== undefined){
 const _errs17 = errors;
-if(errors === _errs17){
-if(Array.isArray(data5)){
-if(data5.length > 100){
+if(true !== data.matchedBySettingName){
+validate45.errors = [{instancePath:instancePath+"/matchedBySettingName",schemaPath:"#/properties/matchedBySettingName/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"}];
+return false;
+}
+var valid3 = _errs17 === errors;
+}
+else {
+var valid3 = true;
+}
+if(valid3){
+if(data.findingIds !== undefined){
+let data6 = data.findingIds;
+const _errs18 = errors;
+if(errors === _errs18){
+if(Array.isArray(data6)){
+if(data6.length > 100){
 validate45.errors = [{instancePath:instancePath+"/findingIds",schemaPath:"#/properties/findingIds/maxItems",keyword:"maxItems",params:{limit: 100},message:"must NOT have more than 100 items"}];
 return false;
 }
 else {
-if(data5.length < 1){
+if(data6.length < 1){
 validate45.errors = [{instancePath:instancePath+"/findingIds",schemaPath:"#/properties/findingIds/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"}];
 return false;
 }
 else {
 var valid4 = true;
-const len0 = data5.length;
+const len0 = data6.length;
 for(let i0=0; i0<len0; i0++){
-let data6 = data5[i0];
-const _errs19 = errors;
-if(errors === _errs19){
-if(typeof data6 === "string"){
-if(!pattern6.test(data6)){
+let data7 = data6[i0];
+const _errs20 = errors;
+if(errors === _errs20){
+if(typeof data7 === "string"){
+if(!pattern6.test(data7)){
 validate45.errors = [{instancePath:instancePath+"/findingIds/" + i0,schemaPath:"#/properties/findingIds/items/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{32}$"},message:"must match pattern \""+"^[0-9a-f]{32}$"+"\""}];
 return false;
 }
@@ -5413,7 +5421,7 @@ validate45.errors = [{instancePath:instancePath+"/findingIds/" + i0,schemaPath:"
 return false;
 }
 }
-var valid4 = _errs19 === errors;
+var valid4 = _errs20 === errors;
 if(!valid4){
 break;
 }
@@ -5426,10 +5434,11 @@ validate45.errors = [{instancePath:instancePath+"/findingIds",schemaPath:"#/prop
 return false;
 }
 }
-var valid3 = _errs17 === errors;
+var valid3 = _errs18 === errors;
 }
 else {
 var valid3 = true;
+}
 }
 }
 }
@@ -5575,7 +5584,7 @@ let data2 = data.analyzerVersion;
 const _errs6 = errors;
 if(errors === _errs6){
 if(typeof data2 === "string"){
-if(!pattern33.test(data2)){
+if(!pattern32.test(data2)){
 validate48.errors = [{instancePath:instancePath+"/analyzerVersion",schemaPath:"#/properties/analyzerVersion/pattern",keyword:"pattern",params:{pattern: "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"},message:"must match pattern \""+"^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"+"\""}];
 return false;
 }
@@ -5741,7 +5750,7 @@ return false;
 else {
 const _errs1 = errors;
 for(const key0 in data){
-if(!(func1.call(schema59.properties, key0))){
+if(!(func1.call(schema60.properties, key0))){
 validate49.errors = [{instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"}];
 return false;
 break;
@@ -5756,7 +5765,7 @@ validate49.errors = [{instancePath:instancePath+"/state",schemaPath:"#/propertie
 return false;
 }
 if(!((data0 === "complete") || (data0 === "partial"))){
-validate49.errors = [{instancePath:instancePath+"/state",schemaPath:"#/properties/state/enum",keyword:"enum",params:{allowedValues: schema59.properties.state.enum},message:"must be equal to one of the allowed values"}];
+validate49.errors = [{instancePath:instancePath+"/state",schemaPath:"#/properties/state/enum",keyword:"enum",params:{allowedValues: schema60.properties.state.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid0 = _errs2 === errors;
@@ -6141,7 +6150,7 @@ validate50.errors = [{instancePath:instancePath+"/status",schemaPath:"#/properti
 return false;
 }
 if(!((data4 === "shared") || (data4 === "unattributed"))){
-validate50.errors = [{instancePath:instancePath+"/status",schemaPath:"#/properties/status/enum",keyword:"enum",params:{allowedValues: schema51.properties.status.enum},message:"must be equal to one of the allowed values"}];
+validate50.errors = [{instancePath:instancePath+"/status",schemaPath:"#/properties/status/enum",keyword:"enum",params:{allowedValues: schema52.properties.status.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid5 = _errs13 === errors;
@@ -6158,7 +6167,7 @@ validate50.errors = [{instancePath:instancePath+"/reason",schemaPath:"#/properti
 return false;
 }
 if(!((((((((data5 === "no_owning_project") || (data5 === "several_projects_in_folder")) || (data5 === "library_not_referenced")) || (data5 === "library_shared")) || (data5 === "library_configuration")) || (data5 === "project_needs_review")) || (data5 === "tooling_project")) || (data5 === "attribution_limit"))){
-validate50.errors = [{instancePath:instancePath+"/reason",schemaPath:"#/properties/reason/enum",keyword:"enum",params:{allowedValues: schema51.properties.reason.enum},message:"must be equal to one of the allowed values"}];
+validate50.errors = [{instancePath:instancePath+"/reason",schemaPath:"#/properties/reason/enum",keyword:"enum",params:{allowedValues: schema52.properties.reason.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid5 = _errs15 === errors;
@@ -6262,16 +6271,16 @@ return errors === 0;
 validate50.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 export const validateWebviewMessage = validate51;
-const schema67 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:webview-message:v1","title":"WebviewMessage","description":"Host ↔ Webview message allow-list (contracts/webview-messages.md): a discriminated union on type.","oneOf":[{"$ref":"#/$defs/WebviewReady"},{"$ref":"#/$defs/HostPing"},{"$ref":"#/$defs/WebviewPong"},{"$ref":"#/$defs/WebviewRequestAnalyzerHealth"},{"$ref":"#/$defs/HostAnalyzerHealth"},{"$ref":"#/$defs/WebviewRequestScan"},{"$ref":"#/$defs/WebviewCancelScan"},{"$ref":"#/$defs/WebviewOpenSource"},{"$ref":"#/$defs/HostScanStatus"},{"$ref":"#/$defs/HostScanResults"}],"$defs":{"WebviewReady":{"title":"WebviewReady","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/ready"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"HostPing":{"title":"HostPing","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/ping"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}},"WebviewPong":{"title":"WebviewPong","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/pong"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}},"WebviewRequestAnalyzerHealth":{"title":"WebviewRequestAnalyzerHealth","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/requestAnalyzerHealth"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"HostAnalyzerHealth":{"title":"HostAnalyzerHealth","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/analyzerHealth"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"title":"AnalyzerHealthPayload","oneOf":[{"title":"AnalyzerHealthOk","type":"object","additionalProperties":false,"required":["state","health"],"properties":{"state":{"type":"string","const":"ok"},"health":{"$ref":"urn:outboundlens:schema:health-result:v1"}}},{"title":"AnalyzerHealthError","type":"object","additionalProperties":false,"required":["state","diagnostic"],"properties":{"state":{"type":"string","const":"error"},"diagnostic":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}}}]}}},"WebviewRequestScan":{"title":"WebviewRequestScan","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/requestScan"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"WebviewCancelScan":{"title":"WebviewCancelScan","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/cancelScan"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"HostScanStatus":{"title":"HostScanStatus","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/scanStatus"},"payload":{"title":"ScanStatusPayload","type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"type":"string","enum":["idle","running","complete","partial","cancelled","failed","no_workspace"]},"progress":{"$ref":"urn:outboundlens:schema:analyzer-notification:v1#/$defs/ScanProgress"},"summary":{"$ref":"urn:outboundlens:schema:scan-summary:v1"},"diagnostic":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}}}}},"HostScanResults":{"title":"HostScanResults","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/scanResults"},"payload":{"title":"ScanResultsPayload","type":"object","additionalProperties":false,"required":["reset","findings","sourceFindings","applications","reviewProjects","dependencies","attributions","unassigned","diagnostics","folderNames"],"properties":{"reset":{"type":"boolean"},"findings":{"type":"array","items":{"$ref":"urn:outboundlens:schema:configuration-finding:v1"}},"sourceFindings":{"type":"array","items":{"$ref":"urn:outboundlens:schema:source-finding:v1"}},"applications":{"type":"array","items":{"$ref":"urn:outboundlens:schema:application:v1"}},"reviewProjects":{"type":"array","items":{"$ref":"urn:outboundlens:schema:review-project:v1"}},"dependencies":{"type":"array","items":{"$ref":"urn:outboundlens:schema:external-dependency:v1"}},"attributions":{"type":"array","items":{"$ref":"urn:outboundlens:schema:attribution:v1"}},"unassigned":{"type":"array","items":{"$ref":"urn:outboundlens:schema:unassigned:v1"}},"diagnostics":{"type":"array","items":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}},"folderNames":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":255}}}}}},"WebviewOpenSource":{"title":"WebviewOpenSource","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/openSource"},"payload":{"title":"OpenSourcePayload","description":"Names a held finding. The Webview never sends a path or a position.","type":"object","additionalProperties":false,"required":["workspaceFolder","findingId","target"],"properties":{"workspaceFolder":{"type":"integer","minimum":0},"findingId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"target":{"type":"string","enum":["use","declaration"]}}}}}}};
-const schema68 = {"title":"WebviewReady","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/ready"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}};
-const schema69 = {"title":"HostPing","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/ping"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}};
-const schema70 = {"title":"WebviewPong","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/pong"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}};
-const schema71 = {"title":"WebviewRequestAnalyzerHealth","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/requestAnalyzerHealth"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}};
-const schema74 = {"title":"WebviewRequestScan","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/requestScan"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}};
-const schema75 = {"title":"WebviewCancelScan","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/cancelScan"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}};
-const schema76 = {"title":"WebviewOpenSource","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/openSource"},"payload":{"title":"OpenSourcePayload","description":"Names a held finding. The Webview never sends a path or a position.","type":"object","additionalProperties":false,"required":["workspaceFolder","findingId","target"],"properties":{"workspaceFolder":{"type":"integer","minimum":0},"findingId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"target":{"type":"string","enum":["use","declaration"]}}}}};
-const pattern46 = new RegExp("^[A-Za-z0-9_-]{16,64}$", "u");
-const schema72 = {"title":"HostAnalyzerHealth","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/analyzerHealth"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"title":"AnalyzerHealthPayload","oneOf":[{"title":"AnalyzerHealthOk","type":"object","additionalProperties":false,"required":["state","health"],"properties":{"state":{"type":"string","const":"ok"},"health":{"$ref":"urn:outboundlens:schema:health-result:v1"}}},{"title":"AnalyzerHealthError","type":"object","additionalProperties":false,"required":["state","diagnostic"],"properties":{"state":{"type":"string","const":"error"},"diagnostic":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}}}]}}};
+const schema68 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:webview-message:v1","title":"WebviewMessage","description":"Host ↔ Webview message allow-list (contracts/webview-messages.md): a discriminated union on type.","oneOf":[{"$ref":"#/$defs/WebviewReady"},{"$ref":"#/$defs/HostPing"},{"$ref":"#/$defs/WebviewPong"},{"$ref":"#/$defs/WebviewRequestAnalyzerHealth"},{"$ref":"#/$defs/HostAnalyzerHealth"},{"$ref":"#/$defs/WebviewRequestScan"},{"$ref":"#/$defs/WebviewCancelScan"},{"$ref":"#/$defs/WebviewOpenSource"},{"$ref":"#/$defs/HostScanStatus"},{"$ref":"#/$defs/HostScanResults"}],"$defs":{"WebviewReady":{"title":"WebviewReady","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/ready"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"HostPing":{"title":"HostPing","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/ping"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}},"WebviewPong":{"title":"WebviewPong","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/pong"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}},"WebviewRequestAnalyzerHealth":{"title":"WebviewRequestAnalyzerHealth","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/requestAnalyzerHealth"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"HostAnalyzerHealth":{"title":"HostAnalyzerHealth","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/analyzerHealth"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"title":"AnalyzerHealthPayload","oneOf":[{"title":"AnalyzerHealthOk","type":"object","additionalProperties":false,"required":["state","health"],"properties":{"state":{"type":"string","const":"ok"},"health":{"$ref":"urn:outboundlens:schema:health-result:v1"}}},{"title":"AnalyzerHealthError","type":"object","additionalProperties":false,"required":["state","diagnostic"],"properties":{"state":{"type":"string","const":"error"},"diagnostic":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}}}]}}},"WebviewRequestScan":{"title":"WebviewRequestScan","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/requestScan"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"WebviewCancelScan":{"title":"WebviewCancelScan","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/cancelScan"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"HostScanStatus":{"title":"HostScanStatus","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/scanStatus"},"payload":{"title":"ScanStatusPayload","type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"type":"string","enum":["idle","running","complete","partial","cancelled","failed","no_workspace"]},"progress":{"$ref":"urn:outboundlens:schema:analyzer-notification:v1#/$defs/ScanProgress"},"summary":{"$ref":"urn:outboundlens:schema:scan-summary:v1"},"diagnostic":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}}}}},"HostScanResults":{"title":"HostScanResults","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/scanResults"},"payload":{"title":"ScanResultsPayload","type":"object","additionalProperties":false,"required":["reset","findings","sourceFindings","applications","reviewProjects","dependencies","attributions","unassigned","diagnostics","folderNames"],"properties":{"reset":{"type":"boolean"},"findings":{"type":"array","items":{"$ref":"urn:outboundlens:schema:configuration-finding:v1"}},"sourceFindings":{"type":"array","items":{"$ref":"urn:outboundlens:schema:source-finding:v1"}},"applications":{"type":"array","items":{"$ref":"urn:outboundlens:schema:application:v1"}},"reviewProjects":{"type":"array","items":{"$ref":"urn:outboundlens:schema:review-project:v1"}},"dependencies":{"type":"array","items":{"$ref":"urn:outboundlens:schema:external-dependency:v1"}},"attributions":{"type":"array","items":{"$ref":"urn:outboundlens:schema:attribution:v1"}},"unassigned":{"type":"array","items":{"$ref":"urn:outboundlens:schema:unassigned:v1"}},"diagnostics":{"type":"array","items":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}},"folderNames":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":255}}}}}},"WebviewOpenSource":{"title":"WebviewOpenSource","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/openSource"},"payload":{"title":"OpenSourcePayload","description":"Names a held finding. The Webview never sends a path or a position.","type":"object","additionalProperties":false,"required":["workspaceFolder","findingId","target"],"properties":{"workspaceFolder":{"type":"integer","minimum":0},"findingId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"target":{"type":"string","enum":["use","declaration"]}}}}}}};
+const schema69 = {"title":"WebviewReady","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/ready"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}};
+const schema70 = {"title":"HostPing","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/ping"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}};
+const schema71 = {"title":"WebviewPong","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/pong"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}};
+const schema72 = {"title":"WebviewRequestAnalyzerHealth","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/requestAnalyzerHealth"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}};
+const schema75 = {"title":"WebviewRequestScan","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/requestScan"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}};
+const schema76 = {"title":"WebviewCancelScan","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/cancelScan"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}};
+const schema77 = {"title":"WebviewOpenSource","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/openSource"},"payload":{"title":"OpenSourcePayload","description":"Names a held finding. The Webview never sends a path or a position.","type":"object","additionalProperties":false,"required":["workspaceFolder","findingId","target"],"properties":{"workspaceFolder":{"type":"integer","minimum":0},"findingId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"target":{"type":"string","enum":["use","declaration"]}}}}};
+const pattern45 = new RegExp("^[A-Za-z0-9_-]{16,64}$", "u");
+const schema73 = {"title":"HostAnalyzerHealth","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/analyzerHealth"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"title":"AnalyzerHealthPayload","oneOf":[{"title":"AnalyzerHealthOk","type":"object","additionalProperties":false,"required":["state","health"],"properties":{"state":{"type":"string","const":"ok"},"health":{"$ref":"urn:outboundlens:schema:health-result:v1"}}},{"title":"AnalyzerHealthError","type":"object","additionalProperties":false,"required":["state","diagnostic"],"properties":{"state":{"type":"string","const":"error"},"diagnostic":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}}}]}}};
 
 function validate52(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -6520,7 +6529,7 @@ let data8 = data5.analyzerVersion;
 const _errs23 = errors;
 if(errors === _errs23){
 if(typeof data8 === "string"){
-if(!pattern33.test(data8)){
+if(!pattern32.test(data8)){
 const err10 = {instancePath:instancePath+"/payload/health/analyzerVersion",schemaPath:"urn:outboundlens:schema:health-result:v1/properties/analyzerVersion/pattern",keyword:"pattern",params:{pattern: "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"},message:"must match pattern \""+"^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -6903,7 +6912,7 @@ return errors === 0;
 }
 validate52.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema77 = {"title":"HostScanStatus","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/scanStatus"},"payload":{"title":"ScanStatusPayload","type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"type":"string","enum":["idle","running","complete","partial","cancelled","failed","no_workspace"]},"progress":{"$ref":"urn:outboundlens:schema:analyzer-notification:v1#/$defs/ScanProgress"},"summary":{"$ref":"urn:outboundlens:schema:scan-summary:v1"},"diagnostic":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}}}}};
+const schema78 = {"title":"HostScanStatus","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/scanStatus"},"payload":{"title":"ScanStatusPayload","type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"type":"string","enum":["idle","running","complete","partial","cancelled","failed","no_workspace"]},"progress":{"$ref":"urn:outboundlens:schema:analyzer-notification:v1#/$defs/ScanProgress"},"summary":{"$ref":"urn:outboundlens:schema:scan-summary:v1"},"diagnostic":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}}}}};
 
 function validate55(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -6998,7 +7007,7 @@ validate55.errors = [{instancePath:instancePath+"/payload/state",schemaPath:"#/p
 return false;
 }
 if(!(((((((data3 === "idle") || (data3 === "running")) || (data3 === "complete")) || (data3 === "partial")) || (data3 === "cancelled")) || (data3 === "failed")) || (data3 === "no_workspace"))){
-validate55.errors = [{instancePath:instancePath+"/payload/state",schemaPath:"#/properties/payload/properties/state/enum",keyword:"enum",params:{allowedValues: schema77.properties.payload.properties.state.enum},message:"must be equal to one of the allowed values"}];
+validate55.errors = [{instancePath:instancePath+"/payload/state",schemaPath:"#/properties/payload/properties/state/enum",keyword:"enum",params:{allowedValues: schema78.properties.payload.properties.state.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid1 = _errs9 === errors;
@@ -7120,7 +7129,7 @@ return false;
 else {
 const _errs24 = errors;
 for(const key3 in data8){
-if(!(func1.call(schema59.properties, key3))){
+if(!(func1.call(schema60.properties, key3))){
 validate55.errors = [{instancePath:instancePath+"/payload/summary",schemaPath:"urn:outboundlens:schema:scan-summary:v1/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"}];
 return false;
 break;
@@ -7135,7 +7144,7 @@ validate55.errors = [{instancePath:instancePath+"/payload/summary/state",schemaP
 return false;
 }
 if(!((data9 === "complete") || (data9 === "partial"))){
-validate55.errors = [{instancePath:instancePath+"/payload/summary/state",schemaPath:"urn:outboundlens:schema:scan-summary:v1/properties/state/enum",keyword:"enum",params:{allowedValues: schema59.properties.state.enum},message:"must be equal to one of the allowed values"}];
+validate55.errors = [{instancePath:instancePath+"/payload/summary/state",schemaPath:"urn:outboundlens:schema:scan-summary:v1/properties/state/enum",keyword:"enum",params:{allowedValues: schema60.properties.state.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid5 = _errs25 === errors;
@@ -7397,7 +7406,7 @@ return errors === 0;
 }
 validate55.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema80 = {"title":"HostScanResults","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/scanResults"},"payload":{"title":"ScanResultsPayload","type":"object","additionalProperties":false,"required":["reset","findings","sourceFindings","applications","reviewProjects","dependencies","attributions","unassigned","diagnostics","folderNames"],"properties":{"reset":{"type":"boolean"},"findings":{"type":"array","items":{"$ref":"urn:outboundlens:schema:configuration-finding:v1"}},"sourceFindings":{"type":"array","items":{"$ref":"urn:outboundlens:schema:source-finding:v1"}},"applications":{"type":"array","items":{"$ref":"urn:outboundlens:schema:application:v1"}},"reviewProjects":{"type":"array","items":{"$ref":"urn:outboundlens:schema:review-project:v1"}},"dependencies":{"type":"array","items":{"$ref":"urn:outboundlens:schema:external-dependency:v1"}},"attributions":{"type":"array","items":{"$ref":"urn:outboundlens:schema:attribution:v1"}},"unassigned":{"type":"array","items":{"$ref":"urn:outboundlens:schema:unassigned:v1"}},"diagnostics":{"type":"array","items":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}},"folderNames":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":255}}}}}};
+const schema81 = {"title":"HostScanResults","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/scanResults"},"payload":{"title":"ScanResultsPayload","type":"object","additionalProperties":false,"required":["reset","findings","sourceFindings","applications","reviewProjects","dependencies","attributions","unassigned","diagnostics","folderNames"],"properties":{"reset":{"type":"boolean"},"findings":{"type":"array","items":{"$ref":"urn:outboundlens:schema:configuration-finding:v1"}},"sourceFindings":{"type":"array","items":{"$ref":"urn:outboundlens:schema:source-finding:v1"}},"applications":{"type":"array","items":{"$ref":"urn:outboundlens:schema:application:v1"}},"reviewProjects":{"type":"array","items":{"$ref":"urn:outboundlens:schema:review-project:v1"}},"dependencies":{"type":"array","items":{"$ref":"urn:outboundlens:schema:external-dependency:v1"}},"attributions":{"type":"array","items":{"$ref":"urn:outboundlens:schema:attribution:v1"}},"unassigned":{"type":"array","items":{"$ref":"urn:outboundlens:schema:unassigned:v1"}},"diagnostics":{"type":"array","items":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}},"folderNames":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":255}}}}}};
 
 function validate58(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -7477,7 +7486,7 @@ return false;
 else {
 const _errs8 = errors;
 for(const key1 in data2){
-if(!(func1.call(schema80.properties.payload.properties, key1))){
+if(!(func1.call(schema81.properties.payload.properties, key1))){
 validate58.errors = [{instancePath:instancePath+"/payload",schemaPath:"#/properties/payload/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"}];
 return false;
 break;
@@ -7757,7 +7766,7 @@ return false;
 else {
 const _errs38 = errors;
 for(const key2 in data15){
-if(!(((((key2 === "applicationId") || (key2 === "dependencyId")) || (key2 === "via")) || (key2 === "library")) || (key2 === "findingIds"))){
+if(!((((((key2 === "applicationId") || (key2 === "dependencyId")) || (key2 === "via")) || (key2 === "library")) || (key2 === "matchedBySettingName")) || (key2 === "findingIds"))){
 validate58.errors = [{instancePath:instancePath+"/payload/attributions/" + i5,schemaPath:"urn:outboundlens:schema:attribution:v1/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"}];
 return false;
 break;
@@ -7814,7 +7823,7 @@ validate58.errors = [{instancePath:instancePath+"/payload/attributions/" + i5+"/
 return false;
 }
 if(!(((data19 === "own") || (data19 === "included")) || (data19 === "library"))){
-validate58.errors = [{instancePath:instancePath+"/payload/attributions/" + i5+"/via",schemaPath:"urn:outboundlens:schema:attribution:v1/properties/via/enum",keyword:"enum",params:{allowedValues: schema50.properties.via.enum},message:"must be equal to one of the allowed values"}];
+validate58.errors = [{instancePath:instancePath+"/payload/attributions/" + i5+"/via",schemaPath:"urn:outboundlens:schema:attribution:v1/properties/via/enum",keyword:"enum",params:{allowedValues: schema51.properties.via.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
 var valid12 = _errs43 === errors;
@@ -7850,29 +7859,41 @@ else {
 var valid12 = true;
 }
 if(valid12){
-if(data15.findingIds !== undefined){
-let data21 = data15.findingIds;
+if(data15.matchedBySettingName !== undefined){
 const _errs47 = errors;
-if(errors === _errs47){
-if(Array.isArray(data21)){
-if(data21.length > 100){
+if(true !== data15.matchedBySettingName){
+validate58.errors = [{instancePath:instancePath+"/payload/attributions/" + i5+"/matchedBySettingName",schemaPath:"urn:outboundlens:schema:attribution:v1/properties/matchedBySettingName/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"}];
+return false;
+}
+var valid12 = _errs47 === errors;
+}
+else {
+var valid12 = true;
+}
+if(valid12){
+if(data15.findingIds !== undefined){
+let data22 = data15.findingIds;
+const _errs48 = errors;
+if(errors === _errs48){
+if(Array.isArray(data22)){
+if(data22.length > 100){
 validate58.errors = [{instancePath:instancePath+"/payload/attributions/" + i5+"/findingIds",schemaPath:"urn:outboundlens:schema:attribution:v1/properties/findingIds/maxItems",keyword:"maxItems",params:{limit: 100},message:"must NOT have more than 100 items"}];
 return false;
 }
 else {
-if(data21.length < 1){
+if(data22.length < 1){
 validate58.errors = [{instancePath:instancePath+"/payload/attributions/" + i5+"/findingIds",schemaPath:"urn:outboundlens:schema:attribution:v1/properties/findingIds/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"}];
 return false;
 }
 else {
 var valid13 = true;
-const len6 = data21.length;
+const len6 = data22.length;
 for(let i6=0; i6<len6; i6++){
-let data22 = data21[i6];
-const _errs49 = errors;
-if(errors === _errs49){
-if(typeof data22 === "string"){
-if(!pattern6.test(data22)){
+let data23 = data22[i6];
+const _errs50 = errors;
+if(errors === _errs50){
+if(typeof data23 === "string"){
+if(!pattern6.test(data23)){
 validate58.errors = [{instancePath:instancePath+"/payload/attributions/" + i5+"/findingIds/" + i6,schemaPath:"urn:outboundlens:schema:attribution:v1/properties/findingIds/items/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{32}$"},message:"must match pattern \""+"^[0-9a-f]{32}$"+"\""}];
 return false;
 }
@@ -7882,7 +7903,7 @@ validate58.errors = [{instancePath:instancePath+"/payload/attributions/" + i5+"/
 return false;
 }
 }
-var valid13 = _errs49 === errors;
+var valid13 = _errs50 === errors;
 if(!valid13){
 break;
 }
@@ -7895,10 +7916,11 @@ validate58.errors = [{instancePath:instancePath+"/payload/attributions/" + i5+"/
 return false;
 }
 }
-var valid12 = _errs47 === errors;
+var valid12 = _errs48 === errors;
 }
 else {
 var valid12 = true;
+}
 }
 }
 }
@@ -7930,22 +7952,22 @@ var valid1 = true;
 }
 if(valid1){
 if(data2.unassigned !== undefined){
-let data23 = data2.unassigned;
-const _errs51 = errors;
-if(errors === _errs51){
-if(Array.isArray(data23)){
+let data24 = data2.unassigned;
+const _errs52 = errors;
+if(errors === _errs52){
+if(Array.isArray(data24)){
 var valid14 = true;
-const len7 = data23.length;
+const len7 = data24.length;
 for(let i7=0; i7<len7; i7++){
-let data24 = data23[i7];
-const _errs53 = errors;
+let data25 = data24[i7];
 const _errs54 = errors;
-const _errs56 = errors;
-let valid16 = true;
+const _errs55 = errors;
 const _errs57 = errors;
-if(data24 && typeof data24 == "object" && !Array.isArray(data24)){
-if(data24.status !== undefined){
-if("shared" !== data24.status){
+let valid16 = true;
+const _errs58 = errors;
+if(data25 && typeof data25 == "object" && !Array.isArray(data25)){
+if(data25.status !== undefined){
+if("shared" !== data25.status){
 const err3 = {};
 if(vErrors === null){
 vErrors = [err3];
@@ -7957,11 +7979,11 @@ errors++;
 }
 }
 }
-var _valid1 = _errs57 === errors;
-errors = _errs56;
+var _valid1 = _errs58 === errors;
+errors = _errs57;
 if(vErrors !== null){
-if(_errs56){
-vErrors.length = _errs56;
+if(_errs57){
+vErrors.length = _errs57;
 }
 else {
 vErrors = null;
@@ -7969,16 +7991,16 @@ vErrors = null;
 }
 let ifClause1;
 if(_valid1){
-const _errs59 = errors;
-if(data24 && typeof data24 == "object" && !Array.isArray(data24)){
-if(data24.reason !== undefined){
-if("library_shared" !== data24.reason){
+const _errs60 = errors;
+if(data25 && typeof data25 == "object" && !Array.isArray(data25)){
+if(data25.reason !== undefined){
+if("library_shared" !== data25.reason){
 validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/reason",schemaPath:"urn:outboundlens:schema:unassigned:v1/then/properties/reason/const",keyword:"const",params:{allowedValue: "library_shared"},message:"must be equal to constant"}];
 return false;
 }
 }
 }
-var _valid1 = _errs59 === errors;
+var _valid1 = _errs60 === errors;
 valid16 = _valid1;
 if(valid16){
 var props0 = {};
@@ -7988,12 +8010,12 @@ props0.status = true;
 ifClause1 = "then";
 }
 else {
-const _errs61 = errors;
-if(data24 && typeof data24 == "object" && !Array.isArray(data24)){
-if(data24.reason !== undefined){
-const _errs63 = errors;
+const _errs62 = errors;
+if(data25 && typeof data25 == "object" && !Array.isArray(data25)){
+if(data25.reason !== undefined){
 const _errs64 = errors;
-if("library_shared" !== data24.reason){
+const _errs65 = errors;
+if("library_shared" !== data25.reason){
 const err4 = {};
 if(vErrors === null){
 vErrors = [err4];
@@ -8003,16 +8025,16 @@ vErrors.push(err4);
 }
 errors++;
 }
-var valid20 = _errs64 === errors;
+var valid20 = _errs65 === errors;
 if(valid20){
 validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/reason",schemaPath:"urn:outboundlens:schema:unassigned:v1/else/properties/reason/not",keyword:"not",params:{},message:"must NOT be valid"}];
 return false;
 }
 else {
-errors = _errs63;
+errors = _errs64;
 if(vErrors !== null){
-if(_errs63){
-vErrors.length = _errs63;
+if(_errs64){
+vErrors.length = _errs64;
 }
 else {
 vErrors = null;
@@ -8021,7 +8043,7 @@ vErrors = null;
 }
 }
 }
-var _valid1 = _errs61 === errors;
+var _valid1 = _errs62 === errors;
 valid16 = _valid1;
 if(valid16){
 if(props0 !== true){
@@ -8043,29 +8065,29 @@ errors++;
 validate58.errors = vErrors;
 return false;
 }
-if(errors === _errs54){
-if(data24 && typeof data24 == "object" && !Array.isArray(data24)){
+if(errors === _errs55){
+if(data25 && typeof data25 == "object" && !Array.isArray(data25)){
 let missing5;
-if(((((data24.dependencyId === undefined) && (missing5 = "dependencyId")) || ((data24.status === undefined) && (missing5 = "status"))) || ((data24.reason === undefined) && (missing5 = "reason"))) || ((data24.findingIds === undefined) && (missing5 = "findingIds"))){
+if(((((data25.dependencyId === undefined) && (missing5 = "dependencyId")) || ((data25.status === undefined) && (missing5 = "status"))) || ((data25.reason === undefined) && (missing5 = "reason"))) || ((data25.findingIds === undefined) && (missing5 = "findingIds"))){
 validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7,schemaPath:"urn:outboundlens:schema:unassigned:v1/required",keyword:"required",params:{missingProperty: missing5},message:"must have required property '"+missing5+"'"}];
 return false;
 }
 else {
-const _errs65 = errors;
-for(const key3 in data24){
+const _errs66 = errors;
+for(const key3 in data25){
 if(!(((((key3 === "dependencyId") || (key3 === "status")) || (key3 === "reason")) || (key3 === "project")) || (key3 === "findingIds"))){
 validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7,schemaPath:"urn:outboundlens:schema:unassigned:v1/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"}];
 return false;
 break;
 }
 }
-if(_errs65 === errors){
-if(data24.dependencyId !== undefined){
-let data28 = data24.dependencyId;
-const _errs66 = errors;
-if(errors === _errs66){
-if(typeof data28 === "string"){
-if(!pattern6.test(data28)){
+if(_errs66 === errors){
+if(data25.dependencyId !== undefined){
+let data29 = data25.dependencyId;
+const _errs67 = errors;
+if(errors === _errs67){
+if(typeof data29 === "string"){
+if(!pattern6.test(data29)){
 validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/dependencyId",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/dependencyId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{32}$"},message:"must match pattern \""+"^[0-9a-f]{32}$"+"\""}];
 return false;
 }
@@ -8075,57 +8097,57 @@ validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/de
 return false;
 }
 }
-var valid21 = _errs66 === errors;
+var valid21 = _errs67 === errors;
 }
 else {
 var valid21 = true;
 }
 if(valid21){
-if(data24.status !== undefined){
-let data29 = data24.status;
-const _errs68 = errors;
-if(typeof data29 !== "string"){
+if(data25.status !== undefined){
+let data30 = data25.status;
+const _errs69 = errors;
+if(typeof data30 !== "string"){
 validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/status",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/status/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
-if(!((data29 === "shared") || (data29 === "unattributed"))){
-validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/status",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/status/enum",keyword:"enum",params:{allowedValues: schema51.properties.status.enum},message:"must be equal to one of the allowed values"}];
+if(!((data30 === "shared") || (data30 === "unattributed"))){
+validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/status",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/status/enum",keyword:"enum",params:{allowedValues: schema52.properties.status.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
-var valid21 = _errs68 === errors;
+var valid21 = _errs69 === errors;
 }
 else {
 var valid21 = true;
 }
 if(valid21){
-if(data24.reason !== undefined){
-let data30 = data24.reason;
-const _errs70 = errors;
-if(typeof data30 !== "string"){
+if(data25.reason !== undefined){
+let data31 = data25.reason;
+const _errs71 = errors;
+if(typeof data31 !== "string"){
 validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/reason",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/reason/type",keyword:"type",params:{type: "string"},message:"must be string"}];
 return false;
 }
-if(!((((((((data30 === "no_owning_project") || (data30 === "several_projects_in_folder")) || (data30 === "library_not_referenced")) || (data30 === "library_shared")) || (data30 === "library_configuration")) || (data30 === "project_needs_review")) || (data30 === "tooling_project")) || (data30 === "attribution_limit"))){
-validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/reason",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/reason/enum",keyword:"enum",params:{allowedValues: schema51.properties.reason.enum},message:"must be equal to one of the allowed values"}];
+if(!((((((((data31 === "no_owning_project") || (data31 === "several_projects_in_folder")) || (data31 === "library_not_referenced")) || (data31 === "library_shared")) || (data31 === "library_configuration")) || (data31 === "project_needs_review")) || (data31 === "tooling_project")) || (data31 === "attribution_limit"))){
+validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/reason",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/reason/enum",keyword:"enum",params:{allowedValues: schema52.properties.reason.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
-var valid21 = _errs70 === errors;
+var valid21 = _errs71 === errors;
 }
 else {
 var valid21 = true;
 }
 if(valid21){
-if(data24.project !== undefined){
-let data31 = data24.project;
-const _errs72 = errors;
-if(errors === _errs72){
-if(typeof data31 === "string"){
-if(data31.length > 200){
+if(data25.project !== undefined){
+let data32 = data25.project;
+const _errs73 = errors;
+if(errors === _errs73){
+if(typeof data32 === "string"){
+if(data32.length > 200){
 validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/project",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/project/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"}];
 return false;
 }
 else {
-if(data31.length < 1){
+if(data32.length < 1){
 validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/project",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/project/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"}];
 return false;
 }
@@ -8136,35 +8158,35 @@ validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/pr
 return false;
 }
 }
-var valid21 = _errs72 === errors;
+var valid21 = _errs73 === errors;
 }
 else {
 var valid21 = true;
 }
 if(valid21){
-if(data24.findingIds !== undefined){
-let data32 = data24.findingIds;
-const _errs74 = errors;
-if(errors === _errs74){
-if(Array.isArray(data32)){
-if(data32.length > 100){
+if(data25.findingIds !== undefined){
+let data33 = data25.findingIds;
+const _errs75 = errors;
+if(errors === _errs75){
+if(Array.isArray(data33)){
+if(data33.length > 100){
 validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/findingIds",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/findingIds/maxItems",keyword:"maxItems",params:{limit: 100},message:"must NOT have more than 100 items"}];
 return false;
 }
 else {
-if(data32.length < 1){
+if(data33.length < 1){
 validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/findingIds",schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/findingIds/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"}];
 return false;
 }
 else {
 var valid22 = true;
-const len8 = data32.length;
+const len8 = data33.length;
 for(let i8=0; i8<len8; i8++){
-let data33 = data32[i8];
-const _errs76 = errors;
-if(errors === _errs76){
-if(typeof data33 === "string"){
-if(!pattern6.test(data33)){
+let data34 = data33[i8];
+const _errs77 = errors;
+if(errors === _errs77){
+if(typeof data34 === "string"){
+if(!pattern6.test(data34)){
 validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/findingIds/" + i8,schemaPath:"urn:outboundlens:schema:unassigned:v1/properties/findingIds/items/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{32}$"},message:"must match pattern \""+"^[0-9a-f]{32}$"+"\""}];
 return false;
 }
@@ -8174,7 +8196,7 @@ validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/fi
 return false;
 }
 }
-var valid22 = _errs76 === errors;
+var valid22 = _errs77 === errors;
 if(!valid22){
 break;
 }
@@ -8187,7 +8209,7 @@ validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7+"/fi
 return false;
 }
 }
-var valid21 = _errs74 === errors;
+var valid21 = _errs75 === errors;
 }
 else {
 var valid21 = true;
@@ -8204,7 +8226,7 @@ validate58.errors = [{instancePath:instancePath+"/payload/unassigned/" + i7,sche
 return false;
 }
 }
-var valid14 = _errs53 === errors;
+var valid14 = _errs54 === errors;
 if(!valid14){
 break;
 }
@@ -8215,26 +8237,26 @@ validate58.errors = [{instancePath:instancePath+"/payload/unassigned",schemaPath
 return false;
 }
 }
-var valid1 = _errs51 === errors;
+var valid1 = _errs52 === errors;
 }
 else {
 var valid1 = true;
 }
 if(valid1){
 if(data2.diagnostics !== undefined){
-let data34 = data2.diagnostics;
-const _errs78 = errors;
-if(errors === _errs78){
-if(Array.isArray(data34)){
+let data35 = data2.diagnostics;
+const _errs79 = errors;
+if(errors === _errs79){
+if(Array.isArray(data35)){
 var valid23 = true;
-const len9 = data34.length;
+const len9 = data35.length;
 for(let i9=0; i9<len9; i9++){
-const _errs80 = errors;
-if(!(validate31(data34[i9], {instancePath:instancePath+"/payload/diagnostics/" + i9,parentData:data34,parentDataProperty:i9,rootData,dynamicAnchors}))){
+const _errs81 = errors;
+if(!(validate31(data35[i9], {instancePath:instancePath+"/payload/diagnostics/" + i9,parentData:data35,parentDataProperty:i9,rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate31.errors : vErrors.concat(validate31.errors);
 errors = vErrors.length;
 }
-var valid23 = _errs80 === errors;
+var valid23 = _errs81 === errors;
 if(!valid23){
 break;
 }
@@ -8245,30 +8267,30 @@ validate58.errors = [{instancePath:instancePath+"/payload/diagnostics",schemaPat
 return false;
 }
 }
-var valid1 = _errs78 === errors;
+var valid1 = _errs79 === errors;
 }
 else {
 var valid1 = true;
 }
 if(valid1){
 if(data2.folderNames !== undefined){
-let data36 = data2.folderNames;
-const _errs81 = errors;
-if(errors === _errs81){
-if(Array.isArray(data36)){
-if(data36.length > 50){
+let data37 = data2.folderNames;
+const _errs82 = errors;
+if(errors === _errs82){
+if(Array.isArray(data37)){
+if(data37.length > 50){
 validate58.errors = [{instancePath:instancePath+"/payload/folderNames",schemaPath:"#/properties/payload/properties/folderNames/maxItems",keyword:"maxItems",params:{limit: 50},message:"must NOT have more than 50 items"}];
 return false;
 }
 else {
 var valid24 = true;
-const len10 = data36.length;
+const len10 = data37.length;
 for(let i10=0; i10<len10; i10++){
-let data37 = data36[i10];
-const _errs83 = errors;
-if(errors === _errs83){
-if(typeof data37 === "string"){
-if(data37.length > 255){
+let data38 = data37[i10];
+const _errs84 = errors;
+if(errors === _errs84){
+if(typeof data38 === "string"){
+if(data38.length > 255){
 validate58.errors = [{instancePath:instancePath+"/payload/folderNames/" + i10,schemaPath:"#/properties/payload/properties/folderNames/items/maxLength",keyword:"maxLength",params:{limit: 255},message:"must NOT have more than 255 characters"}];
 return false;
 }
@@ -8278,7 +8300,7 @@ validate58.errors = [{instancePath:instancePath+"/payload/folderNames/" + i10,sc
 return false;
 }
 }
-var valid24 = _errs83 === errors;
+var valid24 = _errs84 === errors;
 if(!valid24){
 break;
 }
@@ -8290,7 +8312,7 @@ validate58.errors = [{instancePath:instancePath+"/payload/folderNames",schemaPat
 return false;
 }
 }
-var valid1 = _errs81 === errors;
+var valid1 = _errs82 === errors;
 }
 else {
 var valid1 = true;
@@ -8658,7 +8680,7 @@ let data7 = data6.nonce;
 const _errs25 = errors;
 if(errors === _errs25){
 if(typeof data7 === "string"){
-if(!pattern46.test(data7)){
+if(!pattern45.test(data7)){
 const err19 = {instancePath:instancePath+"/payload/nonce",schemaPath:"#/$defs/HostPing/properties/payload/properties/nonce/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_-]{16,64}$"},message:"must match pattern \""+"^[A-Za-z0-9_-]{16,64}$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -8893,7 +8915,7 @@ let data12 = data11.nonce;
 const _errs40 = errors;
 if(errors === _errs40){
 if(typeof data12 === "string"){
-if(!pattern46.test(data12)){
+if(!pattern45.test(data12)){
 const err33 = {instancePath:instancePath+"/payload/nonce",schemaPath:"#/$defs/WebviewPong/properties/payload/properties/nonce/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_-]{16,64}$"},message:"must match pattern \""+"^[A-Za-z0-9_-]{16,64}$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -9687,7 +9709,7 @@ vErrors.push(err78);
 errors++;
 }
 if(!((data28 === "use") || (data28 === "declaration"))){
-const err79 = {instancePath:instancePath+"/payload/target",schemaPath:"#/$defs/WebviewOpenSource/properties/payload/properties/target/enum",keyword:"enum",params:{allowedValues: schema76.properties.payload.properties.target.enum},message:"must be equal to one of the allowed values"};
+const err79 = {instancePath:instancePath+"/payload/target",schemaPath:"#/$defs/WebviewOpenSource/properties/payload/properties/target/enum",keyword:"enum",params:{allowedValues: schema77.properties.payload.properties.target.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err79];
 }

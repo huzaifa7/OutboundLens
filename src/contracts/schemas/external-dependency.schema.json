@@ -2,24 +2,48 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:outboundlens:schema:external-dependency:v1",
   "title": "ExternalDependency",
-  "description": "Graph node: an external dependency. What it shows comes from its first finding.",
+  "description": "Graph node: an external dependency. Its label and value come from its first finding that is not matched by setting name.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "origin", "category", "unresolved"],
+  "required": ["id", "category", "status"],
   "properties": {
     "id": {
       "type": "string",
       "pattern": "^[0-9a-f]{32}$"
     },
-    "origin": {
-      "type": "string",
-      "enum": ["configuration", "source"]
-    },
     "category": {
       "$ref": "urn:outboundlens:schema:category:v1"
     },
-    "unresolved": {
-      "type": "boolean"
+    "product": {
+      "type": "string",
+      "enum": [
+        "sql-server",
+        "azure-sql",
+        "postgresql",
+        "azure-postgresql",
+        "mysql",
+        "azure-mysql",
+        "oracle",
+        "mongodb",
+        "mongodb-atlas",
+        "cosmos-db",
+        "redis",
+        "azure-redis",
+        "rabbitmq",
+        "azure-service-bus",
+        "azure-event-hubs",
+        "kafka",
+        "amazon-sqs",
+        "azure-blob",
+        "azure-queue",
+        "azure-table",
+        "azure-files",
+        "amazon-s3"
+      ],
+      "description": "The specific product, where the evidence shows it."
+    },
+    "status": {
+      "$ref": "urn:outboundlens:schema:confidence:v1"
     }
   }
 }

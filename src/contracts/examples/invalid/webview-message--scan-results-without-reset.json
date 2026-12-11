@@ -1,5 +1,5 @@
 {
-  "protocolVersion": "1.3",
+  "protocolVersion": "1.4",
   "type": "host/scanResults",
   "payload": {
     "findings": [],

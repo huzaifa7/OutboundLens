@@ -71,8 +71,8 @@ describe('MessageRouter (Webview → Host)', () => {
 
   it('routes the scan messages to their handlers', () => {
     const { router, handlers } = setup();
-    const requestScan = { protocolVersion: '1.3', type: 'webview/requestScan', payload: {} };
-    const cancelScan = { protocolVersion: '1.3', type: 'webview/cancelScan', payload: {} };
+    const requestScan = { protocolVersion: '1.4', type: 'webview/requestScan', payload: {} };
+    const cancelScan = { protocolVersion: '1.4', type: 'webview/cancelScan', payload: {} };
 
     expect(router.route(requestScan)).toEqual({ accepted: true, type: 'webview/requestScan' });
     expect(router.route(cancelScan)).toEqual({ accepted: true, type: 'webview/cancelScan' });
@@ -86,7 +86,7 @@ describe('MessageRouter (Webview → Host)', () => {
 
     expect(
       router.route({
-        protocolVersion: '1.3',
+        protocolVersion: '1.4',
         type: 'webview/requestScan',
         payload: { workspaceFolders: [{ path: CANARY }] },
       }),
@@ -96,7 +96,7 @@ describe('MessageRouter (Webview → Host)', () => {
   });
 
   const openSource = {
-    protocolVersion: '1.3',
+    protocolVersion: '1.4',
     type: 'webview/openSource',
     payload: { workspaceFolder: 0, findingId: 'a'.repeat(32), target: 'use' },
   };

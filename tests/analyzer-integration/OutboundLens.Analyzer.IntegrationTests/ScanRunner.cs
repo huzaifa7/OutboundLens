@@ -49,6 +49,8 @@ internal static class ScanRunner
 
     public static string SourceFixtureRoot => Path.Combine(RepoPaths.Root, "tests", "fixtures", "source-discovery");
 
+    public static string ClassificationFixtureRoot => Path.Combine(RepoPaths.Root, "tests", "fixtures", "classification");
+
     public static Process Start(
         IReadOnlyList<string> folders,
         IReadOnlyDictionary<string, string>? environment = null,
@@ -74,7 +76,7 @@ internal static class ScanRunner
         var process = Process.Start(start) ?? throw new InvalidOperationException("dotnet did not start");
         var request = JsonSerializer.Serialize(new
         {
-            protocolVersion = "1.3",
+            protocolVersion = "1.4",
             id = Id,
             method,
             @params = new { workspaceFolders = folders.Select(path => new { path }) },

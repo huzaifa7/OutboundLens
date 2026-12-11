@@ -81,20 +81,28 @@ public sealed class SourceScanTests
     }
 
     [Fact]
-    public void Repeated_references_share_a_group_and_every_occurrence_is_kept()
+    public void Repeated_references_are_one_dependency_and_every_occurrence_is_kept()
     {
-        var groups = Scan().SourceFindings
+        var scan = Scan();
+        var dependencyOf = scan.Attributions.Concat(scan.Unassigned)
+            .SelectMany(r => r["findingIds"]!.AsArray().Select(id => (Finding: (string)id!, Dependency: (string)r["dependencyId"]!)))
+            .DistinctBy(link => link.Finding)
+            .ToDictionary(link => link.Finding, link => link.Dependency);
+
+        var groups = scan.SourceFindings
             .Where(f => ((string)f["location"]!["filePath"]!).StartsWith("Repeats/", StringComparison.Ordinal))
-            .GroupBy(f => (string)f["groupKey"]!)
+            .GroupBy(f => dependencyOf[(string)f["id"]!])
             .Select(g => string.Join(' ', g.Select(f => $"{((string)f["location"]!["filePath"]!)[8..]}:{f["location"]!["line"]}")));
 
+        // These files are in no project, so a name read in one (lines 17 and 14) is not the same name in the other.
         Assert.Equal(
             [
                 "First.cs:13 First.cs:14 Second.cs:12",
                 "First.cs:15 Second.cs:13",
                 "First.cs:16",
-                "First.cs:17 Second.cs:14",
+                "First.cs:17",
                 "First.cs:18",
+                "Second.cs:14",
                 "Second.cs:15",
             ],
             groups);

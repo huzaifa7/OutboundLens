@@ -149,3 +149,41 @@ button.link-button:hover:not([aria-disabled='true']) {
   color: var(--vscode-textLink-activeForeground);
   text-decoration: underline;
 }
+
+.category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* The outline keeps the swatch visible in high-contrast themes, which is the only place it is set. */
+.swatch {
+  width: 0.65em;
+  height: 0.65em;
+  border: 1px solid var(--vscode-contrastBorder, transparent);
+  border-radius: 2px;
+}
+
+.swatch-http-api {
+  background-color: var(--vscode-charts-blue);
+}
+
+.swatch-database {
+  background-color: var(--vscode-charts-purple);
+}
+
+.swatch-messaging {
+  background-color: var(--vscode-charts-orange);
+}
+
+.swatch-cache {
+  background-color: var(--vscode-charts-red);
+}
+
+.swatch-storage {
+  background-color: var(--vscode-charts-green);
+}
+
+.swatch-other {
+  background-color: var(--vscode-descriptionForeground);
+}

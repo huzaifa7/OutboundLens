@@ -133,7 +133,7 @@ internal static class SourceFindingFactory
             label = label.Replace(reference.Token, reference.Display(showName: true), StringComparison.Ordinal);
         }
 
-        return GroupKey.Apply(Create(site, containing, index) with
+        return Create(site, containing, index) with
         {
             Status = masked is not null && established ? "confirmed" : "inferred",
             Category = category,
@@ -141,14 +141,14 @@ internal static class SourceFindingFactory
             Label = Truncate(label, MaxLabelLength),
             MaskedValue = Truncate(value, MaxValueLength),
             IsLocal = masked is not null && endpoint.IsLocal,
-        });
+        };
     }
 
     /// <summary>Nothing of the destination is shown: only where it comes from, if that is named.</summary>
     private static SourceFinding Unresolved(Site site, string category, int index)
     {
         var reference = site.Resolution.Reference ?? _expression;
-        return GroupKey.Apply(Create(site, ContainingMember.Of(site.Node), index) with
+        return Create(site, ContainingMember.Of(site.Node), index) with
         {
             Status = "unresolved",
             Category = category,
@@ -157,7 +157,7 @@ internal static class SourceFindingFactory
             MaskedValue = string.Empty,
             DeclaredAt = null,
             Reference = reference,
-        });
+        };
     }
 
     /// <summary>A finding with everything that does not depend on the destination.</summary>
@@ -170,7 +170,6 @@ internal static class SourceFindingFactory
         return new SourceFinding
         {
             Id = id,
-            GroupKey = id,
             Status = "unresolved",
             Category = "other",
             LiteralType = "none",

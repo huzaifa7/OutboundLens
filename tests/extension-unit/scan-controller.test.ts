@@ -34,7 +34,6 @@ const finding = (line: number): ConfigurationFinding => ({
 
 const sourceFinding = (line: number): SourceFinding => ({
   id: '1123456789abcdef0123456789abcdef',
-  groupKey: '1123456789abcdef0123456789abcdef',
   status: 'confirmed',
   category: 'database',
   literalType: 'connection_string',

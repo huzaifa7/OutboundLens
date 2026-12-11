@@ -30,13 +30,13 @@ function renderApp() {
   render(<App bridge={createBridge(vscode)} />);
   const status = (payload: ScanStatusPayload): void => {
     act(() => {
-      vscode.deliver({ protocolVersion: '1.3', type: 'host/scanStatus', payload });
+      vscode.deliver({ protocolVersion: '1.4', type: 'host/scanStatus', payload });
     });
   };
   const results = (payload: Partial<ScanResultsPayload>): void => {
     act(() => {
       vscode.deliver({
-        protocolVersion: '1.3',
+        protocolVersion: '1.4',
         type: 'host/scanResults',
         payload: {
           reset: true,
@@ -90,8 +90,8 @@ describe('scan results view', () => {
     await user.keyboard(' ');
 
     expect(vscode.ofType('webview/requestScan')).toEqual([
-      { protocolVersion: '1.3', type: 'webview/requestScan', payload: {} },
-      { protocolVersion: '1.3', type: 'webview/requestScan', payload: {} },
+      { protocolVersion: '1.4', type: 'webview/requestScan', payload: {} },
+      { protocolVersion: '1.4', type: 'webview/requestScan', payload: {} },
     ]);
   });
 
@@ -189,7 +189,7 @@ describe('scan results view', () => {
     await user.keyboard('{Enter}');
 
     expect(vscode.ofType('webview/cancelScan')).toEqual([
-      { protocolVersion: '1.3', type: 'webview/cancelScan', payload: {} },
+      { protocolVersion: '1.4', type: 'webview/cancelScan', payload: {} },
     ]);
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Scan workspace' }));
     status({ state: 'cancelled' });
@@ -242,7 +242,7 @@ describe('scan results view', () => {
 
     act(() => {
       vscode.deliver({
-        protocolVersion: '1.3',
+        protocolVersion: '1.4',
         type: 'host/scanResults',
         payload: {
           reset: true,
@@ -258,7 +258,7 @@ describe('scan results view', () => {
         },
       });
       vscode.deliver({
-        protocolVersion: '1.3',
+        protocolVersion: '1.4',
         type: 'host/scanStatus',
         payload: { state: 'complete', summary },
       });

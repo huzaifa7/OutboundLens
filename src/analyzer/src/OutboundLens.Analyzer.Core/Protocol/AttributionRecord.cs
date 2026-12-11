@@ -20,5 +20,9 @@ public sealed record AttributionRecord
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Library { get; init; }
 
+    /// <summary>True when these findings read, by name, a setting that the dependency's configuration declares; otherwise absent.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool MatchedBySettingName { get; init; }
+
     public required IReadOnlyList<string> FindingIds { get; init; }
 }

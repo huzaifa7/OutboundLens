@@ -187,3 +187,19 @@ button.link-button:hover:not([aria-disabled='true']) {
 .swatch-other {
   background-color: var(--vscode-descriptionForeground);
 }
+
+.view-switch {
+  display: flex;
+  gap: 2px;
+  margin-block: 12px 8px;
+}
+
+.view-switch button[aria-pressed='false'] {
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+}
+
+.view-switch button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -15,6 +15,10 @@ public sealed record ScanSummary : AnalyzerResult
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? SourceFilesFound { get; init; }
 
+    /// <summary>C# project files found; only a workspace scan has it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? ProjectFilesFound { get; init; }
+
     public required int FilesAnalysed { get; init; }
 
     public required int FilesSkipped { get; init; }

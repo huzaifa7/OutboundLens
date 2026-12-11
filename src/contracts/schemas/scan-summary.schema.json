@@ -32,6 +32,11 @@
       "type": "integer",
       "minimum": 0
     },
+    "projectFilesFound": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "C# project files (.csproj) found; only a workspace scan has it."
+    },
     "filesAnalysed": {
       "type": "integer",
       "minimum": 0

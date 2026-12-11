@@ -66,6 +66,8 @@ export type WebviewMessage =
   | WebviewCancelScan
   | WebviewOpenSource
   | HostScanStatus
+  | WebviewSaveGraphView
+  | HostGraphView
   | HostScanResults;
 export type AnalyzerHealthPayload = AnalyzerHealthOk | AnalyzerHealthError;
 
@@ -470,6 +472,10 @@ export interface ScanSummary {
   applicationCount?: number;
   configFilesFound: number;
   sourceFilesFound?: number;
+  /**
+   * C# project files (.csproj) found; only a workspace scan has it.
+   */
+  projectFilesFound?: number;
   filesAnalysed: number;
   filesSkipped: number;
   filesFailed: number;
@@ -601,6 +607,51 @@ export interface ScanStatusPayload {
   progress?: ScanProgress;
   summary?: ScanSummary;
   diagnostic?: Diagnostic;
+  /**
+   * The results the Webview holds are from an earlier scan than this status describes.
+   */
+  showingEarlierResults?: true;
+}
+export interface WebviewSaveGraphView {
+  /**
+   * MAJOR.MINOR protocol version (research R4).
+   */
+  protocolVersion: string;
+  type: 'webview/saveGraphView';
+  payload: GraphViewPayload;
+}
+/**
+ * How the developer left the graph. Only identifiers and numbers; held by the host in memory.
+ */
+export interface GraphViewPayload {
+  view: 'graph' | 'list';
+  selectedId?: string;
+  /**
+   * @maxItems 5000
+   */
+  moved: MovedNode[];
+  viewport?: GraphViewport;
+}
+export interface MovedNode {
+  id: string;
+  x: number;
+  y: number;
+}
+/**
+ * Absent means that the whole graph is fitted to view.
+ */
+export interface GraphViewport {
+  x: number;
+  y: number;
+  zoom: number;
+}
+export interface HostGraphView {
+  /**
+   * MAJOR.MINOR protocol version (research R4).
+   */
+  protocolVersion: string;
+  type: 'host/graphView';
+  payload: GraphViewPayload;
 }
 export interface HostScanResults {
   /**

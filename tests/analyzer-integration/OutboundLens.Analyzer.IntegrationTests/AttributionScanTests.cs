@@ -231,6 +231,48 @@ public sealed class AttributionScanTests
         """;
 
     [Fact]
+    public void The_summary_counts_the_project_files_of_the_fixture()
+    {
+        var excluded = new[] { "bin", "obj", "node_modules", "packages" };
+        var projects = Directory
+            .EnumerateFiles(ScanRunner.AttributionFixtureRoot, "*.csproj", SearchOption.AllDirectories)
+            .Select(p => Path.GetRelativePath(ScanRunner.AttributionFixtureRoot, p).Split(Path.DirectorySeparatorChar))
+            .Count(parts => !parts.Any(part => excluded.Contains(part, StringComparer.OrdinalIgnoreCase)));
+
+        Assert.True(projects > 0);
+        Assert.Equal(projects, Scan.Summary["projectFilesFound"]!.GetValue<int>());
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    public void Only_CSharp_projects_outside_build_output_are_counted(bool withOne, int expected)
+    {
+        var root = Directory.CreateTempSubdirectory("outboundlens-").FullName;
+        try
+        {
+            const string Project = """<Project Sdk="Microsoft.NET.Sdk" />""";
+            Add(root, "F/F.fsproj", Project);
+            Add(root, "V/V.vbproj", Project);
+            Add(root, "bin/Built.csproj", Project);
+            Add(root, "obj/Generated.csproj", Project);
+            Add(root, "node_modules/x/Package.csproj", Project);
+            if (withOne)
+            {
+                Add(root, "src/Real/Real.csproj", Project);
+            }
+
+            var scan = ScanRunner.Run([root], method: ScanRunner.WorkspaceMethod);
+
+            Assert.Equal(expected, scan.Summary["projectFilesFound"]!.GetValue<int>());
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Every_line_follows_the_protocol()
     {
         var results = ContractOracle.Validate("analyzer-notification", [.. Scan.Lines.SkipLast(1)]);

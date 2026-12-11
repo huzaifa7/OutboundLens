@@ -58,6 +58,8 @@ public sealed class Attributor : IAttributor
             projects.AddRange(ReadProjects(workspaceFolders[folder], folder, files[folder], pulse));
         }
 
+        sink.ProjectFiles(projects.Count);
+
         foreach (var project in projects.Where(p => p.Classification.Category == ProjectCategory.Application))
         {
             sink.Add(new Application

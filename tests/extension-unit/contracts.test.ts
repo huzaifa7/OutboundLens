@@ -96,3 +96,19 @@ describe('schema rules', () => {
     },
   );
 });
+
+describe('graph view state', () => {
+  const moved = (count: number): unknown => ({
+    protocolVersion: '1.5',
+    type: 'webview/saveGraphView',
+    payload: {
+      view: 'graph',
+      moved: Array.from({ length: count }, () => ({ id: '0'.repeat(32), x: 0, y: 0 })),
+    },
+  });
+
+  it('holds at most 5,000 moved nodes', () => {
+    expect(validators['webview-message'](moved(5000))).toBe(true);
+    expect(validators['webview-message'](moved(5001))).toBe(false);
+  });
+});

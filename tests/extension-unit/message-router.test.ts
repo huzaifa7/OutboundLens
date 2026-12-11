@@ -21,6 +21,7 @@ function setup() {
     requestScan: vi.fn(),
     cancelScan: vi.fn(),
     openSource: vi.fn(),
+    saveGraphView: vi.fn(),
   };
   const router = new MessageRouter(
     handlers,
@@ -52,6 +53,7 @@ describe('MessageRouter (Webview → Host)', () => {
         'webview/ready',
         'webview/requestAnalyzerHealth',
         'webview/requestScan',
+        'webview/saveGraphView',
       ].sort(),
     );
   });
@@ -69,10 +71,41 @@ describe('MessageRouter (Webview → Host)', () => {
     expect(handlers.requestAnalyzerHealth).toHaveBeenCalledWith(requestHealth);
   });
 
+  const saveGraphView = {
+    protocolVersion: '1.5',
+    type: 'webview/saveGraphView',
+    payload: { view: 'graph', selectedId: 'a'.repeat(32), moved: [] },
+  };
+
+  it('routes a saved graph view to its handler without logging what it holds', () => {
+    const { router, handlers, logs } = setup();
+
+    expect(router.route(saveGraphView).accepted).toBe(true);
+
+    expect(handlers.saveGraphView).toHaveBeenCalledWith(saveGraphView);
+    expect(logs.join('\n')).not.toContain('a'.repeat(32));
+  });
+
+  it.each([
+    [{ view: 'table', moved: [] }],
+    [{ view: 'graph' }],
+    [{ view: 'graph', moved: [], selectedId: 'OUTBOUNDLENS_CANARY' }],
+    [{ view: 'graph', moved: [], path: 'C:/secret' }],
+  ])('rejects a graph view that is not as agreed', (payload) => {
+    const { router, handlers, logs } = setup();
+
+    expect(router.route({ ...saveGraphView, payload })).toEqual({
+      accepted: false,
+      reason: 'schema',
+    });
+    expect(handlers.saveGraphView).not.toHaveBeenCalled();
+    expect(logs.join('\n')).not.toContain('OUTBOUNDLENS_CANARY');
+  });
+
   it('routes the scan messages to their handlers', () => {
     const { router, handlers } = setup();
-    const requestScan = { protocolVersion: '1.4', type: 'webview/requestScan', payload: {} };
-    const cancelScan = { protocolVersion: '1.4', type: 'webview/cancelScan', payload: {} };
+    const requestScan = { protocolVersion: '1.5', type: 'webview/requestScan', payload: {} };
+    const cancelScan = { protocolVersion: '1.5', type: 'webview/cancelScan', payload: {} };
 
     expect(router.route(requestScan)).toEqual({ accepted: true, type: 'webview/requestScan' });
     expect(router.route(cancelScan)).toEqual({ accepted: true, type: 'webview/cancelScan' });
@@ -86,7 +119,7 @@ describe('MessageRouter (Webview → Host)', () => {
 
     expect(
       router.route({
-        protocolVersion: '1.4',
+        protocolVersion: '1.5',
         type: 'webview/requestScan',
         payload: { workspaceFolders: [{ path: CANARY }] },
       }),
@@ -96,7 +129,7 @@ describe('MessageRouter (Webview → Host)', () => {
   });
 
   const openSource = {
-    protocolVersion: '1.4',
+    protocolVersion: '1.5',
     type: 'webview/openSource',
     payload: { workspaceFolder: 0, findingId: 'a'.repeat(32), target: 'use' },
   };

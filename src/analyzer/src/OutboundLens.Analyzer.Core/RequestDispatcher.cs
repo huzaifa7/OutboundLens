@@ -176,6 +176,7 @@ public sealed partial class RequestDispatcher(
             {
                 State = complete ? summary.State : "partial",
                 ApplicationCount = sink.ApplicationCount,
+                ProjectFilesFound = sink.ProjectFilesFound,
                 DurationMs = summary.DurationMs + (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds,
             };
         }

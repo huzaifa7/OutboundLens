@@ -18,7 +18,7 @@ function ApplicationEntry({
   return (
     <li className="finding">
       <details>
-        <summary>
+        <summary data-node-id={application.id}>
           <span className="finding-heading">
             <span className="finding-label">{application.name}</span>
             <span className="tag">{APPLICATION_KIND_TEXT[application.kind]}</span>

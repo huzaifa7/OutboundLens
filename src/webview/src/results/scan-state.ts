@@ -73,6 +73,9 @@ function counts(view: ScanView): string {
   return parts.join(', ');
 }
 
+/** Said when a newer scan did not finish, so what is shown is older than the status. */
+export const EARLIER_RESULTS_TEXT = 'Showing the results of an earlier scan.';
+
 /** The sentence announced when the scan state changes. */
 export function announcement(view: ScanView): string {
   const { status } = view;
@@ -88,9 +91,17 @@ export function announcement(view: ScanView): string {
     case 'partial':
       return `Scan finished with problems, so results may be incomplete: ${counts(view)}.`;
     case 'cancelled':
-      return `Scan cancelled: ${counts(view)} found before it stopped.`;
+      return status.showingEarlierResults
+        ? `Scan cancelled. ${EARLIER_RESULTS_TEXT}`
+        : `Scan cancelled: ${counts(view)} found before it stopped.`;
     case 'failed':
-      return `Scan failed. ${status.diagnostic?.message ?? ''}`.trim();
+      return [
+        'Scan failed.',
+        status.diagnostic?.message,
+        status.showingEarlierResults && EARLIER_RESULTS_TEXT,
+      ]
+        .filter(Boolean)
+        .join(' ');
     case 'no_workspace':
       return 'Open a folder to scan it.';
   }

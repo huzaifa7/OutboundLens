@@ -1,0 +1,21 @@
+{
+  "protocolVersion": "1.5",
+  "type": "webview/saveGraphView",
+  "payload": {
+    "view": "graph",
+    "selectedId": "0123456789abcdef0123456789abcdef",
+    "moved": [
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "x": 120,
+        "y": -40.5
+      }
+    ],
+    "viewport": {
+      "x": 10,
+      "y": 20,
+      "zoom": 0.8
+    },
+    "name": "Shop.Api"
+  }
+}

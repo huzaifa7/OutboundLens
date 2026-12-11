@@ -1,8 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PROTOCOL_VERSION, type OpenSourcePayload } from '@outboundlens/contracts';
 import type { Bridge } from './bridge.ts';
+import { organise } from './results/organise.ts';
+import { describeGraph } from './graph/describe.ts';
+import type { GraphFocus } from './graph/GraphCanvas.tsx';
+import { GraphView } from './graph/GraphView.tsx';
+import { panelState } from './graph/panel-state.ts';
+import { INITIAL_VIEW, pruned, type ViewState } from './graph/view-state.ts';
 import { ResultsList } from './results/ResultsList.tsx';
-import { announcement, NOT_SCANNED, progressText, withResults } from './results/scan-state.ts';
+import {
+  announcement,
+  EARLIER_RESULTS_TEXT,
+  NOT_SCANNED,
+  progressText,
+  withResults,
+} from './results/scan-state.ts';
 
 type Status =
   | { kind: 'idle' }
@@ -24,14 +36,37 @@ function statusText(status: Status): string {
 }
 
 /**
- * The OutboundLens panel: an analyzer check and a workspace scan with its results. All text is
- * rendered as React text nodes (no raw HTML), styling uses VS Code theme variables only, and status
+ * The OutboundLens panel: an analyzer check and a workspace scan with its results, as a graph or a
+ * list. All text is rendered as React text nodes (no raw HTML), styling uses VS Code theme variables only, and status
  * changes are announced politely.
  */
 export function App({ bridge }: { bridge: Bridge }) {
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [scan, setScan] = useState(NOT_SCANNED);
+  const [graphView, setGraphView] = useState(INITIAL_VIEW);
+  const currentView = useRef(INITIAL_VIEW);
+  const graphFocus = useRef<GraphFocus>({ inside: false, restore: false });
+  const [leftOn, setLeftOn] = useState<string>();
+  const listEntry = useRef<string>(undefined);
+  const listButton = useRef<HTMLButtonElement>(null);
   const scanButton = useRef<HTMLButtonElement>(null);
+  const viewSwitch = useRef<HTMLDivElement>(null);
+
+  /** Shows a change to the view, and has the extension remember it. */
+  const changeView = useCallback(
+    (change: (state: ViewState) => ViewState): void => {
+      const next = change(currentView.current);
+      if (next === currentView.current) return;
+      currentView.current = next;
+      setGraphView(next);
+      bridge.send({
+        protocolVersion: PROTOCOL_VERSION,
+        type: 'webview/saveGraphView',
+        payload: next,
+      });
+    },
+    [bridge],
+  );
 
   useEffect(() => {
     const unsubscribe = bridge.subscribe((message) => {
@@ -47,11 +82,20 @@ export function App({ bridge }: { bridge: Bridge }) {
       if (message.type === 'host/scanStatus') {
         const { payload } = message;
         setScan((view) => ({ ...view, status: payload }));
+        if (payload.state === 'no_workspace') {
+          currentView.current = INITIAL_VIEW;
+          setGraphView(INITIAL_VIEW);
+        }
         return;
       }
       if (message.type === 'host/scanResults') {
         const { payload } = message;
         setScan((view) => withResults(view, payload));
+        return;
+      }
+      if (message.type === 'host/graphView') {
+        currentView.current = message.payload;
+        setGraphView(message.payload);
         return;
       }
       const { payload } = message;
@@ -94,6 +138,93 @@ export function App({ bridge }: { bridge: Bridge }) {
   };
   const progress = progressText(scan);
 
+  const { applications, dependencies, attributions, unassigned, findings, sourceFindings } = scan;
+  const graph = useMemo(
+    () =>
+      describeGraph({
+        applications,
+        dependencies,
+        attributions,
+        unassigned,
+        findings,
+        sourceFindings,
+      }),
+    [applications, dependencies, attributions, unassigned, findings, sourceFindings],
+  );
+  const finished = scan.status.state === 'complete' || scan.status.state === 'partial';
+  const ungrouped = useMemo(
+    () =>
+      organise({
+        applications,
+        dependencies,
+        attributions,
+        unassigned,
+        findings,
+        sourceFindings,
+      }).notYetOrganised.length > 0,
+    [applications, dependencies, attributions, unassigned, findings, sourceFindings],
+  );
+  const panel = panelState(scan.status, {
+    applications: graph.applications.length,
+    dependencies: graph.dependencies.length,
+    ungrouped,
+  });
+
+  // A finished scan forgets what was remembered about nodes it no longer has.
+  useEffect(() => {
+    const ids = new Set([...graph.applications, ...graph.dependencies].map((node) => node.id));
+    if (finished && ids.size > 0) changeView((state) => pruned(state, ids));
+  }, [graph, finished, changeView]);
+
+  // The graph sits below the title and the scan controls, so when a scan's graph arrives the page
+  // scrolls to it. Nothing else moves the page: not selecting, and not switching views.
+  const arrived = finished && panel.graph;
+  useEffect(() => {
+    if (arrived && currentView.current.view === 'graph') {
+      viewSwitch.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [arrived]);
+
+  const view = graphView.view;
+  const showView = (next: ViewState['view']): void => {
+    if (next === view) return;
+    graphFocus.current.restore = next === 'graph';
+    setLeftOn(graphFocus.current.id);
+    changeView((state) => ({ ...state, view: next }));
+  };
+  const showInList = (id: string): void => {
+    listEntry.current = id;
+    showView('list');
+  };
+
+  // Going to something in the list opens whatever holds it and puts focus there, so that focus is
+  // not lost with the button that was pressed.
+  useEffect(() => {
+    const id = listEntry.current;
+    if (view !== 'list' || id === undefined) return;
+    listEntry.current = undefined;
+    const entry = document.querySelector<HTMLElement>(`[data-node-id="${id}"]`);
+    for (let d = entry?.closest('details'); d; d = d.parentElement?.closest('details')) {
+      d.open = true;
+    }
+    (entry ?? listButton.current)?.focus();
+  }, [view]);
+
+  const panelActions = {
+    // The buttons in the message go away once pressed, so focus moves to one that stays.
+    scan: (): void => {
+      startScan();
+      scanButton.current?.focus();
+    },
+    cancel: cancelScan,
+    seeList: (): void => {
+      showInList('ungrouped');
+    },
+    seeProblems: (): void => {
+      showInList('problems');
+    },
+  };
+
   return (
     <main className="app">
       <h1>OutboundLens</h1>
@@ -122,14 +253,50 @@ export function App({ bridge }: { bridge: Bridge }) {
         {announcement(scan)}
       </p>
       {progress !== undefined && <p className="subtitle">{progress}</p>}
-      <ResultsList
-        finished={scan.status.state === 'complete' || scan.status.state === 'partial'}
-        results={scan}
-        reviewProjects={scan.reviewProjects}
-        diagnostics={scan.diagnostics}
-        folderNames={scan.folderNames}
-        onOpenSource={openSource}
-      />
+      {scan.status.showingEarlierResults && <p className="subtitle">{EARLIER_RESULTS_TEXT}</p>}
+      <div ref={viewSwitch} role="group" aria-label="View" className="view-switch">
+        <button
+          type="button"
+          aria-pressed={view === 'graph'}
+          onClick={() => {
+            showView('graph');
+          }}
+        >
+          Graph
+        </button>
+        <button
+          ref={listButton}
+          type="button"
+          aria-pressed={view === 'list'}
+          onClick={() => {
+            showView('list');
+          }}
+        >
+          List
+        </button>
+      </div>
+      {view === 'graph' ? (
+        <GraphView
+          graph={graph}
+          panel={panel}
+          status={scan.status}
+          actions={panelActions}
+          state={graphView}
+          onChange={changeView}
+          onShowInList={showInList}
+          focusRef={graphFocus}
+          initialFocus={leftOn}
+        />
+      ) : (
+        <ResultsList
+          finished={finished}
+          results={scan}
+          reviewProjects={scan.reviewProjects}
+          diagnostics={scan.diagnostics}
+          folderNames={scan.folderNames}
+          onOpenSource={openSource}
+        />
+      )}
     </main>
   );
 }

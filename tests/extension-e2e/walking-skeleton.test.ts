@@ -57,7 +57,23 @@ describe('walking skeleton', () => {
     // Everything the panel receives, including applications and their relationships.
     const shown = JSON.stringify(results);
     assert.ok(!shown.includes('OUTBOUNDLENS_CANARY'), 'a planted secret reached the results');
-    // The panel is still answering after receiving them.
+    // The panel is still answering after receiving them, with the graph drawn.
+    await api.pingWebview();
+  });
+
+  it('remembers the graph view without holding any secret (F5, SC-008)', async () => {
+    const { dependencies } = api.scanResults();
+    const selectedId = dependencies[0]?.id;
+    assert.ok(selectedId !== undefined);
+    const saved = { view: 'graph', selectedId, moved: [{ id: selectedId, x: 40, y: 80 }] };
+    const outcome = api.injectRawWebviewMessage({
+      protocolVersion: '1.5',
+      type: 'webview/saveGraphView',
+      payload: saved,
+    });
+    assert.deepEqual(outcome, { accepted: true, type: 'webview/saveGraphView' });
+    assert.deepEqual(api.graphView(), saved);
+    assert.ok(!JSON.stringify(api.graphView()).includes('OUTBOUNDLENS_CANARY'));
     await api.pingWebview();
   });
 

@@ -185,7 +185,7 @@ export function DependencyEntry({
   return (
     <li className="finding">
       <details open={count === 1}>
-        <summary>
+        <summary data-node-id={item.key}>
           <span className="finding-heading">
             <span className="finding-label">{label}</span>
             {category && (

@@ -1,0 +1,8 @@
+{
+  "protocolVersion": "1.5",
+  "type": "host/graphView",
+  "payload": {
+    "view": "list",
+    "moved": []
+  }
+}

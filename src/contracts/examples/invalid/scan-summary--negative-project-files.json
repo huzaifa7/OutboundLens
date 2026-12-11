@@ -1,0 +1,12 @@
+{
+  "state": "complete",
+  "configFilesFound": 0,
+  "sourceFilesFound": 0,
+  "projectFilesFound": -1,
+  "filesAnalysed": 0,
+  "filesSkipped": 0,
+  "filesFailed": 0,
+  "findingCount": 0,
+  "diagnosticCount": 0,
+  "durationMs": 40
+}

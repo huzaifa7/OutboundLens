@@ -216,10 +216,24 @@ ${show ? `<script type="module" nonce="${nonce}" src="/show.js"></script>` : ''}
   });
 }
 
+/** Characters that JSON leaves alone but that can change the meaning of code around them. */
+const ESCAPED: Record<string, string> = {
+  '<': '\\u003C',
+  '>': '\\u003E',
+  '/': '\\u002F',
+  '\u2028': '\\u2028',
+  '\u2029': '\\u2029',
+};
+
+/** A value written out so that it can be put into page code. */
+function literal(value: unknown): string {
+  return JSON.stringify(value).replace(/[<>/\u2028\u2029]/g, (found) => ESCAPED[found] ?? '');
+}
+
 /** Page code that hands the results to the Webview as the extension would. */
 function deliver(size: Size): string {
   const message = (type: string, payload: unknown): string =>
-    `window.postMessage(${JSON.stringify({ protocolVersion: '1.5', type, payload })}, '*');`;
+    `window.postMessage(${literal({ protocolVersion: '1.5', type, payload })}, '*');`;
   return (
     message('host/scanResults', results(size)) +
     message('host/scanStatus', {
@@ -287,8 +301,9 @@ class Browser {
     socket.addEventListener('message', (event) => {
       const message = JSON.parse(String(event.data)) as Reply;
       if (message.id === undefined) return;
-      this.waiting.get(message.id)?.(message);
+      const answer = this.waiting.get(message.id);
       this.waiting.delete(message.id);
+      if (typeof answer === 'function') answer(message);
     });
   }
 

@@ -3,14 +3,29 @@
 // by tests/build-editor-tests.mjs first, because the extension host loads `vscode` through require().
 // Tests are never retried (FR-029a). A synthetic canary secret is planted in the editor environment
 // so the suites can prove it never reaches any log (SC-008).
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { defineConfig } from '@vscode/test-cli';
 
 const CANARY = 'OUTBOUNDLENS_CANARY_SECRET_9f3c';
 
+// VS Code's built-in AI services are busy during startup and compete with the activation being timed
+// (SC-011), so the test editor runs with them turned off. --disable-extensions does not cover them.
+const userDataDir = resolve(import.meta.dirname, '.vscode-test', 'user-data');
+mkdirSync(join(userDataDir, 'User'), { recursive: true });
+writeFileSync(
+  join(userDataDir, 'User', 'settings.json'),
+  JSON.stringify({ 'chat.disableAIFeatures': true }),
+);
+
 const common = {
   version: 'stable',
   extensionDevelopmentPath: 'src/extension',
-  launchArgs: ['--disable-extensions', '--disable-workspace-trust'],
+  launchArgs: [
+    '--disable-extensions',
+    '--disable-workspace-trust',
+    `--user-data-dir=${userDataDir}`,
+  ],
   env: { OUTBOUNDLENS_CANARY: CANARY },
   mocha: { ui: 'bdd', retries: 0, timeout: 60_000 },
 };

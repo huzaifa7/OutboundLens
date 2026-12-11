@@ -58,5 +58,5 @@ If there is no graph to draw, the panel says why: not scanned yet, no folder ope
 - Only applications and external dependencies are shown, not libraries, projects or the files in between.
 - The automatic arrangement does not try to avoid crossing lines, and lines can pass behind nodes.
 - You cannot add, remove or edit nodes or lines.
-- You cannot search or filter the graph, or export it as an image.
+- You cannot export the graph as an image. [Search and filters](search-and-filters.md) narrow it by name, address, file and category.
 - A very large graph is only readable zoomed in.

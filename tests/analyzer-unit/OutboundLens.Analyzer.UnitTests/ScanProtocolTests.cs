@@ -268,7 +268,7 @@ public sealed class ScanProtocolTests
         new(new HealthHandler("0.1.0", "10.0.0").Handle, onUnhandled: null, scanner, sourceScanner);
 
     private static string WorkspaceRequest(string @params) =>
-        $$"""{"protocolVersion":"1.6","id":"{{Id}}","method":"scanWorkspace","params":{{@params}}}""";
+        $$"""{"protocolVersion":"1.7","id":"{{Id}}","method":"scanWorkspace","params":{{@params}}}""";
 
     private static SourceFinding Source(int line, string maskedValue = "https://orders.invalid/") => new()
     {

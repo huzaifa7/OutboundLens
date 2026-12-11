@@ -534,6 +534,33 @@
           "maximum": 1000000,
           "description": "How far down the inspector of the selected dependency is scrolled, in pixels."
         },
+        "filters": {
+          "title": "GraphFilters",
+          "description": "What the developer asked to see. Absent, or empty, means everything. Held by the host in memory only.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "categories": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 5,
+              "description": "The categories turned on. Empty or absent means all of them. Other / Unclassified has its own option.",
+              "items": {
+                "type": "string",
+                "enum": ["http-api", "database", "messaging", "cache", "storage"]
+              }
+            },
+            "excludeUnclassified": {
+              "type": "boolean",
+              "description": "Other / Unclassified dependencies are left out. False if absent."
+            },
+            "search": {
+              "type": "string",
+              "maxLength": 500,
+              "description": "The text searched for, as the developer typed it."
+            }
+          }
+        },
         "viewport": {
           "title": "GraphViewport",
           "description": "Absent means that the whole graph is fitted to view.",

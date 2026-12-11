@@ -24,7 +24,7 @@ async function open(
   placement?: 'beside',
 ): Promise<vscode.TextEditor> {
   const outcome = api.injectRawWebviewMessage({
-    protocolVersion: '1.6',
+    protocolVersion: '1.7',
     type: 'webview/openSource',
     payload: {
       workspaceFolder: finding.workspaceFolder,

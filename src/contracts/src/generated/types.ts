@@ -642,12 +642,56 @@ export interface GraphViewPayload {
    * How far down the inspector of the selected dependency is scrolled, in pixels.
    */
   inspectorScroll?: number;
+  filters?: GraphFilters;
   viewport?: GraphViewport;
 }
 export interface MovedNode {
   id: string;
   x: number;
   y: number;
+}
+/**
+ * What the developer asked to see. Absent, or empty, means everything. Held by the host in memory only.
+ */
+export interface GraphFilters {
+  /**
+   * The categories turned on. Empty or absent means all of them. Other / Unclassified has its own option.
+   *
+   * @maxItems 5
+   */
+  categories?:
+    | []
+    | ['http-api' | 'database' | 'messaging' | 'cache' | 'storage']
+    | [
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+      ]
+    | [
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+      ]
+    | [
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+      ]
+    | [
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+        'http-api' | 'database' | 'messaging' | 'cache' | 'storage',
+      ];
+  /**
+   * Other / Unclassified dependencies are left out. False if absent.
+   */
+  excludeUnclassified?: boolean;
+  /**
+   * The text searched for, as the developer typed it.
+   */
+  search?: string;
 }
 /**
  * Absent means that the whole graph is fitted to view.

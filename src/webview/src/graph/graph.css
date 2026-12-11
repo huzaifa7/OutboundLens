@@ -376,3 +376,67 @@
 .graph-state button {
   margin-inline-end: 6px;
 }
+
+/* The search and filter controls (F7). Theme variables only; wraps, and never scrolls sideways. */
+.filter-bar {
+  /* Borders must be 3:1 against the background (SC-007), which the theme's own border colours are not. */
+  --filter-border: color-mix(in srgb, var(--vscode-foreground) 60%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-block: 8px;
+}
+
+.filter-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 2px 8px 4px;
+  border: 1px solid var(--filter-border);
+  min-width: 0;
+}
+
+.filter-categories legend {
+  padding-inline: 4px;
+}
+
+.filter-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.filter-indication {
+  flex: 1 1 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.filter-search {
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0.25rem 0.5rem;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--filter-border);
+}
+
+.filter-search:focus-visible,
+.filter-option input:focus-visible {
+  outline: 2px solid var(--vscode-foreground);
+  outline-offset: 1px;
+}
+
+.filter-note {
+  overflow-wrap: anywhere;
+}
+
+/* An active filter is marked by text in the indication and by a heavier outline, not by colour. */
+.filter-option:has(input:checked) {
+  font-weight: 600;
+}

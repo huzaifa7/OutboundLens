@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { validateWebviewMessage } from '@outboundlens/contracts';
 import { installFlowStubs } from './flow-stubs.ts';
@@ -126,7 +126,7 @@ describe('what the graph remembers', () => {
 
     act(() => {
       app.vscode.deliver({
-        protocolVersion: '1.6',
+        protocolVersion: '1.7',
         type: 'host/graphView',
         payload: { view: 'graph', moved: [] },
       });
@@ -134,5 +134,47 @@ describe('what the graph remembers', () => {
 
     expect(noInspector()).toBe(true);
     expect(saves(app)).toHaveLength(1);
+  });
+});
+
+describe('what the graph remembers about the filters (F7, FR-016)', () => {
+  beforeAll(installFlowStubs);
+  afterEach(cleanup);
+
+  it('restores the filters, so the controls and the graph show them', () => {
+    showGraph({ view: 'graph', moved: [], filters: { categories: ['database'] } });
+
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Database' }).checked).toBe(true);
+    expect(screen.getByText(/^Showing \d+ of \d+ dependencies\./).textContent).toContain(
+      'Category: Database.',
+    );
+  });
+
+  it('saves a category change at once, with everything else unchanged', () => {
+    const app = showGraph({ view: 'graph', moved: [{ id: DB, x: 1, y: 2 }], selectedId: DB });
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Messaging (none)' }));
+
+    const [saved] = saves(app).slice(-1);
+    expect(saved?.filters).toEqual({ categories: ['messaging'] });
+    expect(saved?.moved).toEqual([{ id: DB, x: 1, y: 2 }]);
+  });
+
+  it('keeps the filters when a finished scan prunes what it no longer has', () => {
+    const app = showGraph({ view: 'graph', moved: [], filters: { categories: ['database'] } });
+
+    app.results({ ...RESULTS, reset: true });
+
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Database' }).checked).toBe(true);
+  });
+
+  it('has no filters in the initial and the reset state', () => {
+    const app = showGraph();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Messaging (none)' }));
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Reset search and filters' })[0] as HTMLElement,
+    );
+
+    expect(saves(app).at(-1)).not.toHaveProperty('filters');
   });
 });

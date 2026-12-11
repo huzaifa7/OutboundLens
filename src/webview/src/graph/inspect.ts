@@ -6,7 +6,13 @@ import type {
   Unassigned,
 } from '@outboundlens/contracts';
 import { configurationReferenceText, sourceReferenceText } from '../results/evidence-text.ts';
-import { organise, type DependencyItem, type Evidence, type Results } from '../results/organise.ts';
+import {
+  organise,
+  type DependencyItem,
+  type Evidence,
+  type Organised,
+  type Results,
+} from '../results/organise.ts';
 
 /**
  * What the inspector shows for one dependency (F6 data model), derived from a scan's results
@@ -187,6 +193,21 @@ function unownedGroups(
   }));
 }
 
+/**
+ * The item whose first finding gives a dependency's name and the one address the inspector shows:
+ * the first application that has it, else Shared, else Unattributed. The search uses the same, so
+ * that what can be found is what can be seen.
+ */
+export function shownFirst(organised: Organised, dependencyId: string): DependencyItem | undefined {
+  const among = (items: DependencyItem[]): DependencyItem | undefined =>
+    items.find((item) => item.key === dependencyId);
+  for (const { dependencies } of organised.applications) {
+    const item = among(dependencies);
+    if (item) return item;
+  }
+  return among(organised.shared) ?? among(organised.unattributed);
+}
+
 export function inspect(results: InspectedResults, dependencyId: string): Inspection | undefined {
   const dependency = results.dependencies.find((d) => d.id === dependencyId);
   if (!dependency) return undefined;
@@ -202,7 +223,7 @@ export function inspect(results: InspectedResults, dependencyId: string): Inspec
     const item = among(organised[status]);
     return item ? [{ status, item }] : [];
   });
-  const first = (owned[0] ?? loose[0])?.item.first;
+  const first = shownFirst(organised, dependencyId)?.first;
   if (!first) return undefined;
 
   const { label, maskedValue } = first.finding;

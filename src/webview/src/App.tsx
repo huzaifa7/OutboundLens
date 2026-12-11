@@ -3,12 +3,21 @@ import { PROTOCOL_VERSION, type OpenSourcePayload } from '@outboundlens/contract
 import type { Bridge } from './bridge.ts';
 import { organise } from './results/organise.ts';
 import { describeGraph } from './graph/describe.ts';
+import { FilterBar } from './graph/FilterBar.tsx';
+import { buildSearchIndex, shownSet, type FilterState } from './graph/filters.ts';
 import type { GraphFocus } from './graph/GraphCanvas.tsx';
 import { GraphView } from './graph/GraphView.tsx';
 import { inspect } from './graph/inspect.ts';
 import { holdInspectorFocus } from './graph/inspector-focus.ts';
 import { panelState } from './graph/panel-state.ts';
-import { INITIAL_VIEW, pruned, type ViewState } from './graph/view-state.ts';
+import {
+  INITIAL_VIEW,
+  pruned,
+  resetFilters,
+  select,
+  withFilters,
+  type ViewState,
+} from './graph/view-state.ts';
 import { ResultsList } from './results/ResultsList.tsx';
 import {
   announcement,
@@ -37,6 +46,9 @@ function statusText(status: Status): string {
   }
 }
 
+/** How long the search text must rest before it is saved. */
+const SAVE_PAUSE_MS = 300;
+
 /**
  * The OutboundLens panel: an analyzer check and a workspace scan with its results, as a graph or a
  * list. All text is rendered as React text nodes (no raw HTML), styling uses VS Code theme variables only, and status
@@ -56,19 +68,42 @@ export function App({ bridge }: { bridge: Bridge }) {
   const returnFocus = useRef<() => void>(undefined);
 
   /** Shows a change to the view, and has the extension remember it. */
+  const [cleared, setCleared] = useState(false);
+  const focusGraphAfter = useRef(false);
+  const pendingSave = useRef<ReturnType<typeof setTimeout>>(undefined);
   const changeView = useCallback(
-    (change: (state: ViewState) => ViewState): void => {
+    (
+      change: (state: ViewState) => ViewState,
+      saveAfterPause = false,
+      clearedSelection = false,
+    ): void => {
       const next = change(currentView.current);
       if (next === currentView.current) return;
       currentView.current = next;
       setGraphView(next);
-      bridge.send({
-        protocolVersion: PROTOCOL_VERSION,
-        type: 'webview/saveGraphView',
-        payload: next,
-      });
+      // The note about a cleared selection lasts until the filters or the selection next change.
+      setCleared(clearedSelection);
+      clearTimeout(pendingSave.current);
+      const save = (): void => {
+        pendingSave.current = undefined;
+        bridge.send({
+          protocolVersion: PROTOCOL_VERSION,
+          type: 'webview/saveGraphView',
+          payload: currentView.current,
+        });
+      };
+      // Typed text is saved once the typing pauses; everything else, and whatever was waiting,
+      // at once (research R5).
+      if (saveAfterPause) pendingSave.current = setTimeout(save, SAVE_PAUSE_MS);
+      else save();
     },
     [bridge],
+  );
+  useEffect(
+    () => () => {
+      clearTimeout(pendingSave.current);
+    },
+    [],
   );
 
   useEffect(() => {
@@ -156,6 +191,55 @@ export function App({ bridge }: { bridge: Bridge }) {
       }),
     [applications, dependencies, attributions, unassigned, findings, sourceFindings],
   );
+  const filters: FilterState = useMemo(() => graphView.filters ?? {}, [graphView.filters]);
+  const organised = useMemo(
+    () =>
+      organise({
+        applications,
+        dependencies,
+        attributions,
+        unassigned,
+        findings,
+        sourceFindings,
+      }),
+    [applications, dependencies, attributions, unassigned, findings, sourceFindings],
+  );
+  const searchIndex = useMemo(() => buildSearchIndex(organised), [organised]);
+  const shown = useMemo(() => shownSet(graph, filters, searchIndex), [graph, filters, searchIndex]);
+  /** Whether a node is one the filters show. A node that is not in the results is not hidden. */
+  const hiddenBy = (kept: typeof shown, id: string | undefined): boolean =>
+    id !== undefined &&
+    [...graph.applications, ...graph.dependencies].some((node) => node.id === id) &&
+    !kept.applications.has(id) &&
+    !kept.dependencies.has(id);
+  /** Clears the selection a filter hides, saying so, and keeps the keyboard in the panel. */
+  const clearHidden = (): void => {
+    focusGraphAfter.current = document.activeElement?.closest('.graph-inspector') != null;
+    changeView((state) => select(state, undefined), false, true);
+  };
+  const filter = (next: FilterState): void => {
+    const onlyText =
+      JSON.stringify({ ...next, search: '' }) === JSON.stringify({ ...filters, search: '' });
+    const hides = hiddenBy(shownSet(graph, next, searchIndex), currentView.current.selectedId);
+    if (hides)
+      focusGraphAfter.current = document.activeElement?.closest('.graph-inspector') != null;
+    changeView(
+      (state) => {
+        const changed = withFilters(state, next);
+        return hides ? select(changed, undefined) : changed;
+      },
+      onlyText && !hides,
+      hides,
+    );
+  };
+  const reset = (): void => {
+    changeView(resetFilters);
+  };
+  /** The reset in the empty message goes away when used, so focus moves to the search. */
+  const resetFromMessage = (): void => {
+    reset();
+    document.querySelector<HTMLElement>('.filter-search')?.focus();
+  };
   const { selectedId } = graphView;
   const inspection = useMemo(
     () =>
@@ -191,23 +275,24 @@ export function App({ bridge }: { bridge: Bridge }) {
     returnFocus.current = undefined;
   }, [scan]);
   const finished = scan.status.state === 'complete' || scan.status.state === 'partial';
-  const ungrouped = useMemo(
-    () =>
-      organise({
-        applications,
-        dependencies,
-        attributions,
-        unassigned,
-        findings,
-        sourceFindings,
-      }).notYetOrganised.length > 0,
-    [applications, dependencies, attributions, unassigned, findings, sourceFindings],
-  );
+  const ungrouped = organised.notYetOrganised.length > 0;
   const panel = panelState(scan.status, {
     applications: graph.applications.length,
     dependencies: graph.dependencies.length,
     ungrouped,
   });
+
+  // New results can leave the selected node hidden by the filters as well.
+  const selectionHidden = hiddenBy(shown, graphView.selectedId);
+  useEffect(() => {
+    if (selectionHidden) clearHidden();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the selection becomes hidden
+  }, [selectionHidden]);
+  useLayoutEffect(() => {
+    if (!focusGraphAfter.current || graphView.selectedId !== undefined) return;
+    focusGraphAfter.current = false;
+    document.querySelector<HTMLElement>('.graph-canvas')?.focus({ preventScroll: true });
+  }, [graphView.selectedId]);
 
   // A finished scan forgets what was remembered about nodes it no longer has.
   useEffect(() => {
@@ -314,9 +399,20 @@ export function App({ bridge }: { bridge: Bridge }) {
           List
         </button>
       </div>
+      {(graph.applications.length > 0 || graph.dependencies.length > 0) && (
+        <FilterBar
+          filters={filters}
+          shown={shown}
+          note={cleared ? 'Selection cleared because of the filter.' : undefined}
+          onChange={filter}
+          onReset={reset}
+        />
+      )}
       {view === 'graph' ? (
         <GraphView
           graph={graph}
+          shown={shown}
+          onReset={resetFromMessage}
           inspection={inspection}
           panel={panel}
           status={scan.status}
@@ -336,6 +432,10 @@ export function App({ bridge }: { bridge: Bridge }) {
           diagnostics={scan.diagnostics}
           folderNames={scan.folderNames}
           onOpenSource={openSource}
+          filters={filters}
+          shown={shown}
+          searchIndex={searchIndex}
+          onReset={resetFromMessage}
         />
       )}
     </main>

@@ -63,7 +63,7 @@ const summary: ScanSummary = {
 };
 
 const line = (body: object, id = ID): string =>
-  `${JSON.stringify({ protocolVersion: '1.6', id, ...body })}\n`;
+  `${JSON.stringify({ protocolVersion: '1.7', id, ...body })}\n`;
 
 const batchLine = line({ batch: { findings: [finding], diagnostics: [] } });
 const progressLine = line({ progress });
@@ -131,7 +131,7 @@ describe('AnalyzerClient.scan', () => {
 
     const request = JSON.parse(h.children[0]?.written.join('') ?? '') as AnalyzerRequest;
     expect(request).toEqual({
-      protocolVersion: '1.6',
+      protocolVersion: '1.7',
       id: ID,
       method: 'scanWorkspace',
       params: { workspaceFolders: [{ path: FOLDER }] },

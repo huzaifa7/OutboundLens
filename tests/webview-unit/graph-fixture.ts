@@ -58,7 +58,7 @@ export function showGraph(saved?: GraphViewPayload) {
   const app = renderApp('graph');
   if (saved) {
     act(() => {
-      app.vscode.deliver({ protocolVersion: '1.6', type: 'host/graphView', payload: saved });
+      app.vscode.deliver({ protocolVersion: '1.7', type: 'host/graphView', payload: saved });
     });
   }
   app.status({ state: 'complete', summary });

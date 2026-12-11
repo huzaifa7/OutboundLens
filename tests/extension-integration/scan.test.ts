@@ -45,7 +45,7 @@ describe('workspace scan', () => {
     const results = api.scanResults();
     assert.ok(
       validateWebviewMessage({
-        protocolVersion: '1.6',
+        protocolVersion: '1.7',
         type: 'host/scanResults',
         payload: results,
       }),
@@ -77,7 +77,7 @@ describe('workspace scan', () => {
       ['declaration', reference.declaredAt],
     ] as const) {
       const outcome = api.injectRawWebviewMessage({
-        protocolVersion: '1.6',
+        protocolVersion: '1.7',
         type: 'webview/openSource',
         payload: { workspaceFolder: reference.workspaceFolder, findingId: reference.id, target },
       });

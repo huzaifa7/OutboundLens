@@ -115,13 +115,13 @@ export function renderApp(view: 'graph' | 'list' = 'list') {
   if (view === 'list') fireEvent.click(screen.getByRole('button', { name: 'List' }));
   const status = (payload: ScanStatusPayload): void => {
     act(() => {
-      vscode.deliver({ protocolVersion: '1.6', type: 'host/scanStatus', payload });
+      vscode.deliver({ protocolVersion: '1.7', type: 'host/scanStatus', payload });
     });
   };
   const results = (payload: Partial<ScanResultsPayload>): void => {
     act(() => {
       vscode.deliver({
-        protocolVersion: '1.6',
+        protocolVersion: '1.7',
         type: 'host/scanResults',
         payload: {
           reset: true,

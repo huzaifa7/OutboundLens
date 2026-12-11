@@ -1,6 +1,7 @@
 /**
  * Measures how quickly the graph appears and responds (Feature 5, SC-004 and SC-005; research R12),
- * and how quickly the inspector shows a dependency's evidence (Feature 6, SC-004 and SC-009).
+ * how quickly the inspector shows a dependency's evidence (Feature 6, SC-004 and SC-009), and how
+ * quickly a category change and a typed character change the graph (Feature 7, SC-004 and SC-005).
  *
  * Serves the built Webview under the extension's own content security policy, sends it generated scan
  * results, and drives an installed Chromium-based browser over its debugging protocol. Run by hand
@@ -268,7 +269,7 @@ function literal(value: unknown): string {
 /** Page code that hands the results to the Webview as the extension would. */
 function deliver(size: Size): string {
   const message = (type: string, payload: unknown): string =>
-    `window.postMessage(${literal({ protocolVersion: '1.6', type, payload })}, '*');`;
+    `window.postMessage(${literal({ protocolVersion: '1.7', type, payload })}, '*');`;
   return (
     message('host/scanResults', results(size)) +
     message('host/scanStatus', {
@@ -631,6 +632,50 @@ async function measureInspector(browser: Browser, url: string, size: Size): Prom
   console.log(`  content security policy violations: ${String(violations.length)}`);
 }
 
+/** From a category change, and from each typed character, to the graph having been drawn. */
+async function measureFilters(browser: Browser, url: string, size: Size): Promise<void> {
+  const nodes = size.applications + size.dependencies;
+  await browser.send('Page.navigate', { url });
+  await sleep(500);
+  await browser.run(`${deliver(size)} true`);
+  await sleep(2500);
+  const count = "document.querySelectorAll('.react-flow__node').length";
+  if ((await browser.run<number>(count)) !== nodes) throw new Error('The graph did not appear.');
+  await browser.run("document.querySelector('.filter-bar').scrollIntoView()");
+  await sleep(300);
+
+  const category: number[] = [];
+  for (let i = 0; i < REPEATS; i++) {
+    const toggle = (): Promise<void> =>
+      browser.run(`(() => {
+        [...document.querySelectorAll('.filter-categories input')][${String(i % 5)}].click();
+      })()`);
+    category.push(await timed(browser, toggle, count));
+    // Back to everything, so that each change is made from the same point.
+    await browser.run("[...document.querySelectorAll('.filter-reset')][0].click()");
+    await sleep(300);
+  }
+
+  const typed: number[] = [];
+  const text = 'billing-1';
+  await browser.run("document.querySelector('.filter-search').focus()");
+  for (const character of text) {
+    const start = performance.now();
+    await browser.send('Input.insertText', { text: character });
+    await browser.run(`${PAINTED}.then(() => true)`);
+    typed.push(performance.now() - start);
+  }
+  const left = await browser.run<number>(count);
+  if (left >= nodes) throw new Error('The search did not narrow the graph.');
+  await browser.run("[...document.querySelectorAll('.filter-reset')][0].click()");
+  const violations = await browser.run<string[]>('window.__violations');
+
+  console.log(`\nfilters, ${size.name} (${String(nodes)} nodes)`);
+  console.log(`  category      median ${ms(median(category))}, worst ${ms(worst(category))}`);
+  console.log(`  typed char    median ${ms(median(typed))}, worst ${ms(worst(typed))}`);
+  console.log(`  content security policy violations: ${String(violations.length)}`);
+}
+
 async function picture(browser: Browser, url: string, file: string): Promise<void> {
   await browser.send('Page.navigate', { url });
   await sleep(500);
@@ -679,6 +724,7 @@ async function main(): Promise<void> {
       }
       for (const size of SIZES) await measure(browser, url, size);
       for (const size of INSPECTED) await measureInspector(browser, url, size);
+      for (const size of SIZES) await measureFilters(browser, url, size);
     } finally {
       await browser.close();
     }

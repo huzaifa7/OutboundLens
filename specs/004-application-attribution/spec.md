@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Draft
+**Status**: Delivered 2026-12-11 (main at `f03cbed`; evidence in [`evidence/`](evidence/))
 
 **Input**: User description: "Feature 3 — Application dependency attribution" (OutboundLens Product Requirements, Notion: https://app.notion.com/p/Feature-3-Application-dependency-attribution-4308326088c281d6a3dbc4f43b2d435f)
 

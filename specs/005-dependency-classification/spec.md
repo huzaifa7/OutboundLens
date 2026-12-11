@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-11
 
-**Status**: Draft
+**Status**: Delivered 2026-12-11 (main at `a9f6570`; evidence in [`evidence/`](evidence/))
 
 **Input**: User description: "Feature 4 — Dependency classification, identity and grouping" (OutboundLens Product Requirements, Notion: https://app.notion.com/p/Feature-4-Dependency-classification-identity-and-grouping-4308326088c28173a1b6f8932c1cdcb2)
 

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:outboundlens:schema:unassigned:v1",
+  "title": "Unassigned",
+  "description": "Evidence of a dependency that no application can be shown to have.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dependencyId", "status", "reason", "findingIds"],
+  "properties": {
+    "dependencyId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["shared", "unattributed"]
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "no_owning_project",
+        "several_projects_in_folder",
+        "library_not_referenced",
+        "library_shared",
+        "library_configuration",
+        "project_needs_review",
+        "tooling_project",
+        "attribution_limit"
+      ]
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The project concerned, when there is one."
+    },
+    "findingIds": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{32}$"
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "shared"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "reason": {
+        "const": "library_shared"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "reason": {
+        "not": {
+          "const": "library_shared"
+        }
+      }
+    }
+  }
+}

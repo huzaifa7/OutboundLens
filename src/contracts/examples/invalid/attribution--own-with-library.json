@@ -1,0 +1,7 @@
+{
+  "applicationId": "a0000000000000000000000000000001",
+  "dependencyId": "d0000000000000000000000000000001",
+  "via": "own",
+  "findingIds": ["0123456789abcdef0123456789abcdef"],
+  "library": "Shop.Clients"
+}

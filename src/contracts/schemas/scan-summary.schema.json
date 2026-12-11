@@ -19,6 +19,11 @@
       "type": "string",
       "enum": ["complete", "partial"]
     },
+    "applicationCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Applications identified; only a workspace scan has it."
+    },
     "configFilesFound": {
       "type": "integer",
       "minimum": 0

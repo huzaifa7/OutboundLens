@@ -13,6 +13,7 @@ import {
   type ScanSummary,
 } from '@outboundlens/contracts';
 import type { Logger } from '../logging/logger.ts';
+import { AttributionReferences } from './attribution-references.ts';
 import type { ChildProcessLike, SpawnProcess } from './child-process.ts';
 import { analyzerDiagnostic, type AnalyzerDiagnosticCode } from './diagnostics.ts';
 import { NdjsonDecoder } from './ndjson.ts';
@@ -184,6 +185,7 @@ export class AnalyzerClient {
     let summary: ScanSummary | undefined;
     let findings = 0;
     let diagnostics = 0;
+    const references = new AttributionReferences();
     const exchange = await this.exchange(
       runtime.command,
       {
@@ -205,6 +207,7 @@ export class AnalyzerClient {
             if (message.id !== id) return malformed('id_mismatch');
             if (message.progress) handlers.progress(message.progress);
             if (message.batch) {
+              if (!references.accept(message.batch)) return malformed('unknown_reference');
               findings +=
                 message.batch.findings.length + (message.batch.sourceFindings?.length ?? 0);
               diagnostics += message.batch.diagnostics.length;
@@ -229,7 +232,8 @@ export class AnalyzerClient {
           }
           if (
             response.result.findingCount !== findings ||
-            response.result.diagnosticCount !== diagnostics
+            response.result.diagnosticCount !== diagnostics ||
+            (response.result.applicationCount ?? 0) !== references.applicationCount
           ) {
             return malformed('count_mismatch');
           }

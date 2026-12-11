@@ -53,6 +53,28 @@ public sealed class ResilienceTests : IDisposable
         Assert.Equal(2, (int)scan.Summary["filesFailed"]!);
     }
 
+    [Fact]
+    public void Hostile_project_files_are_each_reported_and_do_not_stop_the_scan()
+    {
+        const int Depth = 100_000;
+        Add("a-good/Good.csproj", """<Project Sdk="Microsoft.NET.Sdk.Web" />""");
+        Add("a-good/appsettings.json", Settings("first"));
+        Add("b-malformed/Malformed.csproj", "<Project><PropertyGroup>");
+        Add("c-large/Large.csproj", "<Project/>" + new string(' ', 5 * 1024 * 1024));
+        Add(
+            "d-deep/Deep.csproj",
+            "<Project>" + string.Concat(Enumerable.Repeat("<PropertyGroup>", Depth)) + string.Concat(Enumerable.Repeat("</PropertyGroup>", Depth)) + "</Project>");
+        Add("e-dtd/Dtd.csproj", "<!DOCTYPE p [<!ENTITY e SYSTEM \"file:///etc/passwd\">]><Project><PropertyGroup><A>&e;</A></PropertyGroup></Project>");
+
+        var scan = ScanRunner.Run([_root], method: ScanRunner.WorkspaceMethod);
+
+        Assert.Equal("Good", (string?)Assert.Single(scan.Applications)["name"]);
+        Assert.Equal(["unreadable", "unreadable", "unreadable", "unreadable"], scan.ReviewProjects.Select(p => (string?)p["reason"]));
+        Assert.Equal(4, scan.Diagnostics.Count(d => (string?)d["code"] == "scan.project_unreadable"));
+        Assert.Single(scan.Attributions);
+        Assert.Equal("partial", (string?)scan.Summary["state"]);
+    }
+
     /// <summary>An exclusive lock on Windows; no read permission elsewhere (which would not stop root).</summary>
     private static FileStream? MakeUnreadable(string path)
     {

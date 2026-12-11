@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Application attribution (Feature 3): reads project files as XML; never builds, evaluates or runs them. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>OutboundLens.Analyzer.Attribution</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OutboundLens.Analyzer.Core/OutboundLens.Analyzer.Core.csproj" />
+    <ProjectReference Include="../OutboundLens.Analyzer.Configuration/OutboundLens.Analyzer.Configuration.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="OutboundLens.Analyzer.UnitTests" />
+  </ItemGroup>
+</Project>

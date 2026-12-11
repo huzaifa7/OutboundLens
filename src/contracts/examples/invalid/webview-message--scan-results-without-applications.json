@@ -1,0 +1,102 @@
+{
+  "protocolVersion": "1.3",
+  "type": "host/scanResults",
+  "payload": {
+    "reset": true,
+    "findings": [
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "status": "confirmed",
+        "kind": "connection_string",
+        "label": "orders-db.invalid/Orders",
+        "maskedValue": "Server=orders-db.invalid;Database=Orders;Password=***",
+        "location": {
+          "filePath": "src/Api/appsettings.json",
+          "line": 4,
+          "column": 5
+        },
+        "workspaceFolder": 0,
+        "configKeyPath": "ConnectionStrings:OrdersDb",
+        "isLocal": false,
+        "isGitIgnored": false
+      }
+    ],
+    "sourceFindings": [
+      {
+        "id": "0123456789abcdef0123456789abcdef",
+        "groupKey": "fedcba9876543210fedcba9876543210",
+        "status": "confirmed",
+        "category": "http-api",
+        "literalType": "web_address",
+        "label": "orders.invalid",
+        "maskedValue": "https://orders.invalid/v1?key=***",
+        "patternId": "http.baseAddress",
+        "api": "HttpClient.BaseAddress",
+        "location": {
+          "filePath": "src/Api/OrdersClient.cs",
+          "line": 12,
+          "column": 30
+        },
+        "declaredAt": {
+          "filePath": "src/Api/Endpoints.cs",
+          "line": 5,
+          "column": 42
+        },
+        "workspaceFolder": 0,
+        "containingType": "OrdersClient",
+        "containingMember": ".ctor",
+        "isLocal": false,
+        "isGitIgnored": false
+      }
+    ],
+    "reviewProjects": [
+      {
+        "id": "b0000000000000000000000000000001",
+        "name": "Shop.Host",
+        "workspaceFolder": 0,
+        "projectPath": "src/Shop.Host/Shop.Host.csproj",
+        "reason": "conditional_output_type"
+      }
+    ],
+    "dependencies": [
+      {
+        "id": "d0000000000000000000000000000001",
+        "origin": "source",
+        "category": "http-api",
+        "unresolved": false
+      }
+    ],
+    "attributions": [
+      {
+        "applicationId": "a0000000000000000000000000000001",
+        "dependencyId": "d0000000000000000000000000000001",
+        "via": "own",
+        "findingIds": ["0123456789abcdef0123456789abcdef"]
+      }
+    ],
+    "unassigned": [
+      {
+        "dependencyId": "d0000000000000000000000000000001",
+        "status": "unattributed",
+        "reason": "tooling_project",
+        "project": "Shop.Bench",
+        "findingIds": ["0123456789abcdef0123456789abcdef"]
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "scan.file_malformed",
+        "severity": "warning",
+        "message": "The file is not valid JSON.",
+        "source": "analyzer",
+        "location": {
+          "filePath": "appsettings.Broken.json",
+          "line": 2,
+          "column": 1
+        },
+        "workspaceFolder": 1
+      }
+    ],
+    "folderNames": ["shop"]
+  }
+}

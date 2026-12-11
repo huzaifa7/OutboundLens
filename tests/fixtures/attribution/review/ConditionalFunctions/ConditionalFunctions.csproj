@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rule review.functions_setting. -->
+  <PropertyGroup>
+    <AzureFunctionsVersion Condition="'$(Configuration)' == 'Release'">v4</AzureFunctionsVersion>
+  </PropertyGroup>
+</Project>

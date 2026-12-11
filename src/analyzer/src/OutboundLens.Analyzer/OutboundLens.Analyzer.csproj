@@ -15,5 +15,6 @@
     <ProjectReference Include="../OutboundLens.Analyzer.Core/OutboundLens.Analyzer.Core.csproj" />
     <ProjectReference Include="../OutboundLens.Analyzer.Configuration/OutboundLens.Analyzer.Configuration.csproj" />
     <ProjectReference Include="../OutboundLens.Analyzer.Source/OutboundLens.Analyzer.Source.csproj" />
+    <ProjectReference Include="../OutboundLens.Analyzer.Attribution/OutboundLens.Analyzer.Attribution.csproj" />
   </ItemGroup>
 </Project>

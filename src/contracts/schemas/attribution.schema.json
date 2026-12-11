@@ -2,49 +2,52 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:outboundlens:schema:attribution:v1",
   "title": "Attribution",
-  "description": "The only edge: application → external dependency.",
+  "description": "The only edge: application \u2192 external dependency, as static evidence.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["dependencyId", "status", "confidence", "evidence"],
+  "required": ["applicationId", "dependencyId", "via", "findingIds"],
   "properties": {
     "applicationId": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 200
+      "pattern": "^[0-9a-f]{32}$"
     },
     "dependencyId": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 200
+      "pattern": "^[0-9a-f]{32}$"
     },
-    "status": {
+    "via": {
       "type": "string",
-      "enum": ["attributed", "shared", "unattributed", "ambiguous"]
+      "enum": ["own", "included", "library"]
     },
-    "confidence": {
-      "$ref": "urn:outboundlens:schema:confidence:v1"
+    "library": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The library project the evidence is in."
     },
-    "evidence": {
+    "findingIds": {
       "type": "array",
       "minItems": 1,
+      "maxItems": 100,
       "items": {
-        "$ref": "urn:outboundlens:schema:source-evidence:v1"
+        "type": "string",
+        "pattern": "^[0-9a-f]{32}$"
       }
     }
   },
   "if": {
     "properties": {
-      "status": {
-        "const": "attributed"
+      "via": {
+        "const": "library"
       }
     }
   },
   "then": {
-    "required": ["applicationId"]
+    "required": ["library"]
   },
   "else": {
     "not": {
-      "required": ["applicationId"]
+      "required": ["library"]
     }
   }
 }

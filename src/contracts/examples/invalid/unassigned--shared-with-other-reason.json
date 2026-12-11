@@ -1,0 +1,7 @@
+{
+  "dependencyId": "d0000000000000000000000000000001",
+  "status": "shared",
+  "reason": "tooling_project",
+  "project": "Shop.Clients",
+  "findingIds": ["0123456789abcdef0123456789abcdef"]
+}

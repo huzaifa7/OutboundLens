@@ -1,17 +1,8 @@
 {
-  "id": "app:orders-api",
-  "name": "Orders.Api",
-  "kind": "desktop",
-  "projectPath": "src/Orders.Api/Orders.Api.csproj",
-  "classification": "confirmed",
-  "evidence": [
-    {
-      "kind": "project",
-      "location": {
-        "filePath": "src/Orders.Api/Orders.Api.csproj",
-        "line": 1
-      },
-      "symbolOrPattern": "Microsoft.NET.Sdk.Web"
-    }
-  ]
+  "id": "a0000000000000000000000000000001",
+  "name": "Shop.Api",
+  "kind": "lambda",
+  "workspaceFolder": 0,
+  "projectPath": "src/Shop.Api/Shop.Api.csproj",
+  "rule": "app.web_sdk"
 }

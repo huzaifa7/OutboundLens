@@ -29,6 +29,18 @@ public sealed class WorkspaceWalkerTests : IDisposable
         Assert.Equal(variant, file.EnvironmentVariant);
     }
 
+    [Fact]
+    public void A_project_that_gets_its_test_packages_from_a_shared_file_is_skipped()
+    {
+        _tree.Add("tests/Directory.Build.props", """<Project><ItemGroup><PackageReference Include="xunit"/></ItemGroup></Project>""");
+        _tree.Add("tests/Shop.Checks/Shop.Checks.csproj", "<Project/>");
+        _tree.Add("tests/Shop.Checks/appsettings.json");
+        _tree.Add("src/Shop/Shop.csproj", "<Project/>");
+        _tree.Add("src/Shop/appsettings.json");
+
+        Assert.Equal(["src/Shop/appsettings.json"], Found().Where(f => f.EndsWith(".json", StringComparison.Ordinal)));
+    }
+
     [Theory]
     [InlineData("settings.json")]
     [InlineData("appsettings.json.bak")]

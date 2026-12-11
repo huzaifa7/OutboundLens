@@ -1,88 +1,29 @@
-import { useId } from 'react';
-import type { ConfigurationFinding, Diagnostic, SourceFinding } from '@outboundlens/contracts';
-import { SourceReferences, type OpenSource } from './SourceReferences.tsx';
-import { STATUS_TEXT } from './text.ts';
+import { useId, useMemo } from 'react';
+import type { Diagnostic, ReviewProject } from '@outboundlens/contracts';
+import { ApplicationsView, ReviewProjects } from './ApplicationsView.tsx';
+import { DependencyList, type OpenSource } from './DependencyEntry.tsx';
+import { organise, type DependencyItem, type Results } from './organise.ts';
 
-const KIND_TEXT: Record<ConfigurationFinding['kind'], string> = {
-  web_address: 'Web address',
-  connection_string: 'Connection string',
-  service_uri: 'Service address',
-  host_port: 'Host',
-  broker_address: 'Message broker',
-  storage_endpoint: 'Storage',
-  unknown: 'Unknown',
-};
-
-type Reference = NonNullable<ConfigurationFinding['references']>[number];
-
-const REFERENCE_TEXT: Record<Reference['type'], string> = {
-  environment_variable: 'environment variable',
-  placeholder: 'placeholder',
-  secret_store: 'secret store',
-};
-
-/** "environment variable API_URL", or only the type when the analyzer withheld the name. */
-function referenceText({ type, name }: Reference): string {
-  return name === undefined ? REFERENCE_TEXT[type] : `${REFERENCE_TEXT[type]} ${name}`;
-}
-
-function Finding({
-  finding,
-  folderName,
-}: {
-  finding: ConfigurationFinding;
-  folderName: string | undefined;
-}) {
-  const { filePath, line } = finding.location;
-  return (
-    <li className="finding">
-      <div className="finding-heading">
-        <span className="finding-label">{finding.label}</span>
-        <span className="tag">{KIND_TEXT[finding.kind]}</span>
-        <span className="tag">{STATUS_TEXT[finding.status]}</span>
-        {finding.isLocal && <span className="tag">Local</span>}
-        {finding.isGitIgnored && <span className="tag">Git-ignored</span>}
-        {finding.environmentVariant && <span className="tag">{finding.environmentVariant}</span>}
-      </div>
-      <code className="finding-value">{finding.maskedValue}</code>
-      {finding.references && (
-        <div className="finding-source">
-          Refers to: {finding.references.map(referenceText).join(', ')}
-        </div>
-      )}
-      <div className="finding-source">
-        {folderName !== undefined && <span>{folderName} › </span>}
-        <span>{line === undefined ? filePath : `${filePath}:${String(line)}`}</span>
-        <span> · {finding.configKeyPath}</span>
-      </div>
-    </li>
-  );
-}
-
+/** A list of dependencies that no application has; not shown when empty. */
 function Section({
   title,
-  findings,
+  items,
   folderNames,
+  onOpen,
 }: {
   title: string;
-  findings: ConfigurationFinding[];
+  items: DependencyItem[];
   folderNames: string[];
+  onOpen: OpenSource;
 }) {
   const headingId = useId();
+  if (items.length === 0) return null;
   return (
     <section aria-labelledby={headingId}>
       <h2 id={headingId}>
-        {title} ({findings.length})
+        {title} ({items.length})
       </h2>
-      <ul className="findings">
-        {findings.map((finding) => (
-          <Finding
-            key={`${String(finding.workspaceFolder)}:${finding.id}`}
-            finding={finding}
-            folderName={folderNames.length > 1 ? folderNames[finding.workspaceFolder] : undefined}
-          />
-        ))}
-      </ul>
+      <DependencyList items={items} folderNames={folderNames} onOpen={onOpen} />
     </section>
   );
 }
@@ -152,37 +93,52 @@ function Problems({
 }
 
 /**
- * The results of a scan (contracts/webview-scan-messages.md, Results view). Everything from the
- * repository is rendered as React text nodes.
+ * The results of a scan (contracts/webview-application-view.md). Everything from the repository is
+ * rendered as React text nodes.
  */
 export function ResultsList({
-  findings,
-  sourceFindings,
+  finished,
+  results,
+  reviewProjects,
   diagnostics,
   folderNames,
   onOpenSource,
 }: {
-  findings: ConfigurationFinding[];
-  sourceFindings: SourceFinding[];
+  /** A scan has run to its end, so finding no application is worth saying. */
+  finished: boolean;
+  results: Results;
+  reviewProjects: ReviewProject[];
   diagnostics: Diagnostic[];
   folderNames: string[];
   onOpenSource: OpenSource;
 }) {
-  if (findings.length === 0 && sourceFindings.length === 0 && diagnostics.length === 0) return null;
+  const { applications, dependencies, attributions, unassigned, findings, sourceFindings } =
+    results;
+  const organised = useMemo(
+    () =>
+      organise({
+        applications,
+        dependencies,
+        attributions,
+        unassigned,
+        findings,
+        sourceFindings,
+      }),
+    [applications, dependencies, attributions, unassigned, findings, sourceFindings],
+  );
+  const found =
+    findings.length + sourceFindings.length + reviewProjects.length + diagnostics.length > 0;
+  const showApplications = finished || applications.length > 0;
+  if (!found && !showApplications) return null;
+  const shared = { folderNames, onOpen: onOpenSource };
   return (
     <>
-      <Section
-        title="Dependencies"
-        findings={findings.filter((f) => f.status !== 'unresolved')}
-        folderNames={folderNames}
-      />
-      <Section
-        title="Unresolved"
-        findings={findings.filter((f) => f.status === 'unresolved')}
-        folderNames={folderNames}
-      />
-      <SourceReferences findings={sourceFindings} folderNames={folderNames} onOpen={onOpenSource} />
-      <Problems diagnostics={diagnostics} folderNames={folderNames} />
+      {showApplications && <ApplicationsView applications={organised.applications} {...shared} />}
+      <Section title="Shared" items={organised.shared} {...shared} />
+      <Section title="Unattributed" items={organised.unattributed} {...shared} />
+      <ReviewProjects projects={reviewProjects} folderNames={folderNames} />
+      <Section title="Not yet organised" items={organised.notYetOrganised} {...shared} />
+      {found && <Problems diagnostics={diagnostics} folderNames={folderNames} />}
     </>
   );
 }

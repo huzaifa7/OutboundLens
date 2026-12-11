@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -15,7 +16,8 @@ public sealed partial class RequestDispatcher(
     Func<HealthResult> health,
     Action<Exception>? onUnhandled = null,
     IConfigurationScanner? scanner = null,
-    ISourceScanner? sourceScanner = null)
+    ISourceScanner? sourceScanner = null,
+    IAttributor? attributor = null)
 {
     /// <summary>The longest accepted request line, in UTF-8 bytes, excluding the line terminator.</summary>
     public const int MaxLineBytes = 1024 * 1024;
@@ -116,12 +118,12 @@ public sealed partial class RequestDispatcher(
 
         if (scanner is not null && string.Equals(request.Method, ScanConfigurationMethod, StringComparison.Ordinal))
         {
-            return Scan(scanner, source: null, request.Params, id, notify);
+            return Scan(scanner, source: null, attributor: null, request.Params, id, notify);
         }
 
         if (scanner is not null && sourceScanner is not null && string.Equals(request.Method, ScanWorkspaceMethod, StringComparison.Ordinal))
         {
-            return Scan(scanner, sourceScanner, request.Params, id, notify);
+            return Scan(scanner, sourceScanner, attributor, request.Params, id, notify);
         }
 
         if (!string.Equals(request.Method, HealthMethod, StringComparison.Ordinal))
@@ -137,10 +139,14 @@ public sealed partial class RequestDispatcher(
         return AnalyzerResponse.Success(id, health());
     }
 
-    /// <summary>Scans for configuration and then, if <paramref name="source"/> is given, source code, in one stream.</summary>
+    /// <summary>
+    /// Scans for configuration and then, if <paramref name="source"/> is given, source code, in one stream;
+    /// then, if <paramref name="attributor"/> is given, attributes what was found.
+    /// </summary>
     private static AnalyzerResponse Scan(
         IConfigurationScanner configuration,
         ISourceScanner? source,
+        IAttributor? attributor,
         JsonElement @params,
         string id,
         Action<AnalyzerNotification> notify)
@@ -158,6 +164,20 @@ public sealed partial class RequestDispatcher(
             sink.BeginNextScan(summary.FilesAnalysed);
             var budget = Math.Max(0, ScanLimits.MaxFindings - sink.FindingCount);
             summary = Merge(summary, source.Scan(folders, sink, budget, CancellationToken.None));
+        }
+
+        if (attributor is not null)
+        {
+            // Everything found so far is sent before anything that refers to it.
+            sink.Flush();
+            var started = Stopwatch.GetTimestamp();
+            var complete = attributor.Attribute(folders, sink.Findings, sink, CancellationToken.None);
+            summary = summary with
+            {
+                State = complete ? summary.State : "partial",
+                ApplicationCount = sink.ApplicationCount,
+                DurationMs = summary.DurationMs + (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds,
+            };
         }
 
         sink.Flush();

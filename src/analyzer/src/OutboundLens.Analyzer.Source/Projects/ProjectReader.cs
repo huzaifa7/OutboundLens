@@ -1,4 +1,3 @@
-using System.Xml;
 using System.Xml.Linq;
 using OutboundLens.Analyzer.Configuration.Files;
 
@@ -10,8 +9,6 @@ namespace OutboundLens.Analyzer.Source.Projects;
 /// </summary>
 internal static class ProjectReader
 {
-    private const long MaxFileBytes = 5 * 1024 * 1024;
-
     private const string DirectoryProps = "Directory.Build.props";
 
     private static readonly string[] _baseUsings =
@@ -57,7 +54,7 @@ internal static class ProjectReader
         }
 
         projects.Sort(StringComparer.Ordinal);
-        var isTest = projects.ToDictionary(p => p, p => TestProjectDetector.IsTestProject(new FileInfo(Full(root, p))), StringComparer.Ordinal);
+        var isTest = projects.ToDictionary(p => p, p => TestProjectDetector.IsTestProject(new FileInfo(Full(root, p)), root), StringComparer.Ordinal);
 
         // With several projects in one folder, the first that is not a test project owns the files.
         var owners = projects
@@ -76,8 +73,8 @@ internal static class ProjectReader
         foreach (var project in projects)
         {
             var propsPath = Nearest(props, Folder(project));
-            var inherited = propsPath is null ? null : Load(root, propsPath);
-            models.Add(Model(project, owned[project], Load(root, project), inherited, sources, projects) with
+            var inherited = propsPath is null ? null : ProjectXml.Load(Full(root, propsPath));
+            models.Add(Model(project, owned[project], ProjectXml.Load(Full(root, project)), inherited, sources, projects) with
             {
                 IsTest = isTest[project],
             });
@@ -167,65 +164,8 @@ internal static class ProjectReader
     private static IEnumerable<string> Includes(XElement project, string itemName, string folder) =>
         Items(project, itemName)
             .SelectMany(item => (item.Attribute("Include")?.Value ?? string.Empty).Split(';'))
-            .Select(include => Resolve(folder, include.Trim()))
+            .Select(include => ProjectXml.Resolve(folder, include.Trim()))
             .OfType<string>();
-
-    /// <summary>A literal relative path from <paramref name="folder"/>, or null if it is anything else.</summary>
-    private static string? Resolve(string folder, string include)
-    {
-        var path = include.Replace('\\', '/');
-        if (path.Length == 0
-            || path[0] == '/'
-            || path.Contains(':', StringComparison.Ordinal)
-            || path.AsSpan().IndexOfAny("*?%") >= 0
-            || path.Contains("$(", StringComparison.Ordinal)
-            || path.Contains("@(", StringComparison.Ordinal))
-        {
-            return null;
-        }
-
-        var segments = new List<string>(folder.Length == 0 ? [] : folder.Split('/'));
-        foreach (var segment in path.Split('/'))
-        {
-            if (segment == "..")
-            {
-                if (segments.Count == 0)
-                {
-                    return null;
-                }
-
-                segments.RemoveAt(segments.Count - 1);
-            }
-            else if (segment is not ("" or "."))
-            {
-                segments.Add(segment);
-            }
-        }
-
-        return segments.Count == 0 ? null : string.Join('/', segments);
-    }
-
-    /// <summary>The root element, or null if the file cannot be read as XML without a DTD.</summary>
-    private static XElement? Load(string root, string path)
-    {
-        try
-        {
-            var file = new FileInfo(Full(root, path));
-            if (file.Length > MaxFileBytes)
-            {
-                return null;
-            }
-
-            var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
-            using var stream = file.OpenRead();
-            using var reader = XmlReader.Create(stream, settings);
-            return XDocument.Load(reader).Root;
-        }
-        catch (Exception ex) when (ex is XmlException or IOException or UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
 
     /// <summary>The value registered for <paramref name="folder"/> or its closest ancestor.</summary>
     private static string? Nearest(Dictionary<string, string> byFolder, string folder)

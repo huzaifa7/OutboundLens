@@ -15,6 +15,13 @@
           "Microsoft.CodeAnalysis.Analyzers": "5.9.0"
         }
       },
+      "outboundlens.analyzer.attribution": {
+        "type": "Project",
+        "dependencies": {
+          "OutboundLens.Analyzer.Configuration": "[1.0.0, )",
+          "OutboundLens.Analyzer.Core": "[1.0.0, )"
+        }
+      },
       "outboundlens.analyzer.configuration": {
         "type": "Project",
         "dependencies": {

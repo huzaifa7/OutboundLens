@@ -22,6 +22,19 @@
       "outFiles": ["${workspaceFolder}/src/extension/dist/**/*.js"],
       "sourceMaps": true,
       "preLaunchTask": "npm: build"
+    },
+    {
+      "name": "Run OutboundLens (no other extensions, attribution fixture)",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "${workspaceFolder}/tests/fixtures/attribution",
+        "--extensionDevelopmentPath=${workspaceFolder}/src/extension",
+        "--disable-extensions"
+      ],
+      "outFiles": ["${workspaceFolder}/src/extension/dist/**/*.js"],
+      "sourceMaps": true,
+      "preLaunchTask": "npm: build"
     }
   ]
 }

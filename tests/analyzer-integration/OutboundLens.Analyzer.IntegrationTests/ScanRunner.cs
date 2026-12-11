@@ -21,6 +21,16 @@ internal static class ScanRunner
 
         public IReadOnlyList<JsonObject> Diagnostics => BatchItems("diagnostics");
 
+        public IReadOnlyList<JsonObject> Applications => BatchItems("applications");
+
+        public IReadOnlyList<JsonObject> ReviewProjects => BatchItems("reviewProjects");
+
+        public IReadOnlyList<JsonObject> Dependencies => BatchItems("dependencies");
+
+        public IReadOnlyList<JsonObject> Attributions => BatchItems("attributions");
+
+        public IReadOnlyList<JsonObject> Unassigned => BatchItems("unassigned");
+
         public JsonObject Summary => Parse(Lines[^1])["result"]!.AsObject();
 
         private List<JsonObject> BatchItems(string name) =>
@@ -34,6 +44,8 @@ internal static class ScanRunner
     public const string WorkspaceMethod = "scanWorkspace";
 
     public static string FixtureRoot => Path.Combine(RepoPaths.Root, "tests", "fixtures", "config-discovery");
+
+    public static string AttributionFixtureRoot => Path.Combine(RepoPaths.Root, "tests", "fixtures", "attribution");
 
     public static string SourceFixtureRoot => Path.Combine(RepoPaths.Root, "tests", "fixtures", "source-discovery");
 
@@ -62,7 +74,7 @@ internal static class ScanRunner
         var process = Process.Start(start) ?? throw new InvalidOperationException("dotnet did not start");
         var request = JsonSerializer.Serialize(new
         {
-            protocolVersion = "1.2",
+            protocolVersion = "1.3",
             id = Id,
             method,
             @params = new { workspaceFolders = folders.Select(path => new { path }) },

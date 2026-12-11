@@ -1,10 +1,16 @@
 import type {
+  Application,
+  Attribution,
   ConfigurationFinding,
   Diagnostic,
+  ExternalDependency,
+  ReviewProject,
+  ScanBatch,
   ScanProgress,
   ScanResultsPayload,
   ScanStatusPayload,
   SourceFinding,
+  Unassigned,
 } from '@outboundlens/contracts';
 import type { ScanHandlers, ScanOutcome } from '../analyzer/analyzer-client.ts';
 import { analyzerDiagnostic } from '../analyzer/diagnostics.ts';
@@ -42,6 +48,23 @@ export interface ScanListener {
   results(payload: ScanResultsPayload): void;
 }
 
+/** What attribution says about the findings. */
+interface AttributionRecords {
+  applications: Application[];
+  reviewProjects: ReviewProject[];
+  dependencies: ExternalDependency[];
+  attributions: Attribution[];
+  unassigned: Unassigned[];
+}
+
+const noAttribution = (): AttributionRecords => ({
+  applications: [],
+  reviewProjects: [],
+  dependencies: [],
+  attributions: [],
+  unassigned: [],
+});
+
 /**
  * Owns the scan state (data-model.md ScanState) and the last result. Both are held in memory only:
  * nothing about a scan is written to editor or Webview storage (FR-016).
@@ -52,6 +75,7 @@ export class ScanController {
   private current: ScanStatusPayload = { state: 'idle' };
   private findings: ConfigurationFinding[] = [];
   private sourceFindings: SourceFinding[] = [];
+  private attribution = noAttribution();
   private diagnostics: Diagnostic[] = [];
   private folderNames: string[] = [];
   /** Where each scanned folder is, to open a file a result points at. Never leaves the host. */
@@ -72,6 +96,11 @@ export class ScanController {
       reset: true,
       findings: [...this.findings],
       sourceFindings: [...this.sourceFindings],
+      applications: [...this.attribution.applications],
+      reviewProjects: [...this.attribution.reviewProjects],
+      dependencies: [...this.attribution.dependencies],
+      attributions: [...this.attribution.attributions],
+      unassigned: [...this.attribution.unassigned],
       diagnostics: [...this.diagnostics],
       folderNames: [...this.folderNames],
     };
@@ -105,6 +134,7 @@ export class ScanController {
     const folders = this.deps.workspaceFolders().slice(0, MAX_FOLDERS);
     this.findings = [];
     this.sourceFindings = [];
+    this.attribution = noAttribution();
     this.diagnostics = [];
     this.folderNames = folders.map((f) => f.name);
     this.folderPaths = folders.map((f) => f.path);
@@ -140,17 +170,8 @@ export class ScanController {
             notification?.report(progress);
             this.publishStatus({ state: 'running', progress });
           },
-          batch: ({ findings, sourceFindings = [], diagnostics }) => {
-            this.findings.push(...findings);
-            this.sourceFindings.push(...sourceFindings);
-            this.diagnostics.push(...diagnostics);
-            this.publishResults({
-              reset: false,
-              findings,
-              sourceFindings,
-              diagnostics,
-              folderNames: [...this.folderNames],
-            });
+          batch: (batch) => {
+            this.hold(batch);
           },
         },
         signal,
@@ -176,6 +197,34 @@ export class ScanController {
         this.deps.onDiagnostic?.(outcome.diagnostic);
         break;
     }
+  }
+
+  /** Keeps what a batch brings and passes it on. */
+  private hold(batch: ScanBatch): void {
+    const { findings, sourceFindings = [], diagnostics } = batch;
+    const added: AttributionRecords = {
+      applications: batch.applications ?? [],
+      reviewProjects: batch.reviewProjects ?? [],
+      dependencies: batch.dependencies ?? [],
+      attributions: batch.attributions ?? [],
+      unassigned: batch.unassigned ?? [],
+    };
+    this.findings.push(...findings);
+    this.sourceFindings.push(...sourceFindings);
+    this.attribution.applications.push(...added.applications);
+    this.attribution.reviewProjects.push(...added.reviewProjects);
+    this.attribution.dependencies.push(...added.dependencies);
+    this.attribution.attributions.push(...added.attributions);
+    this.attribution.unassigned.push(...added.unassigned);
+    this.diagnostics.push(...diagnostics);
+    this.publishResults({
+      reset: false,
+      findings,
+      sourceFindings,
+      ...added,
+      diagnostics,
+      folderNames: [...this.folderNames],
+    });
   }
 
   private publishStatus(payload: ScanStatusPayload): void {

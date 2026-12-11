@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rule review.tool_setting. -->
+  <PropertyGroup>
+    <PackAsTool Condition="'$(Configuration)' == 'Release'">true</PackAsTool>
+  </PropertyGroup>
+</Project>

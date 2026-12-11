@@ -13,6 +13,7 @@
     <ProjectReference Include="../../../src/analyzer/src/OutboundLens.Analyzer.Core/OutboundLens.Analyzer.Core.csproj" />
     <ProjectReference Include="../../../src/analyzer/src/OutboundLens.Analyzer.Configuration/OutboundLens.Analyzer.Configuration.csproj" />
     <ProjectReference Include="../../../src/analyzer/src/OutboundLens.Analyzer.Source/OutboundLens.Analyzer.Source.csproj" />
+    <ProjectReference Include="../../../src/analyzer/src/OutboundLens.Analyzer.Attribution/OutboundLens.Analyzer.Attribution.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../analyzer-shared/*.cs" Link="Shared/%(Filename)%(Extension)" />

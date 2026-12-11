@@ -6,7 +6,7 @@ A result is a reference found in source code. It does not show that the code run
 
 ## Reading the results
 
-References to the same destination are shown once, under **Source references**, with every place that makes them. Open an entry and select a place to go to that line. If the address is written somewhere else, such as in a constant, **Declared at** takes you there.
+Results are shown [under the application they belong to](application-attribution.md). References to the same destination are shown once for each application, with every place that makes them. Open an entry and select a place to go to that line. If the address is written somewhere else, such as in a constant, **Declared at** takes you there.
 
 | Status     | Meaning                                                                                      |
 | ---------- | -------------------------------------------------------------------------------------------- |
@@ -74,7 +74,7 @@ Addresses are masked inside the analyzer, by the same rules as [configuration va
 - A wrapper or factory of your own around a client is not recognised. An address given to it is found only if it has a name such as `…Url` or `…Endpoint`.
 - Values are not followed through methods, parameters, or fields assigned while the program runs.
 - Code inside `#if` blocks for a symbol is skipped, since no symbols are defined. The `#else` branch is read.
-- Project files are read, not evaluated: conditions, property expansion and wildcards are ignored.
+- Project files are read, not evaluated: conditions and property expansion are ignored, and so are wildcards when deciding which code to read.
 - Destinations that differ only in a masked part, such as two webhook tokens on one host, are shown as one entry.
 - A test helper that is outside test projects and test folders, and declares no tests, is read as production code.
 - Code written specifically to exhaust the C# parser, for example by hiding brackets from the nesting check, can make a scan fail.

@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/webview/src/App.tsx';
 import { createBridge } from '../../src/webview/src/bridge.ts';
+import { NOT_SCANNED, withResults } from '../../src/webview/src/results/scan-state.ts';
+import { attributionRecords } from './attribution-records.ts';
 import { FakeVsCode } from './fake-vscode.ts';
 
 const ID = '6f1c2b4e-8a1d-4a53-9a0e-2d6f0e7b9c11';
@@ -19,10 +21,35 @@ describe('App', () => {
     vi.restoreAllMocks();
   });
 
+  it('holds attribution records, appending them until a reset replaces them', () => {
+    const records = attributionRecords('0'.repeat(32));
+    const payload = {
+      reset: false,
+      findings: [],
+      sourceFindings: [],
+      applications: [records.application],
+      reviewProjects: [records.reviewProject],
+      dependencies: [records.dependency],
+      attributions: [records.attribution],
+      unassigned: [records.unassigned],
+      diagnostics: [],
+      folderNames: ['shop'],
+    };
+
+    const twice = withResults(withResults(NOT_SCANNED, payload), payload);
+
+    expect(twice.applications).toHaveLength(2);
+    expect(twice.reviewProjects).toHaveLength(2);
+    expect(twice.dependencies).toHaveLength(2);
+    expect(twice.attributions).toHaveLength(2);
+    expect(twice.unassigned).toHaveLength(2);
+    expect(withResults(twice, { ...payload, reset: true }).applications).toHaveLength(1);
+  });
+
   it('sends webview/ready once on mount', () => {
     const vscode = renderApp();
     expect(vscode.ofType('webview/ready')).toEqual([
-      { protocolVersion: '1.2', type: 'webview/ready', payload: {} },
+      { protocolVersion: '1.3', type: 'webview/ready', payload: {} },
     ]);
   });
 
@@ -38,7 +65,7 @@ describe('App', () => {
     });
     expect(vscode.ofType('webview/pong')).toEqual([
       {
-        protocolVersion: '1.2',
+        protocolVersion: '1.3',
         type: 'webview/pong',
         requestId: ID,
         payload: { nonce: 'abcdefghijklmnop' },
@@ -74,7 +101,7 @@ describe('App', () => {
 
     const [request] = vscode.ofType('webview/requestAnalyzerHealth');
     expect(request).toMatchObject({
-      protocolVersion: '1.2',
+      protocolVersion: '1.3',
       type: 'webview/requestAnalyzerHealth',
       payload: {},
     });

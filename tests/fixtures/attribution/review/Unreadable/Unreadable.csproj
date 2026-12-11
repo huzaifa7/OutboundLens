@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rule review.unreadable: never closed. -->
+  <PropertyGroup>

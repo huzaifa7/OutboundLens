@@ -8,6 +8,7 @@ import { asRecord, readYaml, root } from './lib/workflows.ts';
 const CANARY = 'OUTBOUNDLENS_CANARY_SECRET_9f3c';
 const fixturesDir = join(root, 'tests', 'fixtures');
 const EXPECTED_FIXTURES = [
+  'attribution',
   'basic-webapi',
   'config-discovery',
   'source-discovery',

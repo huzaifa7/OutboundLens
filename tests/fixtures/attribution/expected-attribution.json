@@ -1,0 +1,284 @@
+{
+  "applications": [
+    {
+      "name": "Shop.Sample",
+      "projectPath": "samples/Shop.Sample/Shop.Sample.csproj",
+      "kind": "console",
+      "rule": "app.exe"
+    },
+    {
+      "name": "Shop.Admin",
+      "projectPath": "src/Shop.Admin/Shop.Admin.csproj",
+      "kind": "desktop",
+      "rule": "app.windowed"
+    },
+    {
+      "name": "Shop.Api",
+      "projectPath": "src/Shop.Api/Shop.Api.csproj",
+      "kind": "web",
+      "rule": "app.web_sdk"
+    },
+    {
+      "name": "Shop.Cli",
+      "projectPath": "src/Shop.Cli/Shop.Cli.csproj",
+      "kind": "console",
+      "rule": "app.exe"
+    },
+    {
+      "name": "Shop.Functions",
+      "projectPath": "src/Shop.Functions/Shop.Functions.csproj",
+      "kind": "azure-functions",
+      "rule": "app.functions"
+    },
+    {
+      "name": "Shop.Kiosk",
+      "projectPath": "src/Shop.Kiosk/Shop.Kiosk.csproj",
+      "kind": "desktop",
+      "rule": "app.desktop_ui"
+    },
+    {
+      "name": "Shop.Worker",
+      "projectPath": "src/Shop.Worker/Shop.Worker.csproj",
+      "kind": "worker",
+      "rule": "app.worker_sdk"
+    }
+  ],
+  "relationships": [
+    {
+      "application": "Shop.Api",
+      "via": "own",
+      "file": "src/Shop.Api/appsettings.json",
+      "value": "https://payments.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "application": "Shop.Api",
+      "via": "own",
+      "file": "src/Shop.Api/appsettings.json",
+      "value": "ORDERS_URL",
+      "findingStatus": "unresolved"
+    },
+    {
+      "application": "Shop.Api",
+      "via": "own",
+      "file": "src/Shop.Api/PaymentsClient.cs",
+      "value": "https://payments.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "application": "Shop.Api",
+      "via": "own",
+      "file": "src/Shop.Api/PaymentsClient.cs",
+      "value": "NOTIFY_URL",
+      "findingStatus": "unresolved"
+    },
+    {
+      "application": "Shop.Worker",
+      "via": "own",
+      "file": "src/Shop.Worker/appsettings.json",
+      "value": "https://payments.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "application": "Shop.Worker",
+      "via": "own",
+      "file": "src/Shop.Worker/appsettings.json",
+      "value": "ORDERS_URL",
+      "findingStatus": "unresolved"
+    },
+    {
+      "application": "Shop.Worker",
+      "via": "own",
+      "file": "src/Shop.Worker/PaymentsJob.cs",
+      "value": "https://payments.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "application": "Shop.Worker",
+      "via": "own",
+      "file": "src/Shop.Worker/PaymentsJob.cs",
+      "value": "NOTIFY_URL",
+      "findingStatus": "unresolved"
+    },
+    {
+      "application": "Shop.Cli",
+      "via": "included",
+      "file": "shared/Linked/AuditClient.cs",
+      "value": "https://audit.invalid/events",
+      "findingStatus": "confirmed"
+    },
+    {
+      "application": "Shop.Admin",
+      "via": "included",
+      "file": "shared/Wildcard/MetricsClient.cs",
+      "value": "https://metrics.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "application": "Shop.Api",
+      "via": "library",
+      "library": "Shop.Billing",
+      "file": "libs/Shop.Billing/BillingClient.cs",
+      "value": "https://billing.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "application": "Shop.Api",
+      "via": "library",
+      "library": "Shop.Transport",
+      "file": "libs/Shop.Transport/TransportClient.cs",
+      "value": "https://transport.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "application": "Shop.Worker",
+      "via": "library",
+      "library": "Shop.Billing",
+      "file": "libs/Shop.Billing/BillingClient.cs",
+      "value": "https://billing.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "application": "Shop.Worker",
+      "via": "library",
+      "library": "Shop.Transport",
+      "file": "libs/Shop.Transport/TransportClient.cs",
+      "value": "https://transport.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "application": "Shop.Cli",
+      "via": "included",
+      "file": "libs/Shop.Billing/appsettings.json",
+      "value": "https://billing-settings.invalid/",
+      "findingStatus": "confirmed"
+    }
+  ],
+  "unassigned": [
+    {
+      "status": "unattributed",
+      "reason": "no_owning_project",
+      "file": "shared/Wildcard/Skipped.cs",
+      "value": "https://skipped.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "status": "unattributed",
+      "reason": "library_configuration",
+      "project": "Shop.Transport",
+      "file": "libs/Shop.Transport/appsettings.json",
+      "value": "https://transport-settings.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "status": "unattributed",
+      "reason": "library_not_referenced",
+      "project": "Shop.Orphan",
+      "file": "libs/Shop.Orphan/OrphanClient.cs",
+      "value": "https://orphan.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "status": "unattributed",
+      "reason": "library_not_referenced",
+      "project": "Shop.TestOnly",
+      "file": "libs/Shop.TestOnly/TestOnlyClient.cs",
+      "value": "https://test-only.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "status": "shared",
+      "reason": "library_shared",
+      "project": "Shop.Common",
+      "file": "libs/Shop.Common/CommonClient.cs",
+      "value": "https://common.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "status": "unattributed",
+      "reason": "several_projects_in_folder",
+      "file": "review/Pair/PairClient.cs",
+      "value": "https://pair.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "status": "unattributed",
+      "reason": "project_needs_review",
+      "project": "ConditionalOutput",
+      "file": "review/ConditionalOutput/UnsureClient.cs",
+      "value": "https://unsure.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "status": "unattributed",
+      "reason": "tooling_project",
+      "project": "Shop.Migrator",
+      "file": "tools/Shop.Migrator/MigratorClient.cs",
+      "value": "https://migrator.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "status": "unattributed",
+      "reason": "no_owning_project",
+      "file": "loose/LooseClient.cs",
+      "value": "https://loose.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "status": "unattributed",
+      "reason": "no_owning_project",
+      "file": "appsettings.json",
+      "value": "https://root.invalid/",
+      "findingStatus": "confirmed"
+    },
+    {
+      "status": "unattributed",
+      "reason": "no_owning_project",
+      "file": "src/Shop.Admin/FSharp/ScriptsClient.cs",
+      "value": "https://scripts.invalid/",
+      "findingStatus": "confirmed"
+    }
+  ],
+  "reviewProjects": [
+    {
+      "name": "ConditionalFunctions",
+      "projectPath": "review/ConditionalFunctions/ConditionalFunctions.csproj",
+      "reason": "conditional_functions_setting"
+    },
+    {
+      "name": "ConditionalOutput",
+      "projectPath": "review/ConditionalOutput/ConditionalOutput.csproj",
+      "reason": "conditional_output_type"
+    },
+    {
+      "name": "ConditionalTool",
+      "projectPath": "review/ConditionalTool/ConditionalTool.csproj",
+      "reason": "conditional_tool_setting"
+    },
+    {
+      "name": "LegacyWeb",
+      "projectPath": "review/LegacyWeb/LegacyWeb.csproj",
+      "reason": "legacy_web_project"
+    },
+    {
+      "name": "OutputNotRead",
+      "projectPath": "review/OutputNotRead/OutputNotRead.csproj",
+      "reason": "output_type_not_read"
+    },
+    {
+      "name": "SdkConflict",
+      "projectPath": "review/SdkConflict/SdkConflict.csproj",
+      "reason": "sdk_conflicts_with_output"
+    },
+    {
+      "name": "UnknownType",
+      "projectPath": "review/UnknownType/UnknownType.csproj",
+      "reason": "unknown_project_type"
+    },
+    {
+      "name": "Unreadable",
+      "projectPath": "review/Unreadable/Unreadable.csproj",
+      "reason": "unreadable"
+    }
+  ]
+}

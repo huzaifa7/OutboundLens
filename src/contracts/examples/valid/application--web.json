@@ -1,0 +1,8 @@
+{
+  "id": "a0000000000000000000000000000001",
+  "name": "Shop.Api",
+  "kind": "web",
+  "workspaceFolder": 0,
+  "projectPath": "src/Shop.Api/Shop.Api.csproj",
+  "rule": "app.web_sdk"
+}

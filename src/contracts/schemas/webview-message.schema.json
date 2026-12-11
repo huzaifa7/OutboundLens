@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:outboundlens:schema:webview-message:v1",
   "title": "WebviewMessage",
-  "description": "Host ↔ Webview message allow-list (contracts/webview-messages.md): a discriminated union on type.",
+  "description": "Host \u2194 Webview message allow-list (contracts/webview-messages.md): a discriminated union on type.",
   "oneOf": [
     {
       "$ref": "#/$defs/WebviewReady"
@@ -313,7 +313,18 @@
           "title": "ScanResultsPayload",
           "type": "object",
           "additionalProperties": false,
-          "required": ["reset", "findings", "sourceFindings", "diagnostics", "folderNames"],
+          "required": [
+            "reset",
+            "findings",
+            "sourceFindings",
+            "applications",
+            "reviewProjects",
+            "dependencies",
+            "attributions",
+            "unassigned",
+            "diagnostics",
+            "folderNames"
+          ],
           "properties": {
             "reset": {
               "type": "boolean"
@@ -328,6 +339,36 @@
               "type": "array",
               "items": {
                 "$ref": "urn:outboundlens:schema:source-finding:v1"
+              }
+            },
+            "applications": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:outboundlens:schema:application:v1"
+              }
+            },
+            "reviewProjects": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:outboundlens:schema:review-project:v1"
+              }
+            },
+            "dependencies": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:outboundlens:schema:external-dependency:v1"
+              }
+            },
+            "attributions": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:outboundlens:schema:attribution:v1"
+              }
+            },
+            "unassigned": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:outboundlens:schema:unassigned:v1"
               }
             },
             "diagnostics": {

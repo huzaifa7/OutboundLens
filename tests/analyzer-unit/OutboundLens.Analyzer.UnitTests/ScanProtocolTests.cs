@@ -268,7 +268,7 @@ public sealed class ScanProtocolTests
         new(new HealthHandler("0.1.0", "10.0.0").Handle, onUnhandled: null, scanner, sourceScanner);
 
     private static string WorkspaceRequest(string @params) =>
-        $$"""{"protocolVersion":"1.2","id":"{{Id}}","method":"scanWorkspace","params":{{@params}}}""";
+        $$"""{"protocolVersion":"1.3","id":"{{Id}}","method":"scanWorkspace","params":{{@params}}}""";
 
     private static SourceFinding Source(int line, string maskedValue = "https://orders.invalid/") => new()
     {
@@ -446,5 +446,151 @@ public sealed class ScanProtocolTests
 
         Assert.All(ContractOracle.Validate("analyzer-notification", lines), r => Assert.True(r.Valid, r.Errors));
         Assert.All(ContractOracle.Validate("analyzer-response", [ProtocolSerializer.SerializeToString(response)]), r => Assert.True(r.Valid, r.Errors));
+    }
+
+    private sealed class FakeAttributor(Action<ScannedFindings, IAttributionSink>? work = null, bool complete = true) : IAttributor
+    {
+        public ScannedFindings? Findings { get; private set; }
+
+        public bool Attribute(IReadOnlyList<string> workspaceFolders, ScannedFindings findings, IAttributionSink sink, CancellationToken cancellationToken)
+        {
+            Findings = findings;
+            work?.Invoke(findings, sink);
+            return complete;
+        }
+    }
+
+    private static RequestDispatcher Dispatcher(IConfigurationScanner scanner, ISourceScanner sourceScanner, IAttributor attributor) =>
+        new(new HealthHandler("0.1.0", "10.0.0").Handle, onUnhandled: null, scanner, sourceScanner, attributor);
+
+    private static string Hex(int value) => value.ToString("x32", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static Application App(int n) => new()
+    {
+        Id = Hex(n),
+        Name = $"Shop.Api{n}",
+        Kind = "web",
+        WorkspaceFolder = 0,
+        ProjectPath = $"src/Shop.Api{n}/Shop.Api{n}.csproj",
+        Rule = "app.web_sdk",
+    };
+
+    private static ExternalDependency Dependency(int n) => new() { Id = Hex(n), Origin = "source", Category = "http-api", Unresolved = false };
+
+    private static AttributionRecord Link(int n) => new() { ApplicationId = Hex(1), DependencyId = Hex(n), Via = "own", FindingIds = [Hex(n)] };
+
+    private static ReviewProject Review(int n) => new()
+    {
+        Id = Hex(n),
+        Name = "Shop.Host",
+        WorkspaceFolder = 0,
+        ProjectPath = "src/Shop.Host/Shop.Host.csproj",
+        Reason = "unreadable",
+    };
+
+    private static Unassigned NoOwner(int n) => new() { DependencyId = Hex(n), Status = "unattributed", Reason = "no_owning_project", FindingIds = [Hex(n)] };
+
+    [Fact]
+    public void A_workspace_scan_attributes_after_both_scans_and_gives_the_attributor_every_finding()
+    {
+        var source = new FakeSourceScanner(sink => sink.Add(Source(2)));
+        var attributor = new FakeAttributor((_, sink) =>
+        {
+            sink.Add(App(1));
+            sink.Add(Review(2));
+            sink.Add(Dependency(3));
+            sink.Add(Link(3));
+            sink.Add(NoOwner(3));
+        });
+
+        var (response, notifications) = Run(Dispatcher(new FakeScanner(sink => sink.Add(Finding(1))), source, attributor), WorkspaceRequest(Folders(1)));
+
+        Assert.Equal([1], attributor.Findings!.Configuration.Select(f => f.Location.Line!.Value));
+        Assert.Equal([2], attributor.Findings.Source.Select(f => f.Location.Line!.Value));
+        var batches = notifications.Where(n => n.Batch is not null).Select(n => n.Batch!).ToList();
+        var lastWithFindings = batches.FindLastIndex(b => b.Findings.Count > 0 || b.SourceFindings is not null);
+        var firstWithAttribution = batches.FindIndex(b => b.Applications is not null);
+        Assert.True(lastWithFindings < firstWithAttribution);
+        Assert.Single(batches.SelectMany(b => b.ReviewProjects ?? []));
+        Assert.Single(batches.SelectMany(b => b.Dependencies ?? []));
+        Assert.Single(batches.SelectMany(b => b.Attributions ?? []));
+        Assert.Single(batches.SelectMany(b => b.Unassigned ?? []));
+        var summary = Assert.IsType<ScanSummary>(response.Result);
+        Assert.Equal(2, summary.FindingCount);
+        Assert.Equal(1, summary.ApplicationCount);
+        Assert.Equal("complete", summary.State);
+        Assert.All(
+            ContractOracle.Validate("analyzer-notification", [.. notifications.Select(ProtocolSerializer.SerializeToString)]),
+            r => Assert.True(r.Valid, r.Errors));
+        Assert.All(ContractOracle.Validate("analyzer-response", [ProtocolSerializer.SerializeToString(response)]), r => Assert.True(r.Valid, r.Errors));
+    }
+
+    [Fact]
+    public void Attribution_batches_hold_at_most_100_of_each_record_and_stay_under_the_line_limit()
+    {
+        var attributor = new FakeAttributor((_, sink) =>
+        {
+            for (var i = 1; i <= 250; i++)
+            {
+                sink.Add(App(i));
+            }
+
+            for (var i = 1; i <= 250; i++)
+            {
+                sink.Add(Dependency(i));
+            }
+
+            for (var i = 1; i <= 250; i++)
+            {
+                sink.Add(Link(i) with { FindingIds = [.. Enumerable.Range(0, 100).Select(Hex)] });
+                sink.Add(NoOwner(i));
+                sink.Add(Review(i));
+            }
+        });
+
+        var (response, notifications) = Run(Dispatcher(new FakeScanner(), new FakeSourceScanner(), attributor), WorkspaceRequest(Folders(1)));
+
+        var batches = notifications.Where(n => n.Batch is not null).Select(n => n.Batch!).ToList();
+        Assert.All(batches, b => Assert.All(
+            new[] { b.Applications?.Count, b.ReviewProjects?.Count, b.Dependencies?.Count, b.Attributions?.Count, b.Unassigned?.Count },
+            count => Assert.True((count ?? 0) <= 100)));
+        Assert.All(notifications, n => Assert.True(ProtocolSerializer.SerializeToUtf8(n).Length <= RequestDispatcher.MaxLineBytes));
+        Assert.Equal(250, batches.Sum(b => b.Applications?.Count ?? 0));
+        Assert.Equal(250, batches.Sum(b => b.Attributions?.Count ?? 0));
+        Assert.Equal(250, Assert.IsType<ScanSummary>(response.Result).ApplicationCount);
+    }
+
+    [Fact]
+    public void Attribution_that_left_something_out_makes_the_scan_partial()
+    {
+        var (response, _) = Run(Dispatcher(new FakeScanner(), new FakeSourceScanner(), new FakeAttributor(complete: false)), WorkspaceRequest(Folders(1)));
+
+        var summary = Assert.IsType<ScanSummary>(response.Result);
+        Assert.Equal("partial", summary.State);
+        Assert.Equal(0, summary.ApplicationCount);
+    }
+
+    [Fact]
+    public void An_attribution_heartbeat_repeats_the_progress_so_far()
+    {
+        var source = new FakeSourceScanner(sink => sink.Report(new ScanProgress { DirectoriesVisited = 5, FilesAnalysed = 2, FindingsSoFar = 0 }));
+        var attributor = new FakeAttributor((_, sink) => sink.Heartbeat());
+
+        var (_, notifications) = Run(Dispatcher(new FakeScanner(), source, attributor), WorkspaceRequest(Folders(1)));
+
+        var progress = notifications.Where(n => n.Progress is not null).Select(n => n.Progress!).ToList();
+        Assert.Equal(2, progress.Count);
+        Assert.Equal(progress[0], progress[1]);
+    }
+
+    [Fact]
+    public void A_configuration_scan_does_not_attribute()
+    {
+        var attributor = new FakeAttributor();
+
+        var (response, _) = Run(Dispatcher(new FakeScanner(), new FakeSourceScanner(), attributor), ScanRequest(Folders(1)));
+
+        Assert.Null(attributor.Findings);
+        Assert.Null(Assert.IsType<ScanSummary>(response.Result).ApplicationCount);
     }
 }

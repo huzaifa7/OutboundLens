@@ -1,8 +1,0 @@
-{
-  "kind": "configuration",
-  "location": {
-    "filePath": "C:/repo/appsettings.json"
-  },
-  "configKeyPath": "ConnectionStrings:Orders",
-  "maskedValue": "Server=orders-db.example.com;Password=***"
-}

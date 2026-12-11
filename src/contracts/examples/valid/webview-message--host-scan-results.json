@@ -1,5 +1,5 @@
 {
-  "protocolVersion": "1.1",
+  "protocolVersion": "1.3",
   "type": "host/scanResults",
   "payload": {
     "reset": true,
@@ -47,6 +47,50 @@
         "containingMember": ".ctor",
         "isLocal": false,
         "isGitIgnored": false
+      }
+    ],
+    "applications": [
+      {
+        "id": "a0000000000000000000000000000001",
+        "name": "Shop.Api",
+        "kind": "web",
+        "workspaceFolder": 0,
+        "projectPath": "src/Shop.Api/Shop.Api.csproj",
+        "rule": "app.web_sdk"
+      }
+    ],
+    "reviewProjects": [
+      {
+        "id": "b0000000000000000000000000000001",
+        "name": "Shop.Host",
+        "workspaceFolder": 0,
+        "projectPath": "src/Shop.Host/Shop.Host.csproj",
+        "reason": "conditional_output_type"
+      }
+    ],
+    "dependencies": [
+      {
+        "id": "d0000000000000000000000000000001",
+        "origin": "source",
+        "category": "http-api",
+        "unresolved": false
+      }
+    ],
+    "attributions": [
+      {
+        "applicationId": "a0000000000000000000000000000001",
+        "dependencyId": "d0000000000000000000000000000001",
+        "via": "own",
+        "findingIds": ["0123456789abcdef0123456789abcdef"]
+      }
+    ],
+    "unassigned": [
+      {
+        "dependencyId": "d0000000000000000000000000000001",
+        "status": "unattributed",
+        "reason": "tooling_project",
+        "project": "Shop.Bench",
+        "findingIds": ["0123456789abcdef0123456789abcdef"]
       }
     ],
     "diagnostics": [

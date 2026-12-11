@@ -1,8 +1,0 @@
-{
-  "id": "app:orders-api",
-  "name": "Orders.Api",
-  "kind": "aspnetcore",
-  "projectPath": "src/Orders.Api/Orders.Api.csproj",
-  "classification": "confirmed",
-  "evidence": []
-}

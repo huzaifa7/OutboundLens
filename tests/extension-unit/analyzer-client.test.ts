@@ -94,7 +94,7 @@ describe('AnalyzerClient', () => {
     const child = h.children[0];
     expect(child?.inputEnded).toBe(true);
     expect(JSON.parse(child?.written.join('') ?? '')).toEqual({
-      protocolVersion: '1.6',
+      protocolVersion: '1.7',
       id: ID,
       method: 'health',
       params: {},

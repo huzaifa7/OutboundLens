@@ -1,5 +1,6 @@
 import type { GraphViewPayload, GraphViewport } from '@outboundlens/contracts';
 import type { Position } from './arrange.ts';
+import { asPayload, type FilterState } from './filters.ts';
 
 /**
  * What the graph remembers between visits (F5 data model, GraphViewState): identifiers and numbers
@@ -56,3 +57,22 @@ export function pruned(state: ViewState, ids: ReadonlySet<string>): ViewState {
   if (!gone && moved.length === state.moved.length) return state;
   return { ...select(state, gone ? undefined : state.selectedId), moved };
 }
+
+/**
+ * Remembers what the developer asked to see (F7). What says nothing, such as no categories or an
+ * empty search, is not kept, so the initial state has no `filters` at all.
+ */
+export function withFilters(state: ViewState, filters: FilterState): ViewState {
+  const kept: FilterState = {
+    ...((filters.categories?.length ?? 0) > 0 && { categories: filters.categories }),
+    ...(filters.excludeUnclassified === true && { excludeUnclassified: true }),
+    ...((filters.search ?? '') !== '' && { search: filters.search }),
+  };
+  const next = { ...state };
+  if (Object.keys(kept).length === 0) delete next.filters;
+  else next.filters = asPayload(kept);
+  return next;
+}
+
+/** Back to everything shown. The selection is not touched; that is for the view to decide. */
+export const resetFilters = (state: ViewState): ViewState => withFilters(state, {});

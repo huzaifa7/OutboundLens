@@ -67,7 +67,7 @@ describe('walking skeleton', () => {
     assert.ok(selectedId !== undefined);
     const saved = { view: 'graph', selectedId, moved: [{ id: selectedId, x: 40, y: 80 }] };
     const outcome = api.injectRawWebviewMessage({
-      protocolVersion: '1.6',
+      protocolVersion: '1.7',
       type: 'webview/saveGraphView',
       payload: saved,
     });
@@ -90,7 +90,7 @@ describe('walking skeleton', () => {
 
     // What the inspector sends: the selection and its scroll, then each piece of evidence opened.
     const send = (type: string, payload: unknown) =>
-      api.injectRawWebviewMessage({ protocolVersion: '1.6', type, payload });
+      api.injectRawWebviewMessage({ protocolVersion: '1.7', type, payload });
     const view = { view: 'graph', selectedId: inspected.id, inspectorScroll: 40, moved: [] };
     assert.equal(send('webview/saveGraphView', view).accepted, true);
     const opened = vscode.window.onDidChangeActiveTextEditor;
@@ -114,6 +114,30 @@ describe('walking skeleton', () => {
     assert.deepEqual(api.graphView(), view);
     assert.ok(!JSON.stringify(api.graphView()).includes('OUTBOUNDLENS_CANARY'));
     assert.ok(!api.logOutput().join('\n').includes('OUTBOUNDLENS_CANARY'));
+  });
+
+  it('remembers the filters, and never writes the typed text to the log (F7, SC-009)', async () => {
+    const send = (type: string, payload: unknown) =>
+      api.injectRawWebviewMessage({ protocolVersion: '1.7', type, payload });
+    // The Webview cannot be typed into from here, so the canary is sent as the search text.
+    const filters = { categories: ['database'], excludeUnclassified: true, search: CANARY };
+    const view = { view: 'graph', moved: [], filters };
+    assert.equal(send('webview/saveGraphView', view).accepted, true);
+
+    assert.deepEqual(api.graphView(), view);
+    assert.deepEqual(Object.keys(api.graphView().filters ?? {}).sort(), [
+      'categories',
+      'excludeUnclassified',
+      'search',
+    ]);
+    // A panel that is closed and opened again asks for the view, and the filters are still there.
+    assert.equal(send('webview/ready', {}).accepted, true);
+    assert.deepEqual(api.graphView().filters, filters);
+    await api.pingWebview();
+    assert.ok(!api.logOutput().join('\n').includes(CANARY), 'the search text reached the log');
+
+    // Leave nothing behind for the tests that follow.
+    assert.equal(send('webview/saveGraphView', { view: 'graph', moved: [] }).accepted, true);
   });
 
   it('rejects an unknown Webview message type', () => {

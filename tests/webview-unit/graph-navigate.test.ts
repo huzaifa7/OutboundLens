@@ -69,3 +69,17 @@ describe('arrow keys in the graph', () => {
     expect(neighbour(GRID, 'zz', 'down')).toBeUndefined();
   });
 });
+
+describe('arrow keys with only the shown nodes (F7, FR-013)', () => {
+  /** The grid with d2 left out: a filter has hidden it. */
+  const SHOWN = new Map([...GRID].filter(([id]) => id !== 'd2'));
+
+  it('goes past the gap to the next shown node', () => {
+    expect(neighbour(SHOWN, 'd1', 'down')).toBe('d3');
+    expect(neighbour(SHOWN, 'd3', 'up')).toBe('d1');
+  });
+
+  it('never goes to a node that is not there', () => {
+    expect(neighbour(SHOWN, 'a2', 'right')).not.toBe('d2');
+  });
+});

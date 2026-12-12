@@ -3,6 +3,8 @@ import { useState, type RefObject } from 'react';
 import type { ScanStatusPayload } from '@outboundlens/contracts';
 import type { ChangeView } from './actions.ts';
 import type { GraphDescription } from './describe.ts';
+import { RESET_TEXT } from './FilterBar.tsx';
+import { visibleGraph, type Shown } from './filters.ts';
 import { GraphCanvas, type GraphFocus } from './GraphCanvas.tsx';
 import type { Inspection } from './inspect.ts';
 import { evidenceCountText, Inspector, type OpenEvidence } from './Inspector.tsx';
@@ -26,6 +28,8 @@ function focusNode(id: string): void {
  */
 export function GraphView({
   graph,
+  shown,
+  onReset,
   inspection,
   panel,
   status,
@@ -38,6 +42,10 @@ export function GraphView({
   initialFocus,
 }: {
   graph: GraphDescription;
+  /** What the filters leave shown. */
+  shown: Shown;
+  /** Clears the search and filters, from the message that says nothing matches. */
+  onReset: () => void;
   /** What there is to say about the selected node, if it is a dependency. */
   inspection: Inspection | undefined;
   panel: Panel;
@@ -54,6 +62,8 @@ export function GraphView({
   const message = <PanelMessage panel={panel} status={status} actions={actions} />;
   if (!panel.graph) return message;
   const application = graph.applications.find((node) => node.id === state.selectedId);
+  const visible = visibleGraph(graph, shown);
+  const nothing = shown.total > 0 && shown.shown === 0;
   const clear = (): void => {
     onChange((now) => select(now, undefined));
   };
@@ -68,9 +78,18 @@ export function GraphView({
         }}
       />
       {/* Beside the graph when there is room, below it when there is not. */}
+      {nothing && (
+        <div role="status" className="graph-state">
+          <p>No dependencies match.</p>
+          <button type="button" onClick={onReset}>
+            {RESET_TEXT}
+          </button>
+        </div>
+      )}
       <div className={inspection ? 'graph-body graph-body-inspecting' : 'graph-body'}>
         <GraphCanvas
           graph={graph}
+          shown={shown}
           state={state}
           onChange={onChange}
           focusRef={focusRef}
@@ -105,14 +124,16 @@ export function GraphView({
       {application && (
         <SelectionBar
           application={application}
-          dependencies={graph.lines.filter((line) => line.applicationId === application.id).length}
+          dependencies={
+            visible.lines.filter((line) => line.applicationId === application.id).length
+          }
           onShowInList={() => {
             onShowInList(application.id);
           }}
           onClear={clear}
         />
       )}
-      {legend && <Legend categories={graph.categories} />}
+      {legend && <Legend categories={visible.categories} />}
       <p className="subtitle">
         A line shows evidence found in your code or configuration. It does not show that the
         application calls the dependency.

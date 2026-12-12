@@ -11,6 +11,7 @@ import {
 import { MAX_ZOOM, MIN_ZOOM, useGraphActions, type ChangeView } from './actions.ts';
 import { arrange, NODE_HEIGHT, NODE_WIDTH, type Position as Place } from './arrange.ts';
 import { lineId, type GraphDescription } from './describe.ts';
+import { visibleGraph, type Shown } from './filters.ts';
 import { neighbour, type Direction } from './navigate.ts';
 import { openingView } from './opening.ts';
 import { NODE_TYPES, type GraphFlowNode } from './Nodes.tsx';
@@ -60,13 +61,17 @@ const nodeIdOf = (target: EventTarget): string | undefined =>
 
 /** The drawing itself. Lines show what was found, so they cannot be made, chosen or removed. */
 export function GraphCanvas({
-  graph,
+  graph: whole,
+  shown,
   state,
   onChange,
   focusRef,
   initialFocus,
 }: {
+  /** The whole graph, which is arranged whatever the filters leave out. */
   graph: GraphDescription;
+  /** What the filters leave shown. Only these nodes and the lines between them are drawn. */
+  shown: Shown;
   state: ViewState;
   onChange: ChangeView;
   focusRef: RefObject<GraphFocus>;
@@ -87,10 +92,16 @@ export function GraphCanvas({
     if (box) setRoom((known) => known ?? { width: box.offsetWidth, height: box.offsetHeight });
   }, []);
 
-  const positions = useMemo(
-    () => arrange(graph, new Map(state.moved.map(({ id, x, y }) => [id, { x, y }]))),
-    [graph, state.moved],
+  // The whole graph is arranged, so that what is shown stays where it was (FR-009).
+  const everyPlace = useMemo(
+    () => arrange(whole, new Map(state.moved.map(({ id, x, y }) => [id, { x, y }]))),
+    [whole, state.moved],
   );
+  const graph = useMemo(() => visibleGraph(whole, shown), [whole, shown]);
+  const positions = useMemo(() => {
+    const ids = new Set([...graph.applications, ...graph.dependencies].map(({ id }) => id));
+    return new Map([...everyPlace].filter(([id]) => ids.has(id)));
+  }, [everyPlace, graph]);
   const spoken = useMemo(() => spokenDescriptions(graph), [graph]);
   const selected =
     state.selectedId !== undefined && positions.has(state.selectedId)
@@ -259,7 +270,7 @@ export function GraphCanvas({
   }, [element, focusRef]);
 
   // Until the user has moved the view, it is shown afresh as nodes come and go.
-  const everyId = [...positions.keys()].join();
+  const everyId = [...everyPlace.keys()].join();
   const shownIds = useRef(everyId);
   useEffect(() => {
     if (shownIds.current === everyId) return;

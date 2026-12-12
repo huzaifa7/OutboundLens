@@ -1,6 +1,15 @@
 import { useId, useMemo } from 'react';
 import type { Diagnostic, ReviewProject } from '@outboundlens/contracts';
 import { ApplicationsView, ReviewProjects } from './ApplicationsView.tsx';
+import { RESET_TEXT } from '../graph/FilterBar.tsx';
+import {
+  filterOrganised,
+  isActive,
+  NO_FILTERS,
+  type FilterState,
+  type SearchIndex,
+  type Shown,
+} from '../graph/filters.ts';
 import { DependencyList, type OpenSource } from './DependencyEntry.tsx';
 import { organise, type DependencyItem, type Results } from './organise.ts';
 
@@ -108,6 +117,10 @@ export function ResultsList({
   diagnostics,
   folderNames,
   onOpenSource,
+  filters = NO_FILTERS,
+  shown,
+  searchIndex,
+  onReset,
 }: {
   /** A scan has run to its end, so finding no application is worth saying. */
   finished: boolean;
@@ -116,10 +129,15 @@ export function ResultsList({
   diagnostics: Diagnostic[];
   folderNames: string[];
   onOpenSource: OpenSource;
+  /** The search and filters, which leave out what does not match (FR-015). */
+  filters?: FilterState;
+  shown?: Shown | undefined;
+  searchIndex?: SearchIndex | undefined;
+  onReset?: () => void;
 }) {
   const { applications, dependencies, attributions, unassigned, findings, sourceFindings } =
     results;
-  const organised = useMemo(
+  const everything = useMemo(
     () =>
       organise({
         applications,
@@ -131,6 +149,16 @@ export function ResultsList({
       }),
     [applications, dependencies, attributions, unassigned, findings, sourceFindings],
   );
+  const organised = useMemo(
+    () => (shown ? filterOrganised(everything, filters, shown, searchIndex) : everything),
+    [everything, filters, shown, searchIndex],
+  );
+  const nothing =
+    shown !== undefined &&
+    isActive(filters) &&
+    shown.total + everything.notYetOrganised.length > 0 &&
+    shown.shown === 0 &&
+    organised.notYetOrganised.length === 0;
   const found =
     findings.length + sourceFindings.length + reviewProjects.length + diagnostics.length > 0;
   const showApplications = finished || applications.length > 0;
@@ -138,6 +166,14 @@ export function ResultsList({
   const shared = { folderNames, onOpen: onOpenSource };
   return (
     <>
+      {nothing && (
+        <div role="status" className="graph-state">
+          <p>No dependencies match.</p>
+          <button type="button" onClick={onReset}>
+            {RESET_TEXT}
+          </button>
+        </div>
+      )}
       {showApplications && <ApplicationsView applications={organised.applications} {...shared} />}
       <Section title="Shared" items={organised.shared} {...shared} />
       <Section title="Unattributed" items={organised.unattributed} {...shared} />

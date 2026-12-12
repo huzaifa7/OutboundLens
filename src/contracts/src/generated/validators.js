@@ -6327,7 +6327,7 @@ return errors === 0;
 validate50.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 export const validateWebviewMessage = validate51;
-const schema68 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:webview-message:v1","title":"WebviewMessage","description":"Host ↔ Webview message allow-list (contracts/webview-messages.md): a discriminated union on type.","oneOf":[{"$ref":"#/$defs/WebviewReady"},{"$ref":"#/$defs/HostPing"},{"$ref":"#/$defs/WebviewPong"},{"$ref":"#/$defs/WebviewRequestAnalyzerHealth"},{"$ref":"#/$defs/HostAnalyzerHealth"},{"$ref":"#/$defs/WebviewRequestScan"},{"$ref":"#/$defs/WebviewCancelScan"},{"$ref":"#/$defs/WebviewOpenSource"},{"$ref":"#/$defs/HostScanStatus"},{"$ref":"#/$defs/WebviewSaveGraphView"},{"$ref":"#/$defs/HostGraphView"},{"$ref":"#/$defs/HostScanResults"}],"$defs":{"WebviewReady":{"title":"WebviewReady","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/ready"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"HostPing":{"title":"HostPing","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/ping"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}},"WebviewPong":{"title":"WebviewPong","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/pong"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}},"WebviewRequestAnalyzerHealth":{"title":"WebviewRequestAnalyzerHealth","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/requestAnalyzerHealth"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"HostAnalyzerHealth":{"title":"HostAnalyzerHealth","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/analyzerHealth"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"title":"AnalyzerHealthPayload","oneOf":[{"title":"AnalyzerHealthOk","type":"object","additionalProperties":false,"required":["state","health"],"properties":{"state":{"type":"string","const":"ok"},"health":{"$ref":"urn:outboundlens:schema:health-result:v1"}}},{"title":"AnalyzerHealthError","type":"object","additionalProperties":false,"required":["state","diagnostic"],"properties":{"state":{"type":"string","const":"error"},"diagnostic":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}}}]}}},"WebviewRequestScan":{"title":"WebviewRequestScan","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/requestScan"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"WebviewCancelScan":{"title":"WebviewCancelScan","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/cancelScan"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"HostScanStatus":{"title":"HostScanStatus","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/scanStatus"},"payload":{"title":"ScanStatusPayload","type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"type":"string","enum":["idle","running","complete","partial","cancelled","failed","no_workspace"]},"progress":{"$ref":"urn:outboundlens:schema:analyzer-notification:v1#/$defs/ScanProgress"},"summary":{"$ref":"urn:outboundlens:schema:scan-summary:v1"},"diagnostic":{"$ref":"urn:outboundlens:schema:diagnostic:v1"},"showingEarlierResults":{"type":"boolean","const":true,"description":"The results the Webview holds are from an earlier scan than this status describes."}}}}},"HostScanResults":{"title":"HostScanResults","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/scanResults"},"payload":{"title":"ScanResultsPayload","type":"object","additionalProperties":false,"required":["reset","findings","sourceFindings","applications","reviewProjects","dependencies","attributions","unassigned","diagnostics","folderNames"],"properties":{"reset":{"type":"boolean"},"findings":{"type":"array","items":{"$ref":"urn:outboundlens:schema:configuration-finding:v1"}},"sourceFindings":{"type":"array","items":{"$ref":"urn:outboundlens:schema:source-finding:v1"}},"applications":{"type":"array","items":{"$ref":"urn:outboundlens:schema:application:v1"}},"reviewProjects":{"type":"array","items":{"$ref":"urn:outboundlens:schema:review-project:v1"}},"dependencies":{"type":"array","items":{"$ref":"urn:outboundlens:schema:external-dependency:v1"}},"attributions":{"type":"array","items":{"$ref":"urn:outboundlens:schema:attribution:v1"}},"unassigned":{"type":"array","items":{"$ref":"urn:outboundlens:schema:unassigned:v1"}},"diagnostics":{"type":"array","items":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}},"folderNames":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":255}}}}}},"WebviewOpenSource":{"title":"WebviewOpenSource","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/openSource"},"payload":{"title":"OpenSourcePayload","description":"Names a held finding. The Webview never sends a path or a position.","type":"object","additionalProperties":false,"required":["workspaceFolder","findingId","target"],"properties":{"workspaceFolder":{"type":"integer","minimum":0},"findingId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"target":{"type":"string","enum":["use","declaration"]},"placement":{"type":"string","enum":["same","beside"],"description":"Where the file opens: where files normally do (the default), or beside OutboundLens."},"keepFocus":{"type":"boolean","description":"Show the file without moving into it. False if absent."}}}}},"WebviewSaveGraphView":{"title":"WebviewSaveGraphView","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/saveGraphView"},"payload":{"$ref":"#/$defs/GraphViewPayload"}}},"HostGraphView":{"title":"HostGraphView","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/graphView"},"payload":{"$ref":"#/$defs/GraphViewPayload"}}},"GraphViewPayload":{"title":"GraphViewPayload","description":"How the developer left the graph. Only identifiers and numbers; held by the host in memory.","type":"object","additionalProperties":false,"required":["view","moved"],"properties":{"view":{"type":"string","enum":["graph","list"]},"selectedId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"moved":{"type":"array","maxItems":5000,"items":{"title":"MovedNode","type":"object","additionalProperties":false,"required":["id","x","y"],"properties":{"id":{"type":"string","pattern":"^[0-9a-f]{32}$"},"x":{"type":"number","minimum":-1000000,"maximum":1000000},"y":{"type":"number","minimum":-1000000,"maximum":1000000}}}},"inspectorScroll":{"type":"number","minimum":0,"maximum":1000000,"description":"How far down the inspector of the selected dependency is scrolled, in pixels."},"viewport":{"title":"GraphViewport","description":"Absent means that the whole graph is fitted to view.","type":"object","additionalProperties":false,"required":["x","y","zoom"],"properties":{"x":{"type":"number"},"y":{"type":"number"},"zoom":{"type":"number","minimum":0.02,"maximum":4}}}}}}};
+const schema68 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:outboundlens:schema:webview-message:v1","title":"WebviewMessage","description":"Host ↔ Webview message allow-list (contracts/webview-messages.md): a discriminated union on type.","oneOf":[{"$ref":"#/$defs/WebviewReady"},{"$ref":"#/$defs/HostPing"},{"$ref":"#/$defs/WebviewPong"},{"$ref":"#/$defs/WebviewRequestAnalyzerHealth"},{"$ref":"#/$defs/HostAnalyzerHealth"},{"$ref":"#/$defs/WebviewRequestScan"},{"$ref":"#/$defs/WebviewCancelScan"},{"$ref":"#/$defs/WebviewOpenSource"},{"$ref":"#/$defs/HostScanStatus"},{"$ref":"#/$defs/WebviewSaveGraphView"},{"$ref":"#/$defs/HostGraphView"},{"$ref":"#/$defs/HostScanResults"}],"$defs":{"WebviewReady":{"title":"WebviewReady","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/ready"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"HostPing":{"title":"HostPing","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/ping"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}},"WebviewPong":{"title":"WebviewPong","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/pong"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}},"WebviewRequestAnalyzerHealth":{"title":"WebviewRequestAnalyzerHealth","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/requestAnalyzerHealth"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"HostAnalyzerHealth":{"title":"HostAnalyzerHealth","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/analyzerHealth"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"title":"AnalyzerHealthPayload","oneOf":[{"title":"AnalyzerHealthOk","type":"object","additionalProperties":false,"required":["state","health"],"properties":{"state":{"type":"string","const":"ok"},"health":{"$ref":"urn:outboundlens:schema:health-result:v1"}}},{"title":"AnalyzerHealthError","type":"object","additionalProperties":false,"required":["state","diagnostic"],"properties":{"state":{"type":"string","const":"error"},"diagnostic":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}}}]}}},"WebviewRequestScan":{"title":"WebviewRequestScan","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/requestScan"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"WebviewCancelScan":{"title":"WebviewCancelScan","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/cancelScan"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}},"HostScanStatus":{"title":"HostScanStatus","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/scanStatus"},"payload":{"title":"ScanStatusPayload","type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"type":"string","enum":["idle","running","complete","partial","cancelled","failed","no_workspace"]},"progress":{"$ref":"urn:outboundlens:schema:analyzer-notification:v1#/$defs/ScanProgress"},"summary":{"$ref":"urn:outboundlens:schema:scan-summary:v1"},"diagnostic":{"$ref":"urn:outboundlens:schema:diagnostic:v1"},"showingEarlierResults":{"type":"boolean","const":true,"description":"The results the Webview holds are from an earlier scan than this status describes."}}}}},"HostScanResults":{"title":"HostScanResults","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/scanResults"},"payload":{"title":"ScanResultsPayload","type":"object","additionalProperties":false,"required":["reset","findings","sourceFindings","applications","reviewProjects","dependencies","attributions","unassigned","diagnostics","folderNames"],"properties":{"reset":{"type":"boolean"},"findings":{"type":"array","items":{"$ref":"urn:outboundlens:schema:configuration-finding:v1"}},"sourceFindings":{"type":"array","items":{"$ref":"urn:outboundlens:schema:source-finding:v1"}},"applications":{"type":"array","items":{"$ref":"urn:outboundlens:schema:application:v1"}},"reviewProjects":{"type":"array","items":{"$ref":"urn:outboundlens:schema:review-project:v1"}},"dependencies":{"type":"array","items":{"$ref":"urn:outboundlens:schema:external-dependency:v1"}},"attributions":{"type":"array","items":{"$ref":"urn:outboundlens:schema:attribution:v1"}},"unassigned":{"type":"array","items":{"$ref":"urn:outboundlens:schema:unassigned:v1"}},"diagnostics":{"type":"array","items":{"$ref":"urn:outboundlens:schema:diagnostic:v1"}},"folderNames":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":255}}}}}},"WebviewOpenSource":{"title":"WebviewOpenSource","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/openSource"},"payload":{"title":"OpenSourcePayload","description":"Names a held finding. The Webview never sends a path or a position.","type":"object","additionalProperties":false,"required":["workspaceFolder","findingId","target"],"properties":{"workspaceFolder":{"type":"integer","minimum":0},"findingId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"target":{"type":"string","enum":["use","declaration"]},"placement":{"type":"string","enum":["same","beside"],"description":"Where the file opens: where files normally do (the default), or beside OutboundLens."},"keepFocus":{"type":"boolean","description":"Show the file without moving into it. False if absent."}}}}},"WebviewSaveGraphView":{"title":"WebviewSaveGraphView","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/saveGraphView"},"payload":{"$ref":"#/$defs/GraphViewPayload"}}},"HostGraphView":{"title":"HostGraphView","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/graphView"},"payload":{"$ref":"#/$defs/GraphViewPayload"}}},"GraphViewPayload":{"title":"GraphViewPayload","description":"How the developer left the graph. Only identifiers and numbers; held by the host in memory.","type":"object","additionalProperties":false,"required":["view","moved"],"properties":{"view":{"type":"string","enum":["graph","list"]},"selectedId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"moved":{"type":"array","maxItems":5000,"items":{"title":"MovedNode","type":"object","additionalProperties":false,"required":["id","x","y"],"properties":{"id":{"type":"string","pattern":"^[0-9a-f]{32}$"},"x":{"type":"number","minimum":-1000000,"maximum":1000000},"y":{"type":"number","minimum":-1000000,"maximum":1000000}}}},"inspectorScroll":{"type":"number","minimum":0,"maximum":1000000,"description":"How far down the inspector of the selected dependency is scrolled, in pixels."},"filters":{"title":"GraphFilters","description":"What the developer asked to see. Absent, or empty, means everything. Held by the host in memory only.","type":"object","additionalProperties":false,"properties":{"categories":{"type":"array","uniqueItems":true,"maxItems":5,"description":"The categories turned on. Empty or absent means all of them. Other / Unclassified has its own option.","items":{"type":"string","enum":["http-api","database","messaging","cache","storage"]}},"excludeUnclassified":{"type":"boolean","description":"Other / Unclassified dependencies are left out. False if absent."},"search":{"type":"string","maxLength":500,"description":"The text searched for, as the developer typed it."}}},"viewport":{"title":"GraphViewport","description":"Absent means that the whole graph is fitted to view.","type":"object","additionalProperties":false,"required":["x","y","zoom"],"properties":{"x":{"type":"number"},"y":{"type":"number"},"zoom":{"type":"number","minimum":0.02,"maximum":4}}}}}}};
 const schema69 = {"title":"WebviewReady","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/ready"},"payload":{"type":"object","additionalProperties":false,"properties":{}}}};
 const schema70 = {"title":"HostPing","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"host/ping"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}};
 const schema71 = {"title":"WebviewPong","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload","requestId"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/pong"},"requestId":{"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"},"payload":{"type":"object","additionalProperties":false,"required":["nonce"],"properties":{"nonce":{"type":"string","pattern":"^[A-Za-z0-9_-]{16,64}$"}}}}};
@@ -7503,7 +7503,7 @@ return errors === 0;
 validate55.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema81 = {"title":"WebviewSaveGraphView","type":"object","additionalProperties":false,"required":["protocolVersion","type","payload"],"properties":{"protocolVersion":{"type":"string","pattern":"^\\d+\\.\\d+$","description":"MAJOR.MINOR protocol version (research R4)."},"type":{"type":"string","const":"webview/saveGraphView"},"payload":{"$ref":"#/$defs/GraphViewPayload"}}};
-const schema82 = {"title":"GraphViewPayload","description":"How the developer left the graph. Only identifiers and numbers; held by the host in memory.","type":"object","additionalProperties":false,"required":["view","moved"],"properties":{"view":{"type":"string","enum":["graph","list"]},"selectedId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"moved":{"type":"array","maxItems":5000,"items":{"title":"MovedNode","type":"object","additionalProperties":false,"required":["id","x","y"],"properties":{"id":{"type":"string","pattern":"^[0-9a-f]{32}$"},"x":{"type":"number","minimum":-1000000,"maximum":1000000},"y":{"type":"number","minimum":-1000000,"maximum":1000000}}}},"inspectorScroll":{"type":"number","minimum":0,"maximum":1000000,"description":"How far down the inspector of the selected dependency is scrolled, in pixels."},"viewport":{"title":"GraphViewport","description":"Absent means that the whole graph is fitted to view.","type":"object","additionalProperties":false,"required":["x","y","zoom"],"properties":{"x":{"type":"number"},"y":{"type":"number"},"zoom":{"type":"number","minimum":0.02,"maximum":4}}}}};
+const schema82 = {"title":"GraphViewPayload","description":"How the developer left the graph. Only identifiers and numbers; held by the host in memory.","type":"object","additionalProperties":false,"required":["view","moved"],"properties":{"view":{"type":"string","enum":["graph","list"]},"selectedId":{"type":"string","pattern":"^[0-9a-f]{32}$"},"moved":{"type":"array","maxItems":5000,"items":{"title":"MovedNode","type":"object","additionalProperties":false,"required":["id","x","y"],"properties":{"id":{"type":"string","pattern":"^[0-9a-f]{32}$"},"x":{"type":"number","minimum":-1000000,"maximum":1000000},"y":{"type":"number","minimum":-1000000,"maximum":1000000}}}},"inspectorScroll":{"type":"number","minimum":0,"maximum":1000000,"description":"How far down the inspector of the selected dependency is scrolled, in pixels."},"filters":{"title":"GraphFilters","description":"What the developer asked to see. Absent, or empty, means everything. Held by the host in memory only.","type":"object","additionalProperties":false,"properties":{"categories":{"type":"array","uniqueItems":true,"maxItems":5,"description":"The categories turned on. Empty or absent means all of them. Other / Unclassified has its own option.","items":{"type":"string","enum":["http-api","database","messaging","cache","storage"]}},"excludeUnclassified":{"type":"boolean","description":"Other / Unclassified dependencies are left out. False if absent."},"search":{"type":"string","maxLength":500,"description":"The text searched for, as the developer typed it."}}},"viewport":{"title":"GraphViewport","description":"Absent means that the whole graph is fitted to view.","type":"object","additionalProperties":false,"required":["x","y","zoom"],"properties":{"x":{"type":"number"},"y":{"type":"number"},"zoom":{"type":"number","minimum":0.02,"maximum":4}}}}};
 
 function validate58(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -7584,7 +7584,7 @@ return false;
 else {
 const _errs9 = errors;
 for(const key1 in data2){
-if(!(((((key1 === "view") || (key1 === "selectedId")) || (key1 === "moved")) || (key1 === "inspectorScroll")) || (key1 === "viewport"))){
+if(!((((((key1 === "view") || (key1 === "selectedId")) || (key1 === "moved")) || (key1 === "inspectorScroll")) || (key1 === "filters")) || (key1 === "viewport"))){
 validate58.errors = [{instancePath:instancePath+"/payload",schemaPath:"#/$defs/GraphViewPayload/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"}];
 return false;
 break;
@@ -7790,32 +7790,74 @@ else {
 var valid2 = true;
 }
 if(valid2){
-if(data2.viewport !== undefined){
-let data11 = data2.viewport;
+if(data2.filters !== undefined){
+let data11 = data2.filters;
 const _errs27 = errors;
 if(errors === _errs27){
 if(data11 && typeof data11 == "object" && !Array.isArray(data11)){
-let missing3;
-if((((data11.x === undefined) && (missing3 = "x")) || ((data11.y === undefined) && (missing3 = "y"))) || ((data11.zoom === undefined) && (missing3 = "zoom"))){
-validate58.errors = [{instancePath:instancePath+"/payload/viewport",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/required",keyword:"required",params:{missingProperty: missing3},message:"must have required property '"+missing3+"'"}];
-return false;
-}
-else {
 const _errs29 = errors;
 for(const key3 in data11){
-if(!(((key3 === "x") || (key3 === "y")) || (key3 === "zoom"))){
-validate58.errors = [{instancePath:instancePath+"/payload/viewport",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"}];
+if(!(((key3 === "categories") || (key3 === "excludeUnclassified")) || (key3 === "search"))){
+validate58.errors = [{instancePath:instancePath+"/payload/filters",schemaPath:"#/$defs/GraphViewPayload/properties/filters/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"}];
 return false;
 break;
 }
 }
 if(_errs29 === errors){
-if(data11.x !== undefined){
-let data12 = data11.x;
+if(data11.categories !== undefined){
+let data12 = data11.categories;
 const _errs30 = errors;
-if(!((typeof data12 == "number") && (isFinite(data12)))){
-validate58.errors = [{instancePath:instancePath+"/payload/viewport/x",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/properties/x/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+if(errors === _errs30){
+if(Array.isArray(data12)){
+if(data12.length > 5){
+validate58.errors = [{instancePath:instancePath+"/payload/filters/categories",schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/categories/maxItems",keyword:"maxItems",params:{limit: 5},message:"must NOT have more than 5 items"}];
 return false;
+}
+else {
+var valid6 = true;
+const len1 = data12.length;
+for(let i1=0; i1<len1; i1++){
+let data13 = data12[i1];
+const _errs32 = errors;
+if(typeof data13 !== "string"){
+validate58.errors = [{instancePath:instancePath+"/payload/filters/categories/" + i1,schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/categories/items/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+if(!(((((data13 === "http-api") || (data13 === "database")) || (data13 === "messaging")) || (data13 === "cache")) || (data13 === "storage"))){
+validate58.errors = [{instancePath:instancePath+"/payload/filters/categories/" + i1,schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/categories/items/enum",keyword:"enum",params:{allowedValues: schema82.properties.filters.properties.categories.items.enum},message:"must be equal to one of the allowed values"}];
+return false;
+}
+var valid6 = _errs32 === errors;
+if(!valid6){
+break;
+}
+}
+if(valid6){
+let i2 = data12.length;
+let j0;
+if(i2 > 1){
+const indices0 = {};
+for(;i2--;){
+let item0 = data12[i2];
+if(typeof item0 !== "string"){
+continue;
+}
+if(typeof indices0[item0] == "number"){
+j0 = indices0[item0];
+validate58.errors = [{instancePath:instancePath+"/payload/filters/categories",schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/categories/uniqueItems",keyword:"uniqueItems",params:{i: i2, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i2+" are identical)"}];
+return false;
+break;
+}
+indices0[item0] = i2;
+}
+}
+}
+}
+}
+else {
+validate58.errors = [{instancePath:instancePath+"/payload/filters/categories",schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/categories/type",keyword:"type",params:{type: "array"},message:"must be array"}];
+return false;
+}
 }
 var valid5 = _errs30 === errors;
 }
@@ -7823,30 +7865,110 @@ else {
 var valid5 = true;
 }
 if(valid5){
-if(data11.y !== undefined){
-let data13 = data11.y;
-const _errs32 = errors;
-if(!((typeof data13 == "number") && (isFinite(data13)))){
-validate58.errors = [{instancePath:instancePath+"/payload/viewport/y",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/properties/y/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+if(data11.excludeUnclassified !== undefined){
+const _errs34 = errors;
+if(typeof data11.excludeUnclassified !== "boolean"){
+validate58.errors = [{instancePath:instancePath+"/payload/filters/excludeUnclassified",schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/excludeUnclassified/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
 return false;
 }
-var valid5 = _errs32 === errors;
+var valid5 = _errs34 === errors;
 }
 else {
 var valid5 = true;
 }
 if(valid5){
-if(data11.zoom !== undefined){
-let data14 = data11.zoom;
-const _errs34 = errors;
-if(errors === _errs34){
-if((typeof data14 == "number") && (isFinite(data14))){
-if(data14 > 4 || isNaN(data14)){
+if(data11.search !== undefined){
+let data15 = data11.search;
+const _errs36 = errors;
+if(errors === _errs36){
+if(typeof data15 === "string"){
+if(data15.length > 500){
+validate58.errors = [{instancePath:instancePath+"/payload/filters/search",schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/search/maxLength",keyword:"maxLength",params:{limit: 500},message:"must NOT have more than 500 characters"}];
+return false;
+}
+}
+else {
+validate58.errors = [{instancePath:instancePath+"/payload/filters/search",schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/search/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+var valid5 = _errs36 === errors;
+}
+else {
+var valid5 = true;
+}
+}
+}
+}
+}
+else {
+validate58.errors = [{instancePath:instancePath+"/payload/filters",schemaPath:"#/$defs/GraphViewPayload/properties/filters/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+var valid2 = _errs27 === errors;
+}
+else {
+var valid2 = true;
+}
+if(valid2){
+if(data2.viewport !== undefined){
+let data16 = data2.viewport;
+const _errs38 = errors;
+if(errors === _errs38){
+if(data16 && typeof data16 == "object" && !Array.isArray(data16)){
+let missing3;
+if((((data16.x === undefined) && (missing3 = "x")) || ((data16.y === undefined) && (missing3 = "y"))) || ((data16.zoom === undefined) && (missing3 = "zoom"))){
+validate58.errors = [{instancePath:instancePath+"/payload/viewport",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/required",keyword:"required",params:{missingProperty: missing3},message:"must have required property '"+missing3+"'"}];
+return false;
+}
+else {
+const _errs40 = errors;
+for(const key4 in data16){
+if(!(((key4 === "x") || (key4 === "y")) || (key4 === "zoom"))){
+validate58.errors = [{instancePath:instancePath+"/payload/viewport",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"}];
+return false;
+break;
+}
+}
+if(_errs40 === errors){
+if(data16.x !== undefined){
+let data17 = data16.x;
+const _errs41 = errors;
+if(!((typeof data17 == "number") && (isFinite(data17)))){
+validate58.errors = [{instancePath:instancePath+"/payload/viewport/x",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/properties/x/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+return false;
+}
+var valid8 = _errs41 === errors;
+}
+else {
+var valid8 = true;
+}
+if(valid8){
+if(data16.y !== undefined){
+let data18 = data16.y;
+const _errs43 = errors;
+if(!((typeof data18 == "number") && (isFinite(data18)))){
+validate58.errors = [{instancePath:instancePath+"/payload/viewport/y",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/properties/y/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+return false;
+}
+var valid8 = _errs43 === errors;
+}
+else {
+var valid8 = true;
+}
+if(valid8){
+if(data16.zoom !== undefined){
+let data19 = data16.zoom;
+const _errs45 = errors;
+if(errors === _errs45){
+if((typeof data19 == "number") && (isFinite(data19))){
+if(data19 > 4 || isNaN(data19)){
 validate58.errors = [{instancePath:instancePath+"/payload/viewport/zoom",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/properties/zoom/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"}];
 return false;
 }
 else {
-if(data14 < 0.02 || isNaN(data14)){
+if(data19 < 0.02 || isNaN(data19)){
 validate58.errors = [{instancePath:instancePath+"/payload/viewport/zoom",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/properties/zoom/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0.02},message:"must be >= 0.02"}];
 return false;
 }
@@ -7857,10 +7979,10 @@ validate58.errors = [{instancePath:instancePath+"/payload/viewport/zoom",schemaP
 return false;
 }
 }
-var valid5 = _errs34 === errors;
+var valid8 = _errs45 === errors;
 }
 else {
-var valid5 = true;
+var valid8 = true;
 }
 }
 }
@@ -7872,10 +7994,11 @@ validate58.errors = [{instancePath:instancePath+"/payload/viewport",schemaPath:"
 return false;
 }
 }
-var valid2 = _errs27 === errors;
+var valid2 = _errs38 === errors;
 }
 else {
 var valid2 = true;
+}
 }
 }
 }
@@ -7990,7 +8113,7 @@ return false;
 else {
 const _errs9 = errors;
 for(const key1 in data2){
-if(!(((((key1 === "view") || (key1 === "selectedId")) || (key1 === "moved")) || (key1 === "inspectorScroll")) || (key1 === "viewport"))){
+if(!((((((key1 === "view") || (key1 === "selectedId")) || (key1 === "moved")) || (key1 === "inspectorScroll")) || (key1 === "filters")) || (key1 === "viewport"))){
 validate60.errors = [{instancePath:instancePath+"/payload",schemaPath:"#/$defs/GraphViewPayload/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"}];
 return false;
 break;
@@ -8196,32 +8319,74 @@ else {
 var valid2 = true;
 }
 if(valid2){
-if(data2.viewport !== undefined){
-let data11 = data2.viewport;
+if(data2.filters !== undefined){
+let data11 = data2.filters;
 const _errs27 = errors;
 if(errors === _errs27){
 if(data11 && typeof data11 == "object" && !Array.isArray(data11)){
-let missing3;
-if((((data11.x === undefined) && (missing3 = "x")) || ((data11.y === undefined) && (missing3 = "y"))) || ((data11.zoom === undefined) && (missing3 = "zoom"))){
-validate60.errors = [{instancePath:instancePath+"/payload/viewport",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/required",keyword:"required",params:{missingProperty: missing3},message:"must have required property '"+missing3+"'"}];
-return false;
-}
-else {
 const _errs29 = errors;
 for(const key3 in data11){
-if(!(((key3 === "x") || (key3 === "y")) || (key3 === "zoom"))){
-validate60.errors = [{instancePath:instancePath+"/payload/viewport",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"}];
+if(!(((key3 === "categories") || (key3 === "excludeUnclassified")) || (key3 === "search"))){
+validate60.errors = [{instancePath:instancePath+"/payload/filters",schemaPath:"#/$defs/GraphViewPayload/properties/filters/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"}];
 return false;
 break;
 }
 }
 if(_errs29 === errors){
-if(data11.x !== undefined){
-let data12 = data11.x;
+if(data11.categories !== undefined){
+let data12 = data11.categories;
 const _errs30 = errors;
-if(!((typeof data12 == "number") && (isFinite(data12)))){
-validate60.errors = [{instancePath:instancePath+"/payload/viewport/x",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/properties/x/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+if(errors === _errs30){
+if(Array.isArray(data12)){
+if(data12.length > 5){
+validate60.errors = [{instancePath:instancePath+"/payload/filters/categories",schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/categories/maxItems",keyword:"maxItems",params:{limit: 5},message:"must NOT have more than 5 items"}];
 return false;
+}
+else {
+var valid6 = true;
+const len1 = data12.length;
+for(let i1=0; i1<len1; i1++){
+let data13 = data12[i1];
+const _errs32 = errors;
+if(typeof data13 !== "string"){
+validate60.errors = [{instancePath:instancePath+"/payload/filters/categories/" + i1,schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/categories/items/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+if(!(((((data13 === "http-api") || (data13 === "database")) || (data13 === "messaging")) || (data13 === "cache")) || (data13 === "storage"))){
+validate60.errors = [{instancePath:instancePath+"/payload/filters/categories/" + i1,schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/categories/items/enum",keyword:"enum",params:{allowedValues: schema82.properties.filters.properties.categories.items.enum},message:"must be equal to one of the allowed values"}];
+return false;
+}
+var valid6 = _errs32 === errors;
+if(!valid6){
+break;
+}
+}
+if(valid6){
+let i2 = data12.length;
+let j0;
+if(i2 > 1){
+const indices0 = {};
+for(;i2--;){
+let item0 = data12[i2];
+if(typeof item0 !== "string"){
+continue;
+}
+if(typeof indices0[item0] == "number"){
+j0 = indices0[item0];
+validate60.errors = [{instancePath:instancePath+"/payload/filters/categories",schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/categories/uniqueItems",keyword:"uniqueItems",params:{i: i2, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i2+" are identical)"}];
+return false;
+break;
+}
+indices0[item0] = i2;
+}
+}
+}
+}
+}
+else {
+validate60.errors = [{instancePath:instancePath+"/payload/filters/categories",schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/categories/type",keyword:"type",params:{type: "array"},message:"must be array"}];
+return false;
+}
 }
 var valid5 = _errs30 === errors;
 }
@@ -8229,30 +8394,110 @@ else {
 var valid5 = true;
 }
 if(valid5){
-if(data11.y !== undefined){
-let data13 = data11.y;
-const _errs32 = errors;
-if(!((typeof data13 == "number") && (isFinite(data13)))){
-validate60.errors = [{instancePath:instancePath+"/payload/viewport/y",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/properties/y/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+if(data11.excludeUnclassified !== undefined){
+const _errs34 = errors;
+if(typeof data11.excludeUnclassified !== "boolean"){
+validate60.errors = [{instancePath:instancePath+"/payload/filters/excludeUnclassified",schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/excludeUnclassified/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"}];
 return false;
 }
-var valid5 = _errs32 === errors;
+var valid5 = _errs34 === errors;
 }
 else {
 var valid5 = true;
 }
 if(valid5){
-if(data11.zoom !== undefined){
-let data14 = data11.zoom;
-const _errs34 = errors;
-if(errors === _errs34){
-if((typeof data14 == "number") && (isFinite(data14))){
-if(data14 > 4 || isNaN(data14)){
+if(data11.search !== undefined){
+let data15 = data11.search;
+const _errs36 = errors;
+if(errors === _errs36){
+if(typeof data15 === "string"){
+if(data15.length > 500){
+validate60.errors = [{instancePath:instancePath+"/payload/filters/search",schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/search/maxLength",keyword:"maxLength",params:{limit: 500},message:"must NOT have more than 500 characters"}];
+return false;
+}
+}
+else {
+validate60.errors = [{instancePath:instancePath+"/payload/filters/search",schemaPath:"#/$defs/GraphViewPayload/properties/filters/properties/search/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+var valid5 = _errs36 === errors;
+}
+else {
+var valid5 = true;
+}
+}
+}
+}
+}
+else {
+validate60.errors = [{instancePath:instancePath+"/payload/filters",schemaPath:"#/$defs/GraphViewPayload/properties/filters/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+var valid2 = _errs27 === errors;
+}
+else {
+var valid2 = true;
+}
+if(valid2){
+if(data2.viewport !== undefined){
+let data16 = data2.viewport;
+const _errs38 = errors;
+if(errors === _errs38){
+if(data16 && typeof data16 == "object" && !Array.isArray(data16)){
+let missing3;
+if((((data16.x === undefined) && (missing3 = "x")) || ((data16.y === undefined) && (missing3 = "y"))) || ((data16.zoom === undefined) && (missing3 = "zoom"))){
+validate60.errors = [{instancePath:instancePath+"/payload/viewport",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/required",keyword:"required",params:{missingProperty: missing3},message:"must have required property '"+missing3+"'"}];
+return false;
+}
+else {
+const _errs40 = errors;
+for(const key4 in data16){
+if(!(((key4 === "x") || (key4 === "y")) || (key4 === "zoom"))){
+validate60.errors = [{instancePath:instancePath+"/payload/viewport",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"}];
+return false;
+break;
+}
+}
+if(_errs40 === errors){
+if(data16.x !== undefined){
+let data17 = data16.x;
+const _errs41 = errors;
+if(!((typeof data17 == "number") && (isFinite(data17)))){
+validate60.errors = [{instancePath:instancePath+"/payload/viewport/x",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/properties/x/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+return false;
+}
+var valid8 = _errs41 === errors;
+}
+else {
+var valid8 = true;
+}
+if(valid8){
+if(data16.y !== undefined){
+let data18 = data16.y;
+const _errs43 = errors;
+if(!((typeof data18 == "number") && (isFinite(data18)))){
+validate60.errors = [{instancePath:instancePath+"/payload/viewport/y",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/properties/y/type",keyword:"type",params:{type: "number"},message:"must be number"}];
+return false;
+}
+var valid8 = _errs43 === errors;
+}
+else {
+var valid8 = true;
+}
+if(valid8){
+if(data16.zoom !== undefined){
+let data19 = data16.zoom;
+const _errs45 = errors;
+if(errors === _errs45){
+if((typeof data19 == "number") && (isFinite(data19))){
+if(data19 > 4 || isNaN(data19)){
 validate60.errors = [{instancePath:instancePath+"/payload/viewport/zoom",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/properties/zoom/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"}];
 return false;
 }
 else {
-if(data14 < 0.02 || isNaN(data14)){
+if(data19 < 0.02 || isNaN(data19)){
 validate60.errors = [{instancePath:instancePath+"/payload/viewport/zoom",schemaPath:"#/$defs/GraphViewPayload/properties/viewport/properties/zoom/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0.02},message:"must be >= 0.02"}];
 return false;
 }
@@ -8263,10 +8508,10 @@ validate60.errors = [{instancePath:instancePath+"/payload/viewport/zoom",schemaP
 return false;
 }
 }
-var valid5 = _errs34 === errors;
+var valid8 = _errs45 === errors;
 }
 else {
-var valid5 = true;
+var valid8 = true;
 }
 }
 }
@@ -8278,10 +8523,11 @@ validate60.errors = [{instancePath:instancePath+"/payload/viewport",schemaPath:"
 return false;
 }
 }
-var valid2 = _errs27 === errors;
+var valid2 = _errs38 === errors;
 }
 else {
 var valid2 = true;
+}
 }
 }
 }

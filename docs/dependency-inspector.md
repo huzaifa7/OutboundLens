@@ -6,7 +6,7 @@ The inspector shows everything a scan found about one dependency: what it is, wh
 
 Select a dependency in the [graph](dependency-graph.md), by clicking it or with Enter or Space. The inspector opens to the right of the graph, or below it when the view is narrow.
 
-Selecting another dependency changes what it shows. **Close**, Escape, or clicking the graph's background closes it. Selecting an application closes it too. **Show in list** takes you to the same dependency in the list.
+Selecting another dependency changes what it shows. **Close**, Escape, or clicking the graph's background closes it. Selecting an application closes it too. A [search or filter](search-and-filters.md) that hides the selected dependency closes it too, and says so. **Show in list** takes you to the same dependency in the list.
 
 ## What it shows
 

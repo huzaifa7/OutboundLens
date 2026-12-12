@@ -1,0 +1,9 @@
+{
+  "protocolVersion": "1.7",
+  "type": "webview/saveGraphView",
+  "payload": {
+    "view": "graph",
+    "moved": [],
+    "filters": {}
+  }
+}

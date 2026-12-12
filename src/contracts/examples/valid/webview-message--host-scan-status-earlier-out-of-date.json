@@ -1,0 +1,10 @@
+{
+  "protocolVersion": "1.8",
+  "type": "host/scanStatus",
+  "payload": {
+    "state": "failed",
+    "resultsAt": "2026-12-12T14:32:05.123Z",
+    "outOfDate": true,
+    "showingEarlierResults": true
+  }
+}

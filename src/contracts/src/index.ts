@@ -11,7 +11,7 @@ export type { ValidationError, Validator } from './generated/validators.js';
 export * from './generated/validators.js';
 
 /** The protocol version spoken by this build (research R4). */
-export const PROTOCOL_VERSION = '1.7';
+export const PROTOCOL_VERSION = '1.8';
 
 export const SCHEMA_NAMES = [
   'analyzer-notification',

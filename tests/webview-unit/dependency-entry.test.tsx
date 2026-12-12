@@ -212,7 +212,7 @@ describe('a dependency found in source code', () => {
 
     expect(opened(vscode)).toEqual([
       {
-        protocolVersion: '1.7',
+        protocolVersion: '1.8',
         type: 'webview/openSource',
         payload: { workspaceFolder: 0, findingId: source().id, target: 'use' },
       },
@@ -243,7 +243,7 @@ describe('a dependency found in source code', () => {
 
     expect(opened(vscode)).toEqual([
       {
-        protocolVersion: '1.7',
+        protocolVersion: '1.8',
         type: 'webview/openSource',
         payload: { workspaceFolder: 0, findingId: setting().id, target: 'use' },
       },

@@ -30,6 +30,10 @@ export interface OutboundLensTestApi {
   injectRawWebviewMessage(raw: unknown): RouteOutcome;
   /** Every line written to the OutboundLens log channel in this session (test runs only). */
   logOutput(): readonly string[];
+  /** The id of the most recent analyzer process, to check that none is left (test runs only). */
+  analyzerProcessId(): number | undefined;
+  /** What the extension does when it is turned off or the window closes (test runs only). */
+  shutdown(): void;
   /**
    * Milliseconds from the bundle's first statement until `activate()` returned (SC-011): module
    * evaluation plus activation, without the editor's own scheduling. Undefined outside the bundle.

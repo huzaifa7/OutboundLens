@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import * as vscode from 'vscode';
-import { CANARY, EXTENSION_ID, requestAnalyzerHealth } from '../editor-support/harness.ts';
+import { CANARY, EXTENSION_ID, requestAnalyzerHealth, waitFor } from '../editor-support/harness.ts';
 import type { OutboundLensTestApi } from '../../src/extension/src/test-api.ts';
 
 /** The walking skeleton end to end: host ↔ Webview ↔ analyzer (FR-027, FR-028, SC-008, SC-011). */
@@ -67,7 +69,7 @@ describe('walking skeleton', () => {
     assert.ok(selectedId !== undefined);
     const saved = { view: 'graph', selectedId, moved: [{ id: selectedId, x: 40, y: 80 }] };
     const outcome = api.injectRawWebviewMessage({
-      protocolVersion: '1.7',
+      protocolVersion: '1.8',
       type: 'webview/saveGraphView',
       payload: saved,
     });
@@ -90,7 +92,7 @@ describe('walking skeleton', () => {
 
     // What the inspector sends: the selection and its scroll, then each piece of evidence opened.
     const send = (type: string, payload: unknown) =>
-      api.injectRawWebviewMessage({ protocolVersion: '1.7', type, payload });
+      api.injectRawWebviewMessage({ protocolVersion: '1.8', type, payload });
     const view = { view: 'graph', selectedId: inspected.id, inspectorScroll: 40, moved: [] };
     assert.equal(send('webview/saveGraphView', view).accepted, true);
     const opened = vscode.window.onDidChangeActiveTextEditor;
@@ -118,7 +120,7 @@ describe('walking skeleton', () => {
 
   it('remembers the filters, and never writes the typed text to the log (F7, SC-009)', async () => {
     const send = (type: string, payload: unknown) =>
-      api.injectRawWebviewMessage({ protocolVersion: '1.7', type, payload });
+      api.injectRawWebviewMessage({ protocolVersion: '1.8', type, payload });
     // The Webview cannot be typed into from here, so the canary is sent as the search text.
     const filters = { categories: ['database'], excludeUnclassified: true, search: CANARY };
     const view = { view: 'graph', moved: [], filters };
@@ -138,6 +140,82 @@ describe('walking skeleton', () => {
 
     // Leave nothing behind for the tests that follow.
     assert.equal(send('webview/saveGraphView', { view: 'graph', moved: [] }).accepted, true);
+  });
+
+  it('holds no secret or changed path through a failure, a cancel, a partial result and a change (F8, SC-009)', async () => {
+    const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
+    assert.ok(folder, 'no workspace folder is open');
+    const everything = (): string =>
+      JSON.stringify([api.scanStatus(), api.scanResults()]) + api.logOutput().join('\n');
+    const secrets = ['OUTBOUNDLENS_CANARY', CANARY];
+    const assertClean = (when: string, extra: readonly string[] = []): void => {
+      const shown = everything();
+      for (const secret of [...secrets, ...extra])
+        assert.ok(!shown.includes(secret), `${secret} reached a status, result or log ${when}`);
+    };
+
+    // A partial result: the fixture holds one deliberately broken file.
+    await vscode.commands.executeCommand('outboundLens.scan');
+    await api.whenScanFinished();
+    assert.equal(api.scanStatus().state, 'partial');
+    assertClean('after a partial scan');
+
+    // A cancel.
+    await vscode.commands.executeCommand('outboundLens.scan');
+    api.injectRawWebviewMessage({
+      protocolVersion: '1.8',
+      type: 'webview/cancelScan',
+      payload: {},
+    });
+    await api.whenScanFinished();
+    assertClean('after a cancel');
+
+    // A failure: the analyzer is killed under the scan.
+    await vscode.commands.executeCommand('outboundLens.scan');
+    const pid = await waitFor(() => api.analyzerProcessId(), 10_000, 'the analyzer to start');
+    try {
+      process.kill(pid);
+    } catch {
+      // It had already finished; the scan then ends normally, which is also checked.
+    }
+    await api.whenScanFinished();
+    assert.notEqual(api.scanStatus().state, 'running');
+    assertClean('after a failure');
+
+    // A change to a settings file during and after a scan, with the secret inside it.
+    await vscode.commands.executeCommand('outboundLens.scan');
+    await api.whenScanFinished();
+    const name = 'appsettings.Canary.json';
+    const changed = vscode.Uri.joinPath(folder, name);
+    const body = JSON.stringify({ Api: { Url: 'https://change.invalid', Key: CANARY } });
+    await vscode.workspace.fs.writeFile(changed, new TextEncoder().encode(body));
+    try {
+      await waitFor(
+        () => (api.scanStatus().outOfDate === true ? true : undefined),
+        10_000,
+        'the results to be marked out of date',
+      );
+      assertClean('after a workspace change', [name, 'Canary.json']);
+    } finally {
+      await vscode.workspace.fs.delete(changed);
+    }
+  });
+
+  it('adds no network use or dependency in the lifecycle code (FR-020)', () => {
+    const extension = vscode.extensions.getExtension(EXTENSION_ID);
+    assert.ok(extension);
+    const sources = ['scan/change-filter.ts', 'scan/workspace-changes.ts'].map((file) =>
+      readFileSync(join(extension.extensionPath, 'src', file), 'utf8'),
+    );
+    for (const source of sources) {
+      const imports = [...source.matchAll(/(?:from|import)\s+['"]([^'"]+)['"]/g)].map((m) => m[1]);
+      assert.deepEqual(
+        imports.filter((i) => !i?.startsWith('.') && i !== 'node:path'),
+        [],
+        'the lifecycle code imports a module beyond its own and node:path',
+      );
+      assert.ok(!/\b(fetch|XMLHttpRequest|WebSocket|http|https|net)\b\s*[(.]/.test(source));
+    }
   });
 
   it('rejects an unknown Webview message type', () => {

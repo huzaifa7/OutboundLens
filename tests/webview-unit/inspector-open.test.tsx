@@ -25,7 +25,7 @@ const DECLARATION = 'Declared at src/Api/Urls.cs:3';
 const ENTRY = 'src/Api/appsettings.json:7:3';
 
 const sent = (findingId: string, target: string, keepFocus: boolean) => ({
-  protocolVersion: '1.7',
+  protocolVersion: '1.8',
   type: 'webview/openSource',
   payload: { workspaceFolder: 0, findingId, target, placement: 'beside', keepFocus },
 });

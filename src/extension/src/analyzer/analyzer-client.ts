@@ -94,9 +94,18 @@ export interface AnalyzerClientOptions {
  */
 export class AnalyzerClient {
   private readonly options: AnalyzerClientOptions;
+  private lastPid: number | undefined;
 
   constructor(options: AnalyzerClientOptions) {
     this.options = options;
+  }
+
+  /**
+   * The id of the most recent analyzer process. For the test harness only: it is how a test checks
+   * that a cancelled scan left no process behind. Never logged or sent to the Webview.
+   */
+  lastProcessId(): number | undefined {
+    return this.lastPid;
   }
 
   async health(): Promise<HealthOutcome> {
@@ -368,6 +377,7 @@ export class AnalyzerClient {
           cwd: this.options.cwd,
           env: this.options.environment(),
         });
+        this.lastPid = child.pid;
       } catch (error) {
         fail('analyzer.start_failed', 'spawn_threw', errorCode(error));
         return;

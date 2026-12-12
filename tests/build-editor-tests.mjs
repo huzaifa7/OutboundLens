@@ -4,7 +4,12 @@ import { readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { build } from 'esbuild';
 
-const suites = ['extension-integration', 'extension-navigation', 'extension-e2e'];
+const suites = [
+  'extension-integration',
+  'extension-navigation',
+  'extension-lifecycle',
+  'extension-e2e',
+];
 const entryPoints = suites.flatMap((suite) =>
   readdirSync(join('tests', suite), { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.test.ts'))

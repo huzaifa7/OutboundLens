@@ -1,0 +1,5 @@
+{
+  "protocolVersion": "1.8",
+  "type": "host/scanStatus",
+  "payload": { "state": "complete", "resultsAt": "2026-12-12T14:32:05Z", "outOfDate": true }
+}

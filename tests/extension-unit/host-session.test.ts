@@ -73,7 +73,7 @@ function setup(
 
 describe('HostSession', () => {
   const saved = {
-    protocolVersion: '1.7',
+    protocolVersion: '1.8',
     type: 'webview/saveGraphView' as const,
     payload: {
       view: 'list' as const,
@@ -89,7 +89,7 @@ describe('HostSession', () => {
     session.ready();
 
     expect(posted[0]).toEqual({
-      protocolVersion: '1.7',
+      protocolVersion: '1.8',
       type: 'host/graphView',
       payload: saved.payload,
     });
@@ -113,7 +113,7 @@ describe('HostSession', () => {
   describe('the filters in the graph view (F7, FR-016)', () => {
     const filtered = {
       ...saved,
-      protocolVersion: '1.7',
+      protocolVersion: '1.8',
       payload: {
         ...saved.payload,
         filters: {
@@ -131,7 +131,7 @@ describe('HostSession', () => {
       session.ready();
 
       expect(posted[0]).toEqual({
-        protocolVersion: '1.7',
+        protocolVersion: '1.8',
         type: 'host/graphView',
         payload: filtered.payload,
       });
@@ -265,7 +265,7 @@ describe('HostSession', () => {
     });
 
     session.pong({
-      protocolVersion: '1.7',
+      protocolVersion: '1.8',
       type: 'webview/pong',
       requestId: ID,
       payload: { nonce: 'wrong-wrong-wrong-wrong' },
@@ -274,7 +274,7 @@ describe('HostSession', () => {
       logs.some((l) => l.startsWith('webview.message_rejected') && l.includes('pong_mismatch')),
     ).toBe(true);
     session.pong({
-      protocolVersion: '1.7',
+      protocolVersion: '1.8',
       type: 'webview/pong',
       requestId: ID,
       payload: ping.payload,
@@ -286,14 +286,14 @@ describe('HostSession', () => {
   it('answers a health request with a validated host/analyzerHealth carrying its requestId', async () => {
     const { session, posted } = setup();
     await session.checkAnalyzerHealth({
-      protocolVersion: '1.7',
+      protocolVersion: '1.8',
       type: 'webview/requestAnalyzerHealth',
       requestId: ID,
       payload: {},
     });
     const message = session.lastAnalyzerHealth();
     expect(message).toEqual({
-      protocolVersion: '1.7',
+      protocolVersion: '1.8',
       type: 'host/analyzerHealth',
       requestId: ID,
       payload: { state: 'ok', health },
@@ -311,7 +311,7 @@ describe('HostSession', () => {
     };
     const { session, onDiagnostic } = setup({ ok: false, diagnostic });
     await session.checkAnalyzerHealth({
-      protocolVersion: '1.7',
+      protocolVersion: '1.8',
       type: 'webview/requestAnalyzerHealth',
       payload: {},
     });
@@ -335,7 +335,7 @@ describe('HostSession', () => {
     const { session, openSource } = setup();
     const payload = { workspaceFolder: 0, findingId: 'a'.repeat(32), target: 'use' as const };
 
-    session.openSource({ protocolVersion: '1.7', type: 'webview/openSource', payload });
+    session.openSource({ protocolVersion: '1.8', type: 'webview/openSource', payload });
 
     expect(openSource).toHaveBeenCalledWith(payload);
   });

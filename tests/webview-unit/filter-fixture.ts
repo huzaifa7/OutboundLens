@@ -209,7 +209,7 @@ export function showFilterResults(view: 'graph' | 'list', saved?: GraphViewPaylo
   const app = renderApp(view);
   if (saved) {
     act(() => {
-      app.vscode.deliver({ protocolVersion: '1.7', type: 'host/graphView', payload: saved });
+      app.vscode.deliver({ protocolVersion: '1.8', type: 'host/graphView', payload: saved });
     });
   }
   showResults(app);

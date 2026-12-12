@@ -99,7 +99,7 @@ describe('schema rules', () => {
 
 describe('graph view state', () => {
   const moved = (count: number): unknown => ({
-    protocolVersion: '1.7',
+    protocolVersion: '1.8',
     type: 'webview/saveGraphView',
     payload: {
       view: 'graph',

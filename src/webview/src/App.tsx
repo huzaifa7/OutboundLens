@@ -20,8 +20,10 @@ import {
 } from './graph/view-state.ts';
 import { ResultsList } from './results/ResultsList.tsx';
 import {
+  ageText,
   announcement,
-  EARLIER_RESULTS_TEXT,
+  earlierText,
+  OUT_OF_DATE_TEXT,
   NOT_SCANNED,
   progressText,
   withResults,
@@ -377,7 +379,9 @@ export function App({ bridge }: { bridge: Bridge }) {
         {announcement(scan)}
       </p>
       {progress !== undefined && <p className="subtitle">{progress}</p>}
-      {scan.status.showingEarlierResults && <p className="subtitle">{EARLIER_RESULTS_TEXT}</p>}
+      {ageText(scan) !== undefined && <p className="subtitle scan-age">{ageText(scan)}</p>}
+      {earlierText(scan) !== undefined && <p className="subtitle scan-age">{earlierText(scan)}</p>}
+      {scan.status.outOfDate && <p className="notice scan-age">{OUT_OF_DATE_TEXT}</p>}
       <div ref={viewSwitch} role="group" aria-label="View" className="view-switch">
         <button
           type="button"

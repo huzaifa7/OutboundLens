@@ -300,6 +300,16 @@
               "type": "boolean",
               "const": true,
               "description": "The results the Webview holds are from an earlier scan than this status describes."
+            },
+            "resultsAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$",
+              "description": "When the results the Webview holds were produced (ISO 8601, UTC)."
+            },
+            "outOfDate": {
+              "type": "boolean",
+              "const": true,
+              "description": "The workspace has changed since the results were produced, so they may be out of date. Only ever true."
             }
           }
         }

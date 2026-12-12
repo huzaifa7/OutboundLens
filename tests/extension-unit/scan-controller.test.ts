@@ -95,7 +95,10 @@ function setup(folders: ScanFolder[] = [{ name: 'shop', path: '/work/shop' }]) {
   const notifications: Notification[] = [];
   /** For each scan's results, the files it was asked to fingerprint. */
   const fingerprinted: string[][] = [];
+  /** The time the controller sees; tests move it. */
+  const clock = { at: '2026-12-12T14:30:00Z' };
   const controller = new ScanController({
+    now: () => new Date(clock.at),
     fingerprints: () => {
       const files: string[] = [];
       const set = fingerprinted.push(files);
@@ -155,6 +158,7 @@ function setup(folders: ScanFolder[] = [{ name: 'shop', path: '/work/shop' }]) {
     folders,
     notifications,
     fingerprinted,
+    clock,
   };
 }
 
@@ -320,7 +324,7 @@ describe('ScanController', () => {
     expect(statuses).toEqual([
       { state: 'running' },
       { state: 'running', progress },
-      { state: 'complete', summary },
+      { state: 'complete', summary, resultsAt: '2026-12-12T14:30:00Z' },
     ]);
     expect(results.slice(1)).toEqual([
       {
@@ -340,7 +344,11 @@ describe('ScanController', () => {
         folderNames: ['shop'],
       },
     ]);
-    expect(controller.status()).toEqual({ state: 'complete', summary });
+    expect(controller.status()).toEqual({
+      state: 'complete',
+      summary,
+      resultsAt: '2026-12-12T14:30:00Z',
+    });
     expect(controller.results()).toEqual({
       reset: true,
       findings: [finding(1), finding(2)],
@@ -375,7 +383,11 @@ describe('ScanController', () => {
     run().finish({ kind: 'failed', diagnostic });
     await done;
 
-    expect(controller.status()).toEqual({ state: 'failed', diagnostic });
+    expect(controller.status()).toEqual({
+      state: 'failed',
+      diagnostic,
+      resultsAt: '2026-12-12T14:30:00Z',
+    });
     expect(controller.results().findings).toHaveLength(1);
     expect(onDiagnostic).toHaveBeenCalledWith(diagnostic);
   });
@@ -430,7 +442,10 @@ describe('ScanController', () => {
     run().finish({ kind: 'cancelled' });
     await done;
 
-    expect(controller.status()).toEqual({ state: 'cancelled' });
+    expect(controller.status()).toEqual({
+      state: 'cancelled',
+      resultsAt: '2026-12-12T14:30:00Z',
+    });
     expect(controller.results().findings).toHaveLength(1);
     expect(onDiagnostic).not.toHaveBeenCalled();
   });
@@ -687,5 +702,384 @@ describe('ScanController while scanning again (Feature 5, FR-028)', () => {
     expect(controller.status()).toEqual({ state: 'no_workspace' });
     expect(controller.results().applications).toEqual([]);
     expect(controller.results().findings).toEqual([]);
+  });
+});
+
+describe('ScanController: when the results are from, and whether they may be out of date (Feature 8)', () => {
+  const records = attributionRecords(finding(1).id);
+  const grouped = {
+    findings: [finding(1)],
+    sourceFindings: [sourceFinding(1)],
+    diagnostics: [],
+    applications: [records.application],
+    dependencies: [records.dependency],
+    attributions: [records.attribution],
+  };
+  const failure: Diagnostic = {
+    code: 'analyzer.exit_nonzero',
+    severity: 'error',
+    message: 'Stopped.',
+    source: 'extension',
+  };
+  const FIRST = '2026-12-12T14:30:00Z';
+  const SECOND = '2026-12-12T15:45:10Z';
+
+  /** A scan that found something and finished at FIRST. */
+  async function scannedOnce() {
+    const scan = setup();
+    const done = scan.controller.start();
+    scan.run().handlers.batch(grouped);
+    scan.run().finish({ kind: 'completed', summary });
+    await done;
+    scan.statuses.length = 0;
+    return scan;
+  }
+
+  it('says when a scan finished, and nothing about being out of date', async () => {
+    const { controller } = await scannedOnce();
+
+    expect(controller.status()).toEqual({ state: 'complete', summary, resultsAt: FIRST });
+  });
+
+  it('gives no time while there are no results, and while a first scan runs', () => {
+    const { controller } = setup();
+
+    expect(controller.status()).toEqual({ state: 'idle' });
+    void controller.start();
+    expect(controller.status()).toEqual({ state: 'running' });
+  });
+
+  it('keeps the time of the earlier results when a scan fails or is cancelled', async () => {
+    const { controller, run, clock, statuses } = await scannedOnce();
+    clock.at = SECOND;
+
+    void controller.start();
+    expect(controller.status()).toEqual({
+      state: 'running',
+      resultsAt: FIRST,
+      showingEarlierResults: true,
+    });
+    run(1).finish({ kind: 'failed', diagnostic: failure });
+    await Promise.resolve();
+    expect(statuses.at(-1)).toEqual({
+      state: 'failed',
+      diagnostic: failure,
+      resultsAt: FIRST,
+      showingEarlierResults: true,
+    });
+
+    void controller.start();
+    run(2).finish({ kind: 'cancelled' });
+    await Promise.resolve();
+    expect(controller.status()).toEqual({
+      state: 'cancelled',
+      resultsAt: FIRST,
+      showingEarlierResults: true,
+    });
+  });
+
+  it('takes a new time when a scan replaces the results', async () => {
+    const { controller, run, clock } = await scannedOnce();
+    clock.at = SECOND;
+
+    const done = controller.start();
+    run(1).handlers.batch(grouped);
+    run(1).finish({ kind: 'completed', summary });
+    await done;
+
+    expect(controller.status()).toEqual({ state: 'complete', summary, resultsAt: SECOND });
+  });
+
+  it('dates what a cancelled first scan found, and gives no time when it found nothing', async () => {
+    const found = setup();
+    const first = found.controller.start();
+    found.run().handlers.batch({ findings: [finding(1)], diagnostics: [] });
+    found.clock.at = SECOND;
+    found.run().finish({ kind: 'cancelled' });
+    await first;
+    expect(found.controller.status()).toEqual({ state: 'cancelled', resultsAt: SECOND });
+
+    const empty = setup();
+    const second = empty.controller.start();
+    empty.run().finish({ kind: 'failed', diagnostic: failure });
+    await second;
+    expect(empty.controller.status()).toEqual({ state: 'failed', diagnostic: failure });
+  });
+
+  it('marks results out of date once, however many changes are reported', async () => {
+    const { controller, statuses } = await scannedOnce();
+
+    controller.markOutOfDate();
+    controller.markOutOfDate();
+    controller.markOutOfDate();
+
+    expect(statuses).toEqual([{ state: 'complete', summary, resultsAt: FIRST, outOfDate: true }]);
+    expect(controller.status().outOfDate).toBe(true);
+  });
+
+  it('does not change the results when it marks them', async () => {
+    const { controller, results } = await scannedOnce();
+    const before = controller.results();
+    results.length = 0;
+
+    controller.markOutOfDate();
+
+    expect(results).toEqual([]);
+    expect(controller.results()).toEqual(before);
+  });
+
+  it('knows whether the results use a file or a folder, by path, in the folder it was found in', async () => {
+    const { controller } = await scannedOnce();
+
+    expect(controller.resultsUse(0, 'appsettings.json')).toBe(true);
+    expect(controller.resultsUse(0, 'APPSETTINGS.JSON')).toBe(true);
+    expect(controller.resultsUse(0, 'src/Shop.Api')).toBe(true);
+    expect(controller.resultsUse(0, 'src/Shop')).toBe(false);
+    expect(controller.resultsUse(0, 'Orders.cs')).toBe(true);
+    expect(controller.resultsUse(1, 'appsettings.json')).toBe(false);
+    expect(controller.resultsUse(0, 'other')).toBe(false);
+  });
+
+  it('says nothing is out of date when there are no results', () => {
+    const { controller, statuses } = setup();
+
+    controller.markOutOfDate();
+
+    expect(statuses).toEqual([]);
+    expect(controller.status()).toEqual({ state: 'idle' });
+  });
+
+  it('starts no scan because of a change', async () => {
+    const { controller, runs } = await scannedOnce();
+
+    controller.markOutOfDate();
+
+    expect(runs).toHaveLength(1);
+  });
+
+  it('clears the mark when a scan replaces the results', async () => {
+    const { controller, run, clock } = await scannedOnce();
+    controller.markOutOfDate();
+    clock.at = SECOND;
+
+    const done = controller.start();
+    expect(controller.status()).toEqual({
+      state: 'running',
+      resultsAt: FIRST,
+      outOfDate: true,
+      showingEarlierResults: true,
+    });
+    run(1).handlers.batch(grouped);
+    run(1).finish({ kind: 'completed', summary });
+    await done;
+
+    expect(controller.status()).toEqual({ state: 'complete', summary, resultsAt: SECOND });
+  });
+
+  it('keeps the mark when a refresh fails or is cancelled', async () => {
+    const { controller, run } = await scannedOnce();
+    controller.markOutOfDate();
+
+    void controller.start();
+    run(1).finish({ kind: 'failed', diagnostic: failure });
+    await Promise.resolve();
+    expect(controller.status()).toMatchObject({
+      state: 'failed',
+      outOfDate: true,
+      resultsAt: FIRST,
+    });
+
+    void controller.start();
+    run(2).finish({ kind: 'cancelled' });
+    await Promise.resolve();
+    expect(controller.status()).toMatchObject({ state: 'cancelled', outOfDate: true });
+  });
+
+  it('marks the new results when a change was reported while the scan ran', async () => {
+    const { controller, run, clock } = await scannedOnce();
+    clock.at = SECOND;
+
+    const done = controller.start();
+    controller.markOutOfDate();
+    run(1).handlers.batch(grouped);
+    run(1).finish({ kind: 'completed', summary });
+    await done;
+
+    expect(controller.status()).toEqual({
+      state: 'complete',
+      summary,
+      resultsAt: SECOND,
+      outOfDate: true,
+    });
+  });
+
+  it('marks the results of a first scan when a change was reported while it ran', async () => {
+    const { controller, run } = setup();
+
+    const done = controller.start();
+    controller.markOutOfDate();
+    expect(controller.status()).toEqual({ state: 'running' });
+    run().handlers.batch(grouped);
+    run().finish({ kind: 'completed', summary });
+    await done;
+
+    expect(controller.status()).toMatchObject({ state: 'complete', outOfDate: true });
+  });
+
+  it('sends a panel that opens later the same time and mark', async () => {
+    const { controller } = await scannedOnce();
+    controller.markOutOfDate();
+    const late: ScanStatusPayload[] = [];
+    controller.subscribe({ status: (payload) => late.push(payload), results: () => undefined });
+
+    void controller.start();
+
+    expect(controller.status()).toMatchObject({ resultsAt: FIRST, outOfDate: true });
+    expect(late.at(-1)).toMatchObject({ resultsAt: FIRST, outOfDate: true });
+  });
+
+  it('forgets the time and the mark when no folder is open', async () => {
+    const { controller, folders } = await scannedOnce();
+    controller.markOutOfDate();
+    folders.length = 0;
+
+    void controller.start();
+
+    expect(controller.status()).toEqual({ state: 'no_workspace' });
+    controller.markOutOfDate();
+    expect(controller.status()).toEqual({ state: 'no_workspace' });
+  });
+});
+
+describe('ScanController: asking again, and trying again (Feature 8, FR-004, FR-009)', () => {
+  const stopped = (code: string): ScanOutcome => ({
+    kind: 'failed',
+    diagnostic: { code, severity: 'error', message: 'It stopped.', source: 'extension' },
+  });
+
+  it('joins a running scan and starts no second analyzer', async () => {
+    const { controller, runs, statuses } = setup();
+
+    const first = controller.start();
+    const second = controller.start();
+    controller.start().catch(() => undefined);
+
+    expect(runs).toHaveLength(1);
+    expect(statuses.at(-1)).toEqual({ state: 'running' });
+    runs[0]?.finish({ kind: 'completed', summary });
+    await Promise.all([first, second]);
+    expect(runs).toHaveLength(1);
+  });
+
+  it.each([
+    ['the analyzer stopped', stopped('analyzer.exit_nonzero')],
+    ['it could not start', stopped('analyzer.start_failed')],
+    ['it stalled', stopped('analyzer.timeout')],
+    ['its output was malformed', stopped('analyzer.malformed_output')],
+    ['it was cancelled', { kind: 'cancelled' } satisfies ScanOutcome],
+  ])(
+    'scans again after a scan ended because %s, and the new scan can finish',
+    async (_, outcome) => {
+      const { controller, runs, statuses } = setup();
+      const failed = controller.start();
+      runs[0]?.finish(outcome);
+      await failed;
+
+      const again = controller.start();
+      expect(runs).toHaveLength(2);
+      expect(runs[1]?.signal.aborted).toBe(false);
+      runs[1]?.finish({ kind: 'completed', summary });
+      await again;
+
+      expect(statuses.at(-1)).toMatchObject({ state: 'complete' });
+      expect(statuses.at(-1)).not.toHaveProperty('showingEarlierResults');
+    },
+  );
+
+  it('names each outcome the same way every time it happens', async () => {
+    const states: string[] = [];
+    for (const outcome of [
+      { kind: 'completed', summary } as ScanOutcome,
+      { kind: 'completed', summary: { ...summary, state: 'partial' } } as ScanOutcome,
+      { kind: 'cancelled' } as ScanOutcome,
+      stopped('analyzer.exit_nonzero'),
+    ]) {
+      const { controller, runs } = setup();
+      const done = controller.start();
+      runs[0]?.finish(outcome);
+      await done;
+      states.push(controller.status().state);
+    }
+
+    expect(states).toEqual(['complete', 'partial', 'cancelled', 'failed']);
+  });
+});
+
+describe('ScanController: cancelling (Feature 8, FR-011, FR-012)', () => {
+  it('ends in one stated outcome when the cancel arrives as the scan finishes', async () => {
+    const { controller, run, statuses } = setup();
+    const done = controller.start();
+
+    controller.cancel();
+    run().finish({ kind: 'completed', summary });
+    await done;
+
+    const ended = statuses.filter((s) => s.state !== 'running');
+    expect(ended).toHaveLength(1);
+    expect(ended[0]?.state).toBe('complete');
+  });
+
+  it('ends in one stated outcome when the analyzer stops just as it is cancelled', async () => {
+    const { controller, run, statuses } = setup();
+    const done = controller.start();
+
+    controller.cancel();
+    run().finish({ kind: 'cancelled' });
+    run().finish({ kind: 'completed', summary });
+    await done;
+
+    expect(statuses.filter((s) => s.state !== 'running').map((s) => s.state)).toEqual([
+      'cancelled',
+    ]);
+  });
+
+  it('discards the partial findings of a cancelled refresh and keeps the earlier results', async () => {
+    const records = attributionRecords(finding(1).id);
+    const { controller, run, results } = setup();
+    const first = controller.start();
+    run().handlers.batch({
+      findings: [finding(1)],
+      diagnostics: [],
+      applications: [records.application],
+      dependencies: [records.dependency],
+      attributions: [records.attribution],
+    });
+    run().finish({ kind: 'completed', summary });
+    await first;
+    results.length = 0;
+
+    const again = controller.start();
+    run(1).handlers.batch({ findings: [finding(2), finding(3)], diagnostics: [] });
+    controller.cancel();
+    run(1).finish({ kind: 'cancelled' });
+    await again;
+
+    expect(results).toEqual([]);
+    expect(controller.results().findings.map((f) => f.location.line)).toEqual([1]);
+    expect(controller.status()).toMatchObject({ state: 'cancelled', showingEarlierResults: true });
+  });
+
+  it('aborts the analyzer through the signal, and keeps no scan running afterwards', async () => {
+    const { controller, run } = setup();
+    const done = controller.start();
+
+    controller.cancel();
+    expect(run().signal.aborted).toBe(true);
+    run().finish({ kind: 'cancelled' });
+    await done;
+
+    controller.cancel();
+    void controller.start();
+    expect(run(1).signal.aborted).toBe(false);
   });
 });

@@ -203,3 +203,12 @@ button.link-button:hover:not([aria-disabled='true']) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* The results may be out of date: words, with a mark that holds 3:1 against the background. */
+.notice {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  color: var(--vscode-foreground);
+  border-left: 3px solid color-mix(in srgb, var(--vscode-foreground) 60%, transparent);
+  background-color: var(--vscode-textBlockQuote-background);
+}

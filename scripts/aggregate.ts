@@ -17,6 +17,7 @@ export const AGGREGATES: Record<string, readonly string[]> = {
     'test:scripts-unit',
     'test:extension-unit',
     'test:webview-unit',
+    'test:security',
     'test:analyzer-unit',
     'test:analyzer-integration',
     'test:extension-integration',

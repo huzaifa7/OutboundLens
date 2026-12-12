@@ -110,18 +110,66 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  # The suites again on the oldest VS Code the extension claims to support (Feature 9, FR-025). The
+  # version here must equal `engines.vscode` in src/extension/package.json; a test checks it.
+  editor-minimum:
+    name: editor-minimum (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      OUTBOUNDLENS_VSCODE_VERSION: 1.149.0
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore .NET packages (locked)
+        run: npm run setup:dotnet
+
+      - name: Build
+        run: npm run build && node tests/build-editor-tests.mjs
+
+      - name: Editor tests on the minimum version (Linux, virtual display)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a sh -c "npx vscode-test --label extension-integration && npx vscode-test --label extension-navigation && npx vscode-test --label extension-e2e"
+
+      - name: Editor tests on the minimum version
+        if: runner.os != 'Linux'
+        run: npx vscode-test --label extension-integration && npx vscode-test --label extension-navigation && npx vscode-test --label extension-e2e
+
   ci-required:
     name: ci-required
-    needs: [lint, build-test]
+    needs: [lint, build-test, editor-minimum]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require lint and every build-test leg to succeed
+      - name: Require lint, every build-test leg and every editor-minimum leg to succeed
         env:
           LINT: ${{ needs.lint.result }}
           BUILD_TEST: ${{ needs['build-test'].result }}
+          EDITOR_MINIMUM: ${{ needs['editor-minimum'].result }}
         run: |
           echo "lint: $LINT"
           echo "build-test: $BUILD_TEST"
-          test "$LINT" = "success" && test "$BUILD_TEST" = "success"
+          echo "editor-minimum: $EDITOR_MINIMUM"
+          test "$LINT" = "success" && test "$BUILD_TEST" = "success" && test "$EDITOR_MINIMUM" = "success"

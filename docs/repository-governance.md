@@ -17,11 +17,13 @@ The check names are stable, and every one is bound to the GitHub Actions app:
 
 | Check               | Produced by                               | Passes when                                                                    |
 | ------------------- | ----------------------------------------- | ------------------------------------------------------------------------------ |
-| `ci-required`       | `.github/workflows/ci.yml`                | `lint` and every `build-test` leg (Linux and Windows) succeed                  |
+| `ci-required`       | `.github/workflows/ci.yml`                | `lint`, every `build-test` leg and every `editor-minimum` leg succeed          |
 | `codeql-required`   | `.github/workflows/codeql.yml`            | every CodeQL language analysis succeeds                                        |
 | `dependency-review` | `.github/workflows/dependency-review.yml` | no new dependency has a high or critical vulnerability or a disallowed licence |
 
 **Renaming a check (FR-012b).** Whenever a workflow or job that produces a required check is renamed, added or removed, the same pull request must update `scripts/lib/governance-spec.ts`, this table and the live ruleset (`npm run provision:github`), and `npm run verify:github` must pass. A required check name must never be left unproduced, because pull requests would then wait forever. No workflow that produces a required check may use `paths` filters, for the same reason.
+
+**The minimum editor version (Feature 9).** `ci-required` also waits for `editor-minimum` (Linux under a virtual display, and Windows), which runs the integration, navigation and end-to-end editor suites on VS Code 1.149.0, the `engines.vscode` floor, through `OUTBOUNDLENS_VSCODE_VERSION`. No new required check name is added: the job counts toward the existing `ci-required` check, so the ruleset is unchanged. When the supported minimum changes, update `engines.vscode` and the version in `ci.yml` together; `tests/scripts-unit/minimum-version.test.ts` fails if they differ.
 
 ### Code scanning (FR-009)
 

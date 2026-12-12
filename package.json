@@ -39,6 +39,7 @@
     "build:extension": "npm run build --workspace=src/extension",
     "build:webview": "npm run build --workspace=src/webview",
     "test:webview-unit": "vitest run --project webview-unit",
+    "test:security": "vitest run --project security",
     "package:vsix": "node scripts/package-vsix.ts",
     "package:verify-vsix": "node scripts/package-verify.ts"
   },

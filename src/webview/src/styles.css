@@ -12,6 +12,11 @@ body {
   padding: 1rem 1.25rem;
 }
 
+.app h1 {
+  /* At double text size on a narrow panel the title is wider than the panel (finding H-007). */
+  overflow-wrap: anywhere;
+}
+
 .subtitle {
   color: var(--vscode-descriptionForeground);
 }
@@ -211,4 +216,15 @@ button.link-button:hover:not([aria-disabled='true']) {
   color: var(--vscode-foreground);
   border-left: 3px solid color-mix(in srgb, var(--vscode-foreground) 60%, transparent);
   background-color: var(--vscode-textBlockQuote-background);
+}
+
+/* Less motion on request (spec FR-018): nothing in the panel moves or fades when asked not to. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

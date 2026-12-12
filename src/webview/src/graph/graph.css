@@ -243,6 +243,18 @@
   border-color: var(--vscode-contrastBorder);
 }
 
+/*
+ * The graph library's attribution link is drawn by the library in a pale grey on a pale panel. It
+ * takes the theme's own colours so it can be read in every theme (finding H-006).
+ */
+.graph-canvas .react-flow__attribution {
+  background: var(--vscode-editor-background);
+}
+
+.graph-canvas .react-flow__attribution a {
+  color: var(--vscode-textLink-foreground, var(--vscode-foreground));
+}
+
 /* Said by screen readers and not drawn. */
 .visually-hidden {
   position: absolute;
@@ -369,6 +381,12 @@
   margin-block-end: 8px;
 }
 
+.graph-busy {
+  margin-block: 0 8px;
+  min-height: 1.4em;
+  font-style: italic;
+}
+
 .graph-state p {
   margin-block: 0 6px;
 }
@@ -427,7 +445,8 @@
 }
 
 .filter-search:focus-visible,
-.filter-option input:focus-visible {
+.filter-option input:focus-visible,
+.graph-canvas .react-flow__attribution a:focus-visible {
   outline: 2px solid var(--vscode-foreground);
   outline-offset: 1px;
 }

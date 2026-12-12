@@ -288,14 +288,15 @@ describe('ci.yml (FR-013 to FR-015b, research R10)', () => {
     expect(asRecord(upload?.['with'])['if-no-files-found']).toBe('error');
   });
 
-  it('ends in the ci-required aggregator over lint and build-test (RequiredCheck.name)', () => {
+  it('ends in the ci-required aggregator over lint, build-test and editor-minimum (RequiredCheck.name)', () => {
     const gate = job('ci-required');
     expect(gate['name']).toBe('ci-required');
-    expect(gate['needs']).toEqual(['lint', 'build-test']);
+    expect(gate['needs']).toEqual(['lint', 'build-test', 'editor-minimum']);
     expect(gate['if']).toBe('always()');
     const text = JSON.stringify(steps(gate));
     expect(text).toMatch(/needs\.lint\.result/);
     expect(text).toMatch(/needs\['build-test'\]\.result/);
+    expect(text).toMatch(/needs\['editor-minimum'\]\.result/);
   });
 
   it('checks out without persisting credentials', () => {

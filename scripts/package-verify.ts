@@ -1,7 +1,8 @@
 /**
  * `npm run package:verify` (FR-030, contracts/developer-commands.md): checks the VSIX in artifacts/
  * contains the bundled extension, the Webview assets, the published analyzer and the licence, and
- * nothing that must not ship (sources, tests, fixtures, node_modules, TypeScript or source maps).
+ * nothing that must not ship (sources, tests, fixtures, node_modules, TypeScript or source maps), and
+ * that the panel folder holds only `main.js`, `main.css` and `main.js.LEGAL.txt`.
  *
  * Exit codes: 0 valid, 1 content problems, 2 no (or more than one) VSIX to check.
  */
@@ -52,6 +53,10 @@ const REQUIRED: { label: string; test: (entry: string) => boolean }[] = [
   { label: 'extension/LICENSE', test: (e) => /^extension\/LICENSE(\.(txt|md))?$/i.test(e) },
 ];
 
+/** The only files the panel's own folder may hold (Feature 9, FR-003: nothing else is served). */
+const PANEL_FOLDER = 'extension/dist/webview/';
+const PANEL_FILES = new Set(['main.js', 'main.css', 'main.js.LEGAL.txt']);
+
 const FORBIDDEN_SEGMENTS = new Set(['src', 'tests', 'fixtures', 'node_modules']);
 
 function isForbidden(entry: string): boolean {
@@ -71,6 +76,9 @@ export function verifyVsixEntries(entries: readonly string[]): string[] {
   }
   for (const entry of entries) {
     if (isForbidden(entry)) problems.push(`forbidden: ${entry}`);
+    else if (entry.startsWith(PANEL_FOLDER) && !PANEL_FILES.has(entry.slice(PANEL_FOLDER.length))) {
+      problems.push(`forbidden: ${entry} (the panel folder holds only the built panel files)`);
+    }
   }
   return problems;
 }

@@ -28,6 +28,7 @@ Press **F5** (**Run OutboundLens**) in VS Code, then run **OutboundLens: Scan Wo
 - [Source discovery](docs/source-discovery.md): which C# patterns are recognised, what is left out, and the limitations
 - [Applications and their dependencies](docs/application-attribution.md): which projects are applications, which results belong to each, and the limitations
 - [What each dependency is](docs/dependency-classification.md): categories, products, what is grouped together, and the limitations
+- [Security and accessibility of the panel](docs/security-and-accessibility.md): what protects you from hostile repository text, using the panel by keyboard, themes, and where it was checked
 - [Developer setup, commands and folder map](docs/development.md)
 - [Repository governance](docs/repository-governance.md): branch policy, required checks, review policy, provisioning
 - [Architecture decision records](docs/adr/), starting with [ADR 0001: analyzer packaging](docs/adr/0001-analyzer-packaging.md)

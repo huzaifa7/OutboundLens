@@ -10,11 +10,23 @@
  *   node scripts/measure-graph.ts          measure, headless
  *   node scripts/measure-graph.ts --show   open a graph of 3 applications and 30 dependencies (SC-003)
  *   node scripts/measure-graph.ts --screenshot graph.png   save a picture of such a graph
+ *   node scripts/measure-graph.ts --hostile   push the hostile corpus through every view under the
+ *                                             real policy and fail on a violation, a script that ran
+ *                                             or an element the product did not draw (Feature 9)
+ *   node scripts/measure-graph.ts --perf      hold the small, medium and large sizes to the limits of
+ *                                             spec SC-007 to SC-009, measure the 5,000-dependency size,
+ *                                             print the table and fail on a figure over its limit
+ *   node scripts/measure-graph.ts --check     --perf, then --themes: every check of Feature 9
+ *   node scripts/measure-graph.ts --themes --theme=dark   the same for one theme
+ *   node scripts/measure-graph.ts --themes    check contrast, focus marks, reflow at 320 px and 200% text,
+ *                                             forced colours and the hostile corpus in the four themes
+ *                                             of tests/fixtures/themes, and fail on any problem (Feature 9)
  *
  * Set OUTBOUNDLENS_BROWSER to the browser's path if it is not found.
  */
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { build } from 'esbuild';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
@@ -22,6 +34,24 @@ import { cpus, platform, release, tmpdir, totalmem } from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import {
+  contrastRatio,
+  flatten,
+  isLargeText,
+  parseColour,
+  REQUIRED,
+  type Colour,
+} from './lib/contrast.ts';
+import {
+  describeBreach,
+  exceeded,
+  LIMITS,
+  missing,
+  worstOf,
+  type Figure,
+  type Measure,
+  type SizeName,
+} from './lib/perf-check.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'src/extension/dist/webview');
@@ -33,6 +63,27 @@ const { buildContentSecurityPolicy } = (await import(
   pathToFileURL(path.join(ROOT, 'src/extension/src/panel/csp.ts')).href
 )) as { buildContentSecurityPolicy: (cspSource: string, nonce: string) => string };
 
+// The check both sides run on a message (spec FR-022), loaded by path like the policy above.
+const { validateWebviewMessage } = (await import(
+  pathToFileURL(path.join(ROOT, 'src/contracts/src/index.ts')).href
+)) as { validateWebviewMessage: (message: unknown) => boolean };
+
+/** The same check, bundled for the page, so that it is timed in the browser the panel runs in. */
+const VALIDATE_BUNDLE =
+  (
+    await build({
+      stdin: {
+        contents: `import { validateWebviewMessage } from ${JSON.stringify(path.join(ROOT, 'src/contracts/src/index.ts'))}; window.__validate = validateWebviewMessage;`,
+        resolveDir: ROOT,
+        loader: 'ts',
+      },
+      bundle: true,
+      format: 'iife',
+      write: false,
+      platform: 'browser',
+    })
+  ).outputFiles[0]?.text ?? '';
+
 interface Size {
   name: string;
   applications: number;
@@ -40,12 +91,34 @@ interface Size {
   lines: number;
   /** How many pieces of evidence the first dependency has, if more than one. */
   evidence?: number;
+  /** Which reference size this is, for the figures held to a limit (spec SC-007 to SC-009). */
+  tier?: SizeName;
 }
 
 const SIZES: Size[] = [
   { name: '200 nodes, 300 lines', applications: 20, dependencies: 180, lines: 300 },
   { name: '1,000 dependencies', applications: 20, dependencies: 1000, lines: 1000 },
 ];
+/** The three reference sizes of spec SC-007 to SC-009, and the stress size of FR-023. */
+const SMALL: Size = { name: 'small', applications: 3, dependencies: 17, lines: 20, tier: 'small' };
+const MEDIUM: Size = { ...(SIZES[0] as Size), name: 'medium', tier: 'medium' };
+const LARGE: Size = { ...(SIZES[1] as Size), name: 'large', tier: 'large' };
+const STRESS: Size = {
+  name: 'stress, 5,000 dependencies',
+  applications: 50,
+  dependencies: 5000,
+  lines: 5000,
+  tier: 'stress-5000',
+};
+const TIERS: Size[] = [SMALL, MEDIUM, LARGE];
+
+/** Every figure gathered for the performance table. */
+const figures: Figure[] = [];
+const record = (size: Size, measure: Measure, runs: number[]): void => {
+  if (size.tier !== undefined) figures.push({ size: size.tier, measure, runs });
+};
+/** What was seen on the stress run that a number does not say. */
+const stressNotes: string[] = [];
 const SHOWN: Size = { name: 'by eye', applications: 3, dependencies: 30, lines: 32 };
 const INSPECTED: Size[] = [100, 500].map((evidence) => ({
   name: `inspector, ${String(evidence)} pieces of evidence`,
@@ -127,8 +200,9 @@ function results({ applications, dependencies, lines, evidence = 1 }: Size) {
     });
   };
   for (let i = 0; i < owned; i++) attribute(randomInt(applications), i);
-  // A dependency given extra evidence keeps one application, so each piece is listed once.
-  const from = evidence > 1 ? 1 : 0;
+  // The first dependency, which the inspector is measured on, keeps one application, so each piece
+  // of its evidence is listed once and the count the check waits for does not depend on chance.
+  const from = 1;
   while (attributions.length < lines) {
     attribute(randomInt(applications), from + randomInt(owned - from));
   }
@@ -187,6 +261,9 @@ const THEME = `:root {
 }
 body { background: var(--vscode-editor-background); }`;
 
+/** The theme sheet the page is served; the theme runs swap it. */
+let themeCss = '';
+
 const STUB = `
 window.__violations = [];
 window.__warnings = [];
@@ -194,6 +271,23 @@ const warn = console.warn;
 console.warn = (...args) => { window.__warnings.push(args.join(' ')); warn(...args); };
 window.addEventListener('error', (e) => window.__warnings.push(String(e.message)));
 document.addEventListener('securitypolicyviolation', (e) => window.__violations.push(e.violatedDirective));
+window.__longTasks = [];
+try { new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__longTasks.push(e.duration); }).observe({ type: 'longtask' }); } catch {}
+window.__watch = (limit) => new Promise((resolve) => {
+  const start = performance.now();
+  let last = start, longest = 0, said = null, cleared = null;
+  const frame = (now) => {
+    longest = Math.max(longest, now - last);
+    last = now;
+    const line = document.querySelector('.graph-busy');
+    const on = Boolean(line && line.textContent);
+    if (on && said === null) said = Math.max(0, now - start);
+    if (said !== null && !on && cleared === null) cleared = now - start;
+    if (cleared !== null || now - start > limit) resolve({ said, cleared, longest });
+    else requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+});
 window.acquireVsCodeApi = () => ({ postMessage() {}, getState() {}, setState() {} });
 `;
 
@@ -219,6 +313,7 @@ function serve(show: Size | undefined): Promise<{ server: Server; url: string }>
 <link rel="stylesheet" href="/main.css"><link rel="stylesheet" href="/theme.css">
 <title>OutboundLens graph</title></head><body><div id="root"></div>
 <script nonce="${nonce}" src="/stub.js"></script>
+<script nonce="${nonce}" src="/validate.js"></script>
 <script type="module" nonce="${nonce}" src="/main.js"></script>
 ${show ? `<script type="module" nonce="${nonce}" src="/show.js"></script>` : ''}
 </body></html>`,
@@ -231,7 +326,10 @@ ${show ? `<script type="module" nonce="${nonce}" src="/show.js"></script>` : ''}
         void file('main.css', 'text/css');
         return;
       case '/theme.css':
-        send('text/css', THEME);
+        send('text/css', themeCss === '' ? THEME : themeCss);
+        return;
+      case '/validate.js':
+        send('text/javascript', VALIDATE_BUNDLE);
         return;
       case '/stub.js':
         send('text/javascript', STUB);
@@ -266,12 +364,16 @@ function literal(value: unknown): string {
   return JSON.stringify(value).replace(/[<>/\u2028\u2029]/g, (found) => ESCAPED[found] ?? '');
 }
 
+/** Page code that posts one message to the Webview as the extension would. */
+function post(type: string, payload: unknown): string {
+  return `window.postMessage(${literal({ protocolVersion: '1.8', type, payload })}, '*');`;
+}
+
 /** Page code that hands the results to the Webview as the extension would. */
-function deliver(size: Size): string {
-  const message = (type: string, payload: unknown): string =>
-    `window.postMessage(${literal({ protocolVersion: '1.8', type, payload })}, '*');`;
+function deliver(size: Size, payload: unknown = results(size)): string {
+  const message = post;
   return (
-    message('host/scanResults', results(size)) +
+    message('host/scanResults', payload) +
     message('host/scanStatus', {
       state: 'complete',
       summary: {
@@ -325,8 +427,14 @@ function launch(profile: string, args: string[]): ChildProcess {
   );
 }
 
+/** What the colour and focus checks need of a page: to be told something and to be asked something. */
+export interface Driver {
+  send(method: string, params?: object): Promise<unknown>;
+  run<T>(expression: string): Promise<T>;
+}
+
 /** A connection to the browser's debugging protocol, for the one page it has open. */
-class Browser {
+class Browser implements Driver {
   private nextId = 0;
   private readonly waiting = new Map<number, (message: Reply) => void>();
   private session = '';
@@ -369,7 +477,13 @@ class Browser {
   send(method: string, params: object = {}): Promise<unknown> {
     const messageId = ++this.nextId;
     return new Promise((resolve, reject) => {
+      // A call that is never answered would otherwise leave the run waiting for ever.
+      const timer = setTimeout(() => {
+        this.waiting.delete(messageId);
+        reject(new Error(`${method}: no answer from the browser in 60 s`));
+      }, 60_000);
       this.waiting.set(messageId, (reply) => {
+        clearTimeout(timer);
         if (reply.error) reject(new Error(`${method}: ${reply.error.message}`));
         else resolve(reply.result);
       });
@@ -414,7 +528,16 @@ interface Reply {
 }
 
 /** Resolves once what has changed has been painted. */
-const PAINTED = 'new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))';
+// Painted means drawn, not only started: a large graph says it is drawing (finding H-008), and a
+// figure taken at that first frame would flatter the panel.
+const PAINTED = `new Promise((done) => {
+  const still = () => {
+    const busy = document.querySelector('.graph-busy');
+    if (busy && busy.textContent) requestAnimationFrame(still);
+    else done(true);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(still));
+})`;
 
 const VIEWPORT = "document.querySelector('.react-flow__viewport')?.style.transform";
 
@@ -466,27 +589,39 @@ async function drags(browser: Browser): Promise<boolean> {
   return (await browser.run<string>(`${node}.style.transform`)) !== from.at;
 }
 
-async function measure(browser: Browser, url: string, size: Size): Promise<void> {
+/** From the results arriving to the whole graph having been painted, on a freshly opened page. */
+async function appearOnce(browser: Browser, url: string, size: Size): Promise<number> {
   await browser.send('Page.navigate', { url });
   await sleep(500);
   const nodes = size.applications + size.dependencies;
-  const appearance = await browser.run<number>(`new Promise((done, fail) => {
+  // The stress size is given far longer: it is measured, not held to a time (spec FR-023).
+  const patience = size.tier === 'stress-5000' ? 240_000 : 20_000;
+  return browser.run<number>(`new Promise((done, fail) => {
     const start = performance.now();
     ${deliver(size)}
     const check = () => {
       if (document.querySelectorAll('.react-flow__node').length === ${String(nodes)}
         && document.querySelectorAll('.react-flow__edge').length === ${String(size.lines)}) {
         ${PAINTED}.then(() => done(performance.now() - start));
-      } else if (performance.now() - start > 20000) {
+      } else if (performance.now() - start > ${String(patience)}) {
         const count = (selector) => document.querySelectorAll(selector).length;
         fail(new Error('The graph did not appear: ' + count('.react-flow__node') + ' nodes, '
           + count('.react-flow__edge') + ' lines. Warnings: ' + window.__warnings.join('; ')
           + ' Page: ' + document.body.innerText.slice(0, 200)));
       }
-      else requestAnimationFrame(check);
+      else setTimeout(check, 50);
     };
     check();
   })`);
+}
+
+async function measure(browser: Browser, url: string, size: Size): Promise<void> {
+  const nodes = size.applications + size.dependencies;
+  // The worst of the repeated runs is what a limit is held against (spec SC-009).
+  const repeats = size.tier === undefined || size.tier === 'stress-5000' ? 1 : REPEATS;
+  const appearances: number[] = [];
+  for (let run = 0; run < repeats; run++) appearances.push(await appearOnce(browser, url, size));
+  record(size, 'drawn', appearances);
   await sleep(1000);
   // Respond with the whole graph on screen, which is the most there can be to redraw.
   await browser.run(
@@ -573,13 +708,14 @@ async function measure(browser: Browser, url: string, size: Size): Promise<void>
   const dragged = await drags(browser);
   const violations = await browser.run<string[]>('window.__violations');
   console.log(`\n${size.name} (${String(nodes)} nodes, ${String(size.lines)} lines)`);
-  console.log(`  appeared in   ${ms(appearance)}`);
+  console.log(`  appeared in   median ${ms(median(appearances))}, worst ${ms(worst(appearances))}`);
   for (const [label, values] of [
     ['select', select],
     ['zoom', zoom],
     ['pan', pan],
   ] as const) {
     if (values.length === 0) continue;
+    record(size, label, values);
     console.log(`  ${label.padEnd(13)} median ${ms(median(values))}, worst ${ms(worst(values))}`);
   }
   console.log(`  dragging moves a node: ${dragged ? 'yes' : 'NO'}`);
@@ -626,7 +762,8 @@ async function measureInspector(browser: Browser, url: string, size: Size): Prom
     );
     await sleep(500);
   }
-  console.log(`\n${size.name} (200 nodes)`);
+  record(size, 'inspect', times);
+  console.log(`\n${size.name} (${String(size.applications + size.dependencies)} nodes)`);
   console.log(`  shown         median ${ms(median(times))}, worst ${ms(worst(times))}`);
   const violations = await browser.run<string[]>('window.__violations');
   console.log(`  content security policy violations: ${String(violations.length)}`);
@@ -670,10 +807,898 @@ async function measureFilters(browser: Browser, url: string, size: Size): Promis
   await browser.run("[...document.querySelectorAll('.filter-reset')][0].click()");
   const violations = await browser.run<string[]>('window.__violations');
 
+  record(size, 'filter', category);
+  record(size, 'search', typed);
   console.log(`\nfilters, ${size.name} (${String(nodes)} nodes)`);
   console.log(`  category      median ${ms(median(category))}, worst ${ms(worst(category))}`);
   console.log(`  typed char    median ${ms(median(typed))}, worst ${ms(worst(typed))}`);
   console.log(`  content security policy violations: ${String(violations.length)}`);
+}
+
+/** The hostile corpus and the results built from it (Feature 9, tests/security). */
+interface HostileModules {
+  corpus: { name: string; value: string }[];
+  resultsFrom: (entry: { name: string; value: string }, form: 'hostile' | 'benign') => unknown;
+  flag: string;
+}
+
+async function loadHostile(): Promise<HostileModules> {
+  const load = (file: string): Promise<Record<string, unknown>> =>
+    import(pathToFileURL(path.join(ROOT, 'tests/security', file)).href) as Promise<
+      Record<string, unknown>
+    >;
+  const corpus = await load('hostile-corpus.ts');
+  const generated = await load('generated-results.ts');
+  return {
+    corpus: corpus['HOSTILE_CORPUS'] as HostileModules['corpus'],
+    resultsFrom: generated['resultsFrom'] as HostileModules['resultsFrom'],
+    flag: corpus['RAN_FLAG'] as string,
+  };
+}
+
+/** The element tree without text or attribute values, as the Webview tests compute it. */
+const SKELETON = `(() => {
+  const walk = (e) => {
+    let kids = '';
+    for (const c of e.childNodes) {
+      if (c.nodeType === 1) kids += walk(c);
+      else if (c.nodeType === 3 && c.textContent.trim() !== '') kids += '#';
+    }
+    return '<' + e.tagName.toLowerCase() + ' ' + e.getAttributeNames().sort().join(',') + '>' + kids + '</>';
+  };
+  return walk(document.body);
+})()`;
+
+const HOSTILE_VIEWS = [
+  'graph',
+  'inspector',
+  'inspector-unattributed',
+  'list',
+  'status-failed',
+  'notice-out-of-date',
+] as const;
+
+/** Shows each view of the panel for these results and returns the element tree of each. */
+async function showEveryView(
+  browser: Browser,
+  url: string,
+  results: {
+    applications: unknown[];
+    dependencies: { id: string }[];
+    diagnostics: { message: string }[];
+  },
+  search: string,
+  bodyClass = '',
+): Promise<{
+  trees: Record<string, string>;
+  violations: string[];
+  ran: unknown;
+  warnings: string[];
+}> {
+  await browser.send('Page.navigate', { url });
+  await sleep(500);
+  if (bodyClass !== '') await browser.run(`document.body.className = ${literal(bodyClass)}; true`);
+  const settle = async (): Promise<void> => {
+    await browser.run(`${PAINTED}.then(() => true)`);
+    await sleep(150);
+  };
+  const trees: Record<string, string> = {};
+  const capture = async (view: string): Promise<void> => {
+    await settle();
+    trees[view] = await browser.run<string>(SKELETON);
+  };
+  const click = async (selector: string): Promise<unknown> => {
+    for (let attempt = 0; attempt < 150; attempt++) {
+      const found = await browser.run<boolean>(
+        `document.querySelector(${literal(selector)}) !== null`,
+      );
+      if (found) break;
+      // A node outside the visible part of the graph is not drawn, so bring the whole graph into view.
+      if (attempt % 30 === 10)
+        await browser.run(
+          "[...document.querySelectorAll('button')].find((b) => b.textContent === 'Fit to view')?.click(); true",
+        );
+      await sleep(100);
+    }
+    return browser.run(
+      `(() => { const e = document.querySelector(${literal(selector)}); if (!e) throw new Error('No ' + ${literal(selector)}); e.click(); return true; })()`,
+    );
+  };
+  const summary = {
+    state: 'complete',
+    summary: {
+      state: 'complete',
+      applicationCount: results.applications.length,
+      configFilesFound: 1,
+      sourceFilesFound: 0,
+      projectFilesFound: 1,
+      filesAnalysed: 1,
+      filesSkipped: 0,
+      filesFailed: 0,
+      findingCount: 1,
+      diagnosticCount: 0,
+      durationMs: 1,
+    },
+  };
+  await browser.run(
+    post('host/graphView', {
+      view: 'graph',
+      moved: [],
+      filters: { search: search.slice(0, 500) },
+    }) +
+      post('host/scanResults', results) +
+      post('host/scanStatus', summary) +
+      ' true',
+  );
+  await capture('graph');
+  const [first, second] = results.dependencies;
+  await click(`.react-flow__node[data-id="${first?.id ?? ''}"]`);
+  await capture('inspector');
+  // A run that never opened the inspector would pass without having looked at it.
+  if (!(await browser.run<boolean>("document.querySelector('.graph-inspector') !== null"))) {
+    throw new Error('The inspector did not open.');
+  }
+  await click(`.react-flow__node[data-id="${second?.id ?? ''}"]`);
+  await capture('inspector-unattributed');
+  await browser.run(
+    "[...document.querySelectorAll('button')].find((b) => b.textContent === 'List')?.click()",
+  );
+  await capture('list');
+  await browser.run(
+    `${post('host/scanStatus', {
+      state: 'failed',
+      diagnostic: {
+        code: 'extension.hostile_text',
+        severity: 'error',
+        message: results.diagnostics[0]?.message ?? 'failed',
+        source: 'extension',
+      },
+    })} true`,
+  );
+  await capture('status-failed');
+  await browser.run(
+    `${post('host/scanStatus', { ...summary, outOfDate: true, resultsAt: new Date().toISOString() })} true`,
+  );
+  await capture('notice-out-of-date');
+  return {
+    trees,
+    violations: await browser.run<string[]>('window.__violations'),
+    ran: await browser.run('window.__outboundlensCorpusRan'),
+    warnings: await browser.run<string[]>('window.__warnings'),
+  };
+}
+
+/**
+ * Pushes every corpus string, in every field, through every view under the real policy, and the same
+ * results with benign words beside them. Fails on a policy violation, on a corpus script that ran, or
+ * when the hostile page draws a different set of elements and attributes than the benign one.
+ */
+async function measureHostile(browser: Browser, url: string, bodyClass = ''): Promise<boolean> {
+  const { corpus, resultsFrom, flag } = await loadHostile();
+  type Shown = Parameters<typeof showEveryView>[2];
+  const problems: Record<string, string[]> = Object.fromEntries(HOSTILE_VIEWS.map((v) => [v, []]));
+  let violations = 0;
+  for (const entry of corpus) {
+    const hostile = await showEveryView(
+      browser,
+      url,
+      resultsFrom(entry, 'hostile') as Shown,
+      entry.value,
+      bodyClass,
+    );
+    const benign = await showEveryView(
+      browser,
+      url,
+      resultsFrom(entry, 'benign') as Shown,
+      'a'.repeat(Math.min(500, entry.value.length)),
+      bodyClass,
+    );
+    violations += hostile.violations.length;
+    if (hostile.ran !== undefined && hostile.ran !== null) {
+      for (const view of HOSTILE_VIEWS)
+        problems[view]?.push(`${entry.name}: a corpus script ran (${flag})`);
+    }
+    for (const view of HOSTILE_VIEWS) {
+      if (hostile.violations.length > 0)
+        problems[view]?.push(`${entry.name}: ${[...new Set(hostile.violations)].join(', ')}`);
+      if (hostile.trees[view] !== benign.trees[view]) {
+        problems[view]?.push(`${entry.name}: draws different elements from its benign twin`);
+      }
+    }
+  }
+  console.log(`\nhostile corpus: ${String(corpus.length)} strings, each in every field`);
+  let clean = true;
+  for (const view of HOSTILE_VIEWS) {
+    const found = problems[view] ?? [];
+    clean &&= found.length === 0;
+    console.log(`  ${view.padEnd(24)} ${found.length === 0 ? 'ok' : `FAIL ${found.join('; ')}`}`);
+  }
+  console.log(`  content security policy violations: ${String(violations)}`);
+  return clean && violations === 0;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Themes (Feature 9, spec FR-019 and FR-020, SC-003): contrast, reflow and forced colours in the
+// four themes, from the values captured out of a real VS Code (scripts/capture-themes.mjs).
+// ---------------------------------------------------------------------------------------------
+
+const THEME_NAMES = ['light', 'dark', 'high-contrast-dark', 'high-contrast-light'] as const;
+export type ThemeName = (typeof THEME_NAMES)[number];
+
+/** The class the editor puts on a Webview's body for each theme. */
+const BODY_CLASS: Record<ThemeName, string> = {
+  light: 'vscode-light',
+  dark: 'vscode-dark',
+  'high-contrast-dark': 'vscode-high-contrast',
+  'high-contrast-light': 'vscode-high-contrast-light',
+};
+
+interface ThemeCapture {
+  theme: string;
+  variables: Record<string, string>;
+}
+
+/** The page's theme style sheet for a capture, with the font size scaled for the text-size case. */
+async function themeSheet(name: ThemeName, textScale = 1): Promise<string> {
+  const capture = JSON.parse(
+    await readFile(path.join(ROOT, 'tests', 'fixtures', 'themes', `${name}.json`), 'utf8'),
+  ) as ThemeCapture;
+  const variables = {
+    '--vscode-font-family': "'Segoe UI', sans-serif",
+    '--vscode-font-size': `${String(13 * textScale)}px`,
+    '--vscode-font-weight': 'normal',
+    ...capture.variables,
+  };
+  const lines = Object.entries(variables).map(([key, value]) => `  ${key}: ${value};`);
+  return `:root {\n${lines.join('\n')}\n}\nbody { background: var(--vscode-editor-background); color: var(--vscode-foreground); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }`;
+}
+
+/** Waits until the graph has drawn nodes, which takes longer the first time a page opens. */
+async function graphDrawn(browser: Browser): Promise<void> {
+  for (let attempt = 0; attempt < 200; attempt++) {
+    if (await browser.run<boolean>("document.querySelector('.react-flow__node') !== null")) {
+      await sleep(300);
+      return;
+    }
+    // A message sent before the panel had mounted was missed, so send it again.
+    if (attempt % 20 === 19) await browser.run(`${deliver(SHOWN)} true`);
+    await sleep(100);
+  }
+  throw new Error('The graph did not draw any nodes.');
+}
+
+/** Page code that lists the visible text, and the colour and the layers of colour behind it. */
+export const READ_TEXT = `(() => {
+  const layersOf = (element) => {
+    const layers = [];
+    for (let at = element; at; at = at.parentElement) {
+      const c = getComputedStyle(at).backgroundColor;
+      if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') layers.push(c);
+    }
+    return layers;
+  };
+  const describe = (element) => {
+    const tag = element.tagName.toLowerCase();
+    const id = element.id ? '#' + element.id : '';
+    const classes = [...element.classList].slice(0, 3).map((c) => '.' + c).join('');
+    return tag + id + classes;
+  };
+  const found = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const seen = new Set();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent.trim()) continue;
+    const element = node.parentElement;
+    if (!element || seen.has(element)) continue;
+    seen.add(element);
+    if (element.closest('.visually-hidden, [hidden], script, style, .graph-faded')) continue;
+    if (element.closest('button:disabled, [aria-disabled="true"]')) continue;
+    const style = getComputedStyle(element);
+    const box = element.getBoundingClientRect();
+    if (style.visibility === 'hidden' || style.display === 'none' || box.width === 0 || box.height === 0) continue;
+    found.push({
+      where: describe(element),
+      text: node.textContent.trim().slice(0, 30),
+      color: style.color,
+      layers: layersOf(element),
+      size: parseFloat(style.fontSize),
+      weight: Number(style.fontWeight) || 400,
+    });
+  }
+  return found;
+})()`;
+
+/** Page code that lists the marks that carry meaning, each with its colour and what is behind it. */
+export const READ_MARKS = `(() => {
+  const layersOf = (element) => {
+    const layers = [];
+    for (let at = element; at; at = at.parentElement) {
+      const c = getComputedStyle(at).backgroundColor;
+      if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') layers.push(c);
+    }
+    return layers;
+  };
+  const marks = [];
+  const add = (kind, element, colour, behind, extra = {}) =>
+    marks.push({ kind, where: element.tagName.toLowerCase() + '.' + [...element.classList].slice(0, 2).join('.'), colour, behind: layersOf(behind), ...extra });
+  for (const node of document.querySelectorAll('.graph-node:not(.graph-faded)')) {
+    const style = getComputedStyle(node);
+    const holder = node.closest('.react-flow__node') ?? node;
+    if (holder.classList.contains('graph-faded') || node.closest('.graph-faded')) continue;
+    add('node edge', node, style.borderTopColor, node.parentElement, { fill: style.backgroundColor, fillBehind: layersOf(node.parentElement) });
+    add('node edge', node, style.borderRightColor, node.parentElement, { fill: style.backgroundColor });
+    const kind = node.querySelector('.graph-node-kind');
+    if (kind === null && node.className.includes('dependency')) add('category without a word', node, 'none', node);
+  }
+  for (const line of document.querySelectorAll('.react-flow__edge-path')) {
+    const style = getComputedStyle(line);
+    if (line.closest('.graph-faded')) continue;
+    add('line', line, style.stroke, document.querySelector('.react-flow') ?? document.body);
+  }
+  for (const field of document.querySelectorAll('.filter-search')) {
+    add('field edge', field, getComputedStyle(field).borderTopColor, field.parentElement);
+  }
+  return marks;
+})()`;
+
+/** What the tab key reaches, and the focus mark each stop draws. */
+export async function walkFocus(browser: Driver): Promise<
+  {
+    where: string;
+    style: string;
+    width: number;
+    colour: string;
+    behind: string[];
+  }[]
+> {
+  // Start from the title, so that the first tab reaches the first control and, in a real editor,
+  // the keys go to the panel and not to the editor around it.
+  await browser.run(`(() => {
+    document.activeElement?.blur();
+    const title = document.querySelector('h1');
+    if (title) {
+      title.tabIndex = -1;
+      title.focus();
+      title.removeAttribute('tabindex');
+    } else {
+      document.body.focus();
+    }
+    return true;
+  })()`);
+  const stops: Awaited<ReturnType<typeof walkFocus>> = [];
+  const first = new Set<string>();
+  for (let step = 0; step < 80; step++) {
+    for (const type of ['rawKeyDown', 'keyUp']) {
+      await browser.send('Input.dispatchKeyEvent', {
+        type,
+        key: 'Tab',
+        code: 'Tab',
+        windowsVirtualKeyCode: 9,
+      });
+    }
+    const stop = await browser.run<{
+      id: string;
+      where: string;
+      style: string;
+      width: number;
+      colour: string;
+      behind: string[];
+    } | null>(`(() => {
+      const e = document.activeElement;
+      if (!e || e === document.body) return null;
+      const s = getComputedStyle(e);
+      const layers = [];
+      for (let at = e.parentElement; at; at = at.parentElement) {
+        const c = getComputedStyle(at).backgroundColor;
+        if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') layers.push(c);
+      }
+      const all = [...document.querySelectorAll('*')];
+      return { id: String(all.indexOf(e)), where: e.tagName.toLowerCase() + '.' + [...e.classList].slice(0, 2).join('.') + ' "' + (e.getAttribute('aria-label') ?? e.textContent.trim().slice(0, 20)) + '"',
+        style: s.outlineStyle, width: parseFloat(s.outlineWidth), colour: s.outlineColor, behind: layers };
+    })()`);
+    if (stop === null) break;
+    if (first.has(stop.id)) break;
+    first.add(stop.id);
+    stops.push(stop);
+  }
+  return stops;
+}
+
+export const rgb = (text: string): Colour => {
+  const colour = parseColour(text);
+  if (!colour) throw new Error(`Cannot read the colour "${text}"`);
+  return colour;
+};
+
+/** The colour seen behind an element: its layers laid over the theme's editor background. */
+function seenBehind(layers: string[], base: Colour): Colour {
+  return flatten(layers.map(rgb), base);
+}
+
+/** The thinnest margin seen for each kind of thing in the theme being checked, for the report. */
+export const lowest: Record<'text' | 'mark' | 'focus', { margin: number; where: string }> = {
+  text: { margin: Infinity, where: '' },
+  mark: { margin: Infinity, where: '' },
+  focus: { margin: Infinity, where: '' },
+};
+/** Records a ratio as a multiple of what it needs (1.00 is exactly enough). */
+const seenRatio = (kind: keyof typeof lowest, ratio: number, need: number, where: string): void => {
+  if (ratio / need < lowest[kind].margin) {
+    lowest[kind] = {
+      margin: ratio / need,
+      where: `${ratio.toFixed(2)} to 1 against ${String(need)}, ${where}`,
+    };
+  }
+};
+
+export interface Problem {
+  theme: string;
+  what: string;
+}
+
+/** Contrast of text, marks and focus in one theme, from the panel's computed styles. */
+export async function checkContrast(
+  browser: Driver,
+  theme: ThemeName,
+  base: Colour,
+): Promise<Problem[]> {
+  const problems: Problem[] = [];
+  const fail = (what: string): void => {
+    problems.push({ theme, what });
+  };
+  const views: [string, () => Promise<void>][] = [
+    ['graph with the inspector open', () => Promise.resolve()],
+    [
+      'list',
+      async () => {
+        await browser.run(
+          "[...document.querySelectorAll('button')].find((b) => b.textContent === 'List')?.click()",
+        );
+      },
+    ],
+  ];
+  for (const [view, show] of views) {
+    await show();
+    await browser.run(`${PAINTED}.then(() => true)`);
+    await sleep(200);
+    const text = await browser.run<
+      {
+        where: string;
+        text: string;
+        color: string;
+        layers: string[];
+        size: number;
+        weight: number;
+      }[]
+    >(READ_TEXT);
+    if (text.length < 10) fail(`${view}: only ${String(text.length)} pieces of text were found`);
+    for (const item of text) {
+      const behind = seenBehind(item.layers, base);
+      const ratio = contrastRatio(rgb(item.color), behind);
+      const need = isLargeText(item.size, item.weight) ? REQUIRED['large-text'] : REQUIRED.text;
+      seenRatio('text', ratio, need, item.where);
+      if (ratio < need)
+        fail(
+          `${view}: text "${item.text}" in ${item.where} is ${ratio.toFixed(2)} to 1 (${item.color} on ${hex(behind)}), needs ${String(need)}`,
+        );
+    }
+    const marks = await browser.run<
+      {
+        kind: string;
+        where: string;
+        colour: string;
+        behind: string[];
+        fill?: string;
+        fillBehind?: string[];
+      }[]
+    >(READ_MARKS);
+    if (view.startsWith('graph') && marks.filter((m) => m.kind === 'node edge').length === 0)
+      fail(`${view}: no graph nodes were found`);
+    for (const mark of marks) {
+      if (mark.kind === 'category without a word') {
+        fail(`${view}: ${mark.where} shows its category by colour alone`);
+        continue;
+      }
+      const behind = seenBehind(mark.behind, base);
+      const ratio = contrastRatio(rgb(mark.colour), behind);
+      seenRatio('mark', ratio, REQUIRED.mark, mark.where);
+      if (ratio >= REQUIRED.mark) continue;
+      // A node is also marked by its fill; either one against the canvas is enough.
+      if (mark.fill !== undefined && contrastRatio(rgb(mark.fill), behind) >= REQUIRED.mark)
+        continue;
+      fail(
+        `${view}: ${mark.kind} of ${mark.where} is ${ratio.toFixed(2)} to 1 (${mark.colour} on ${hex(behind)}), needs ${String(REQUIRED.mark)}`,
+      );
+    }
+  }
+  return problems;
+}
+
+const hex = (colour: Colour): string =>
+  `#${[colour.r, colour.g, colour.b].map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`;
+
+export async function checkFocus(
+  browser: Driver,
+  theme: ThemeName,
+  base: Colour,
+): Promise<Problem[]> {
+  const problems: Problem[] = [];
+  const stops = await walkFocus(browser);
+  if (stops.length < 10)
+    problems.push({ theme, what: `focus: only ${String(stops.length)} stops` });
+  for (const stop of stops) {
+    if (stop.style === 'none' || stop.width < 1) {
+      problems.push({ theme, what: `focus: ${stop.where} shows no mark when it has focus` });
+      continue;
+    }
+    const ratio = contrastRatio(rgb(stop.colour), seenBehind(stop.behind, base));
+    seenRatio('focus', ratio, REQUIRED.mark, stop.where);
+    if (ratio < REQUIRED.mark)
+      problems.push({
+        theme,
+        what: `focus: mark of ${stop.where} is ${ratio.toFixed(2)} to 1 (${stop.colour}), needs ${String(REQUIRED.mark)}`,
+      });
+  }
+  return problems;
+}
+
+/** Whether anything outside the graph runs past the edge at a narrow width and at double text size. */
+async function checkReflow(browser: Browser, url: string, theme: ThemeName): Promise<Problem[]> {
+  const problems: Problem[] = [];
+  for (const [label, width, scale] of [
+    ['320 px wide', 320, 1],
+    ['320 px wide, text at 200%', 320, 2],
+  ] as const) {
+    themeCss = await themeSheet(theme, scale);
+    await browser.send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 800,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await browser.send('Page.navigate', { url });
+    await sleep(500);
+    await browser.run(
+      `document.body.className = ${literal(BODY_CLASS[theme])}; ${deliver(SHOWN)} true`,
+    );
+    await graphDrawn(browser);
+    const over = await browser.run<string[]>(`(() => {
+      const out = [];
+      for (const e of document.body.querySelectorAll('*')) {
+        if (e.closest('.react-flow')) continue;
+        const r = e.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        if (r.right > ${String(width)} + 1 || r.left < -1) out.push(e.tagName.toLowerCase() + '.' + [...e.classList].slice(0, 2).join('.'));
+      }
+      return [...new Set(out)].slice(0, 6);
+    })()`);
+    const sideways = await browser.run<number>('document.documentElement.scrollWidth');
+    if (over.length > 0)
+      problems.push({ theme, what: `reflow, ${label}: runs past the edge: ${over.join(', ')}` });
+    if (sideways > width + 1)
+      problems.push({
+        theme,
+        what: `reflow, ${label}: the page scrolls sideways (${String(sideways)} px); caused by: ${await browser.run<string>(`(() => {
+          const width = ${String(width)};
+          const culprits = [];
+          for (const e of document.body.querySelectorAll('*')) {
+            const before = e.style.display;
+            e.style.display = 'none';
+            const fixed = document.documentElement.scrollWidth <= width + 1;
+            e.style.display = before;
+            if (fixed) culprits.push(e.tagName.toLowerCase() + '.' + [...e.classList].slice(0, 2).join('.') + ' right=' + Math.round(e.getBoundingClientRect().right));
+          }
+          return culprits.slice(0, 5).join('; ') || 'more than one element';
+        })()`)}`,
+      });
+  }
+  await browser.send('Emulation.setDeviceMetricsOverride', {
+    ...WINDOW,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  themeCss = await themeSheet(theme);
+  return problems;
+}
+
+/** With the editor's colours replaced by the system's, nodes, lines, selection and legend stay apart. */
+async function checkForcedColours(
+  browser: Browser,
+  url: string,
+  theme: ThemeName,
+): Promise<Problem[]> {
+  const problems: Problem[] = [];
+  await browser.send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'forced-colors', value: 'active' }],
+  });
+  try {
+    await browser.send('Page.navigate', { url });
+    await sleep(500);
+    await browser.run(
+      `document.body.className = ${literal(BODY_CLASS[theme])}; ${deliver(SHOWN)} true`,
+    );
+    await graphDrawn(browser);
+    await browser.run(
+      "document.querySelector('.react-flow__node[data-id]')?.click(); document.querySelector('.react-flow__edge')?.classList.add('graph-line-indirect'); true",
+    );
+    await sleep(300);
+    const read = await browser.run<{
+      forced: boolean;
+      nodes: number;
+      unframed: number;
+      shapes: number;
+      lines: number;
+      unlined: number;
+      dashed: number;
+      dashes: string;
+      selected: number;
+      selectedMarked: number;
+      legend: number;
+      legendWithText: number;
+    }>(`(() => {
+      document.querySelector('.react-flow__edge')?.classList.add('graph-line-indirect');
+      const boxed = (e) => { const s = getComputedStyle(e); return s.borderTopStyle !== 'none' && parseFloat(s.borderTopWidth) >= 1; };
+      const nodes = [...document.querySelectorAll('.graph-node')];
+      const shapes = new Set(nodes.map((n) => { const s = getComputedStyle(n); return s.borderRadius + '|' + s.borderLeftWidth; }));
+      const lines = [...document.querySelectorAll('.react-flow__edge-path')];
+      const selected = [...document.querySelectorAll('.react-flow__node.selected .graph-node')];
+      const others = nodes.filter((n) => !selected.includes(n));
+      const outline = (n) => { const s = getComputedStyle(n); return s.outlineStyle !== 'none' ? parseFloat(s.outlineWidth) : 0; };
+      const legend = [...document.querySelectorAll('.graph-legend li')];
+      return {
+        forced: matchMedia('(forced-colors: active)').matches,
+        nodes: nodes.length,
+        unframed: nodes.filter((n) => !boxed(n) && outline(n) === 0).length,
+        shapes: shapes.size,
+        lines: lines.length,
+        unlined: lines.filter((l) => { const s = getComputedStyle(l); return s.stroke === 'none' || parseFloat(s.strokeWidth) < 1; }).length,
+        dashed: new Set(lines.map((l) => getComputedStyle(l).strokeDasharray)).size,
+        dashes: [...new Set(lines.map((l) => getComputedStyle(l).strokeDasharray))].join(' | ') + ' / ' + (document.querySelector('.graph-line-indirect') ? 'indirect present' : 'no indirect class'),
+        selected: selected.length,
+        selectedMarked: selected.filter((n) => outline(n) > Math.max(0, ...others.map(outline))).length,
+        legend: legend.length,
+        legendWithText: legend.filter((li) => li.textContent.trim().length > 0).length,
+      };
+    })()`);
+    const bad = (what: string): void => {
+      problems.push({ theme, what: `forced colours: ${what}` });
+    };
+    if (!read.forced) bad('could not turn forced colours on');
+    if (read.nodes === 0) bad('no nodes were found');
+    if (read.unframed > 0) bad(`${String(read.unframed)} nodes have no border or outline`);
+    if (read.shapes < 2) bad('applications and dependencies cannot be told apart by shape');
+    if (read.lines === 0) bad('no lines were found');
+    if (read.unlined > 0) bad(`${String(read.unlined)} lines are not drawn`);
+    if (read.dashed < 2)
+      bad(`direct and indirect lines cannot be told apart by line style (${read.dashes})`);
+    if (read.selected === 0) bad('no node is selected');
+    else if (read.selectedMarked < read.selected)
+      bad('the selected node has no mark beyond colour');
+    if (read.legend === 0 || read.legendWithText < read.legend)
+      bad('the legend has an entry without text');
+  } finally {
+    await browser.send('Emulation.setEmulatedMedia', { features: [] });
+  }
+  return problems;
+}
+
+/** Contrast, focus marks, reflow, forced colours and the hostile check in each of the four themes. */
+async function measureThemes(browser: Browser, url: string): Promise<boolean> {
+  const problems: Problem[] = [];
+  // `--theme=<name>` runs one theme, to look again at one that failed.
+  const only = process.argv.find((arg) => arg.startsWith('--theme='))?.slice('--theme='.length);
+  for (const theme of THEME_NAMES) {
+    if (only !== undefined && theme !== only) continue;
+    themeCss = await themeSheet(theme);
+    const capture = JSON.parse(
+      await readFile(path.join(ROOT, 'tests', 'fixtures', 'themes', `${theme}.json`), 'utf8'),
+    ) as ThemeCapture;
+    const base = rgb(capture.variables['--vscode-editor-background'] ?? '#ffffff');
+    await browser.send('Page.navigate', { url });
+    await sleep(500);
+    await browser.run(
+      `document.body.className = ${literal(BODY_CLASS[theme])}; ${deliver(SHOWN)} true`,
+    );
+    await graphDrawn(browser);
+    await browser.run("document.querySelector('.react-flow__node[data-id]')?.click(); true");
+    await sleep(400);
+    const step = async <T>(name: string, run: () => Promise<T>): Promise<T> => {
+      console.log(`  ${theme}: ${name}`);
+      return run();
+    };
+    for (const kind of Object.keys(lowest) as (keyof typeof lowest)[])
+      lowest[kind] = { margin: Infinity, where: '' };
+    const found = [
+      ...(await step('focus marks', () => checkFocus(browser, theme, base))),
+      ...(await step('contrast', () => checkContrast(browser, theme, base))),
+      ...(await step('reflow', () => checkReflow(browser, url, theme))),
+      ...(await step('forced colours', () => checkForcedColours(browser, url, theme))),
+    ];
+    // The hostile corpus, under this theme and the real policy.
+    themeCss = await themeSheet(theme);
+    const hostileOk = await step('hostile corpus', () =>
+      measureHostile(browser, url, BODY_CLASS[theme]),
+    );
+    for (const [kind, seen] of Object.entries(lowest))
+      console.log(
+        `  lowest ${kind} contrast: ${seen.where} (x${seen.margin.toFixed(2)} of what is needed)`,
+      );
+    if (!hostileOk) found.push({ theme, what: 'the hostile check failed (see above)' });
+    problems.push(...found);
+    console.log(
+      `\ntheme ${theme}: ${found.length === 0 ? 'ok' : `${String(found.length)} problems`}`,
+    );
+    for (const problem of found) console.log(`  FAIL ${problem.what}`);
+  }
+  themeCss = '';
+  return problems.length === 0;
+}
+
+/** How long checking the results message takes on each side (spec FR-022, SC-009). */
+async function measureChecks(browser: Browser, url: string, size: Size): Promise<void> {
+  const message = { protocolVersion: '1.8', type: 'host/scanResults', payload: results(size) };
+  const host: number[] = [];
+  for (let run = 0; run < REPEATS; run++) {
+    const start = performance.now();
+    const accepted = validateWebviewMessage(message);
+    host.push(performance.now() - start);
+    if (!accepted) throw new Error('The extension refused the generated results message.');
+  }
+  await browser.send('Page.navigate', { url });
+  await sleep(500);
+  const panel = await browser.run<number[] | null>(`(() => {
+    const message = ${literal(message)};
+    const times = [];
+    for (let run = 0; run < ${String(REPEATS)}; run++) {
+      const start = performance.now();
+      const accepted = window.__validate(message);
+      times.push(performance.now() - start);
+      if (!accepted) return null;
+    }
+    return times;
+  })()`);
+  if (panel === null) throw new Error('The panel refused the generated results message.');
+  record(size, 'check-host', host);
+  record(size, 'check-panel', panel);
+  console.log(`\nchecking the results message, ${size.name}`);
+  console.log(`  extension     median ${ms(median(host))}, worst ${ms(worst(host))}`);
+  console.log(`  panel         median ${ms(median(panel))}, worst ${ms(worst(panel))}`);
+}
+
+/** The longest stretch the page's main thread was held, and whether it still answers. */
+/**
+ * How soon the panel says it is busy, and how long the page then goes without a frame (finding
+ * H-008). Results arriving and a category change are the two heavy changes that need no pointer.
+ */
+async function measureBusy(browser: Browser, url: string, size: Size): Promise<boolean> {
+  const nodes = size.applications + size.dependencies;
+  interface Watched {
+    said: number | null;
+    cleared: number | null;
+    longest: number;
+  }
+  const watched = async (act: string): Promise<Watched> =>
+    browser.run<Watched>(`(() => { const w = window.__watch(60000); ${act}; return w; })()`);
+
+  await browser.send('Page.navigate', { url });
+  await sleep(500);
+  const arrival = await watched(deliver(size));
+  await sleep(500);
+  const drawn = await browser.run<number>("document.querySelectorAll('.react-flow__node').length");
+  const category = await watched(
+    "[...document.querySelectorAll('.filter-categories input')][0].click()",
+  );
+  const lines: [string, Watched][] = [
+    ['results arriving', arrival],
+    ['a category change', category],
+  ];
+  let ok = drawn === nodes;
+  console.log(`\nbusy line, ${size.name} (${String(nodes)} nodes)`);
+  for (const [what, got] of lines) {
+    const said = got.said === null ? 'never' : ms(got.said);
+    const done = got.cleared === null ? 'never' : ms(got.cleared);
+    console.log(
+      `  ${what}: said busy after ${said}, finished after ${done}, longest wait for a frame ${ms(got.longest)}`,
+    );
+    stressNotes.push(
+      `${what}, ${size.name}: the panel said it was busy after ${said}, the drawing finished after ${done}, and the longest wait for a frame was ${ms(got.longest)}`,
+    );
+    // Saying so must come well before the work ends, or it says nothing to the user.
+    if (got.said === null || got.said > 1000) ok = false;
+  }
+  if (drawn !== nodes)
+    console.log(`  the graph did not appear (${String(drawn)} of ${String(nodes)})`);
+  return ok;
+}
+
+async function noteFreeze(browser: Browser, step: string): Promise<void> {
+  const start = performance.now();
+  const longest = await browser.run<number>('Math.max(0, ...window.__longTasks)');
+  stressNotes.push(
+    `${step}: longest main-thread task ${ms(longest)}; the page answered a query in ${ms(performance.now() - start)}`,
+  );
+}
+
+/** The 5,000-dependency case: measured and recorded, never failed (spec FR-023). */
+async function measureStress(browser: Browser, url: string): Promise<void> {
+  const steps: [string, () => Promise<void>][] = [
+    ['drawing and moving', () => measure(browser, url, STRESS)],
+    ['checking the message', () => measureChecks(browser, url, STRESS)],
+    ['opening the inspector', () => measureInspector(browser, url, STRESS)],
+    ['filtering and searching', () => measureFilters(browser, url, STRESS)],
+  ];
+  for (const [step, run] of steps) {
+    try {
+      await run();
+      if (step !== 'checking the message') await noteFreeze(browser, step);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message.split('\n')[0] : String(error);
+      stressNotes.push(`${step}: did not complete (${reason ?? ''})`);
+      console.log(`  stress, ${step}: did not complete (${reason ?? ''})`);
+    }
+  }
+}
+
+const SIZE_LABEL: Record<SizeName, string> = {
+  small: 'small, about 20 nodes',
+  medium: 'medium, 200 nodes',
+  large: 'large, 1,000 dependencies',
+  'stress-5000': 'stress, 5,000 dependencies',
+};
+
+/** The table `--perf` prints and `EV/performance.md` records, with where and how it was made. */
+function printTable(): void {
+  console.log('\n| size | measure | median | worst | limit | result |');
+  console.log('| --- | --- | --- | --- | --- | --- |');
+  const order: Measure[] = [
+    'drawn',
+    'select',
+    'pan',
+    'zoom',
+    'filter',
+    'search',
+    'inspect',
+    'check-host',
+    'check-panel',
+  ];
+  for (const size of ['small', 'medium', 'large', 'stress-5000'] as const) {
+    for (const measure of order) {
+      const found = figures.find((f) => f.size === size && f.measure === measure);
+      if (found === undefined) continue;
+      const limit = size === 'stress-5000' ? undefined : LIMITS[size][measure];
+      const over = limit !== undefined && worstOf(found.runs) > limit;
+      const result = limit === undefined ? 'recorded' : over ? 'OVER' : 'ok';
+      console.log(
+        `| ${SIZE_LABEL[size]} | ${measure} | ${ms(median([...found.runs]))} | ${ms(worstOf(found.runs))} | ${limit === undefined ? 'none' : ms(limit)} | ${result} |`,
+      );
+    }
+  }
+  console.log(`\nDate: ${new Date().toISOString().slice(0, 10)}`);
+  console.log(
+    `Method: the built panel served under the extension's own policy, driven through a headless Chromium-based browser (${String(WINDOW.width)} x ${String(WINDOW.height)}); ${String(REPEATS)} runs of each measure, the worst held against the limit.`,
+  );
+  for (const note of stressNotes) console.log(`Stress: ${note}`);
+}
+
+/** Every reference size and the stress size, held to the limits of spec SC-007 to SC-009. */
+async function runPerformance(browser: Browser, url: string): Promise<boolean> {
+  figures.length = 0;
+  stressNotes.length = 0;
+  for (const size of TIERS) {
+    await measure(browser, url, size);
+    await measureInspector(browser, url, size);
+    await measureFilters(browser, url, size);
+    await measureChecks(browser, url, size);
+  }
+  await measureStress(browser, url);
+  const said = [await measureBusy(browser, url, LARGE), await measureBusy(browser, url, STRESS)];
+  if (said.includes(false)) console.log('FAIL the panel did not say it was busy in time');
+  printTable();
+  const over = exceeded(figures);
+  const absent = missing(figures);
+  for (const breach of over) console.log(`FAIL ${describeBreach(breach)}`);
+  for (const name of absent) console.log(`FAIL not measured: ${name}`);
+  return over.length === 0 && absent.length === 0 && !said.includes(false);
 }
 
 async function picture(browser: Browser, url: string, file: string): Promise<void> {
@@ -722,6 +1747,26 @@ async function main(): Promise<void> {
         await picture(browser, url, screenshot);
         return;
       }
+      if (process.argv.includes('--perf') || process.argv.includes('--check')) {
+        const within = await runPerformance(browser, url);
+        const themed = process.argv.includes('--check') ? await measureThemes(browser, url) : true;
+        if (!within || !themed) process.exitCode = 1;
+        return;
+      }
+      if (process.argv.includes('--busy')) {
+        for (const size of [LARGE, STRESS]) {
+          if (!(await measureBusy(browser, url, size))) process.exitCode = 1;
+        }
+        return;
+      }
+      if (process.argv.includes('--themes')) {
+        if (!(await measureThemes(browser, url))) process.exitCode = 1;
+        return;
+      }
+      if (process.argv.includes('--hostile')) {
+        if (!(await measureHostile(browser, url))) process.exitCode = 1;
+        return;
+      }
       for (const size of SIZES) await measure(browser, url, size);
       for (const size of INSPECTED) await measureInspector(browser, url, size);
       for (const size of SIZES) await measureFilters(browser, url, size);
@@ -736,4 +1781,4 @@ async function main(): Promise<void> {
   }
 }
 
-await main();
+if (import.meta.main) await main();

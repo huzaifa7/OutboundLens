@@ -12,6 +12,7 @@ const EXPECTED_FIXTURES = [
   'basic-webapi',
   'classification',
   'config-discovery',
+  'hostile',
   'source-discovery',
   'worker-with-tests',
 ];

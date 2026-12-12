@@ -17,6 +17,8 @@
     "./**/*.ts",
     "./**/*.mjs",
     "../tests/scripts-unit/**/*.ts",
+    "../tests/security/audit-records.ts",
+    "../tests/editor-support/canary.ts",
     "../vitest.config.ts",
     "../src/contracts/src/**/*.ts"
   ]

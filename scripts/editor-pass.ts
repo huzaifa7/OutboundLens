@@ -96,9 +96,10 @@ class Cdp {
     this.socket = socket;
     socket.addEventListener('message', (event) => {
       const message = JSON.parse(String(event.data)) as Message;
-      if (message.id !== undefined) {
-        this.waiting.get(message.id)?.(message);
+      if (typeof message.id === 'number') {
+        const answer = this.waiting.get(message.id);
         this.waiting.delete(message.id);
+        if (typeof answer === 'function') answer(message);
       } else {
         this.events.push(message);
       }

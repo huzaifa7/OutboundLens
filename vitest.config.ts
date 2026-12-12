@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 // Tests are never retried to hide failures (FR-029a).
@@ -25,6 +26,23 @@ export default defineConfig({
         test: {
           name: 'webview-unit',
           include: ['tests/webview-unit/**/*.test.{ts,tsx}'],
+          environment: 'jsdom',
+          retry: 0,
+        },
+      },
+      {
+        test: {
+          name: 'security',
+          // The panel's own code imports `vscode`, which exists only inside the editor.
+          alias: [
+            {
+              find: /^vscode$/,
+              replacement: fileURLToPath(
+                new URL('./tests/security/fake-vscode-module.ts', import.meta.url),
+              ),
+            },
+          ],
+          include: ['tests/security/**/*.test.{ts,tsx}'],
           environment: 'jsdom',
           retry: 0,
         },

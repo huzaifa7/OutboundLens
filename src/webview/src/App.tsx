@@ -71,6 +71,21 @@ export function App({ bridge }: { bridge: Bridge }) {
 
   /** Shows a change to the view, and has the extension remember it. */
   const [cleared, setCleared] = useState(false);
+  // What the panel says aloud about a large graph being drawn. The region is always on the page, so a
+  // change to its text is announced; the text is not removed the moment the drawing ends (H-010).
+  const [drawing, setDrawing] = useState<'idle' | 'drawing' | 'drawn'>('idle');
+  const onDrawing = useCallback((now: boolean) => {
+    setDrawing((before) => (now ? 'drawing' : before === 'drawing' ? 'drawn' : before));
+  }, []);
+  useEffect(() => {
+    if (drawing !== 'drawn') return;
+    const timer = setTimeout(() => {
+      setDrawing('idle');
+    }, 6000);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [drawing]);
   const focusGraphAfter = useRef(false);
   const pendingSave = useRef<ReturnType<typeof setTimeout>>(undefined);
   const changeView = useCallback(
@@ -378,6 +393,18 @@ export function App({ bridge }: { bridge: Bridge }) {
       <p aria-live="polite" aria-atomic="true" data-testid="scan-announcement" className="status">
         {announcement(scan)}
       </p>
+      <p
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="drawing-announcement"
+        className="visually-hidden"
+      >
+        {drawing === 'drawing'
+          ? 'Drawing the graph. This can take a few seconds.'
+          : drawing === 'drawn'
+            ? 'Graph drawn.'
+            : ''}
+      </p>
       {progress !== undefined && <p className="subtitle">{progress}</p>}
       {ageText(scan) !== undefined && <p className="subtitle scan-age">{ageText(scan)}</p>}
       {earlierText(scan) !== undefined && <p className="subtitle scan-age">{earlierText(scan)}</p>}
@@ -427,6 +454,7 @@ export function App({ bridge }: { bridge: Bridge }) {
           onOpen={openSource}
           focusRef={graphFocus}
           initialFocus={leftOn}
+          onDrawing={onDrawing}
         />
       ) : (
         <ResultsList

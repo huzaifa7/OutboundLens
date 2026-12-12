@@ -1,0 +1,26 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": true,
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node", "vscode"],
+    "rootDir": "../..",
+    "tsBuildInfoFile": "../../node_modules/.cache/tsbuildinfo/security.tsbuildinfo"
+  },
+  "include": [
+    "./**/*.ts",
+    "./**/*.tsx",
+    "../editor-support/canary.ts",
+    "../webview-unit/**/*.ts",
+    "../webview-unit/**/*.tsx",
+    "../../src/webview/src/**/*.ts",
+    "../../src/webview/src/**/*.tsx",
+    "../../src/extension/src/**/*.ts",
+    "../../src/contracts/src/**/*.ts"
+  ]
+}

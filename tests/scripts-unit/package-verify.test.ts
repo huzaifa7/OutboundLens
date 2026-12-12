@@ -71,3 +71,33 @@ describe('verifyVsixEntries', () => {
     expect(verifyVsixEntries([...GOOD, 'extension/dist/webview/main.js.LEGAL.txt'])).toEqual([]);
   });
 });
+
+describe('the panel folder of the package (Feature 9, FR-003)', () => {
+  it.each([
+    'extension/dist/webview/extra.js',
+    'extension/dist/webview/index.html',
+    'extension/dist/webview/chunk-1.js',
+    'extension/dist/webview/nested/main.js',
+    'extension/dist/webview/main.js.map',
+    'extension/dist/webview/main.css.map',
+  ])('allows nothing but the built panel files: %s is refused', (entry) => {
+    const problems = verifyVsixEntries([...GOOD, entry]);
+    expect(problems.length).toBeGreaterThan(0);
+    expect(problems.join('\n')).toContain(entry);
+  });
+
+  it('accepts exactly the three built files', () => {
+    expect(
+      verifyVsixEntries([
+        ...GOOD.filter((e) => !e.startsWith('extension/dist/webview/')),
+        'extension/dist/webview/main.js',
+        'extension/dist/webview/main.css',
+        'extension/dist/webview/main.js.LEGAL.txt',
+      ]),
+    ).toEqual([]);
+  });
+
+  it('does not require the legal file (the build writes it only when it has something to say)', () => {
+    expect(verifyVsixEntries(GOOD)).toEqual([]);
+  });
+});

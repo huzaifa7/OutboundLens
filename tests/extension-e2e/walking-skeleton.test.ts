@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { cpSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import * as vscode from 'vscode';
+import { findSecretPiece } from '../editor-support/canary.ts';
 import { CANARY, EXTENSION_ID, requestAnalyzerHealth, waitFor } from '../editor-support/harness.ts';
 import type { OutboundLensTestApi } from '../../src/extension/src/test-api.ts';
 
@@ -58,7 +59,7 @@ describe('walking skeleton', () => {
     assert.ok(dependencies.length > 0, 'no dependency was organised from the results');
     // Everything the panel receives, including applications and their relationships.
     const shown = JSON.stringify(results);
-    assert.ok(!shown.includes('OUTBOUNDLENS_CANARY'), 'a planted secret reached the results');
+    assert.ok(!findSecretPiece(shown), 'a planted secret reached the results');
     // The panel is still answering after receiving them, with the graph drawn.
     await api.pingWebview();
   });
@@ -75,7 +76,7 @@ describe('walking skeleton', () => {
     });
     assert.deepEqual(outcome, { accepted: true, type: 'webview/saveGraphView' });
     assert.deepEqual(api.graphView(), saved);
-    assert.ok(!JSON.stringify(api.graphView()).includes('OUTBOUNDLENS_CANARY'));
+    assert.ok(!findSecretPiece(JSON.stringify(api.graphView())));
     await api.pingWebview();
   });
 
@@ -114,8 +115,8 @@ describe('walking skeleton', () => {
     await shown;
 
     assert.deepEqual(api.graphView(), view);
-    assert.ok(!JSON.stringify(api.graphView()).includes('OUTBOUNDLENS_CANARY'));
-    assert.ok(!api.logOutput().join('\n').includes('OUTBOUNDLENS_CANARY'));
+    assert.ok(!findSecretPiece(JSON.stringify(api.graphView())));
+    assert.ok(!findSecretPiece(api.logOutput().join('\n')));
   });
 
   it('remembers the filters, and never writes the typed text to the log (F7, SC-009)', async () => {
@@ -136,7 +137,7 @@ describe('walking skeleton', () => {
     assert.equal(send('webview/ready', {}).accepted, true);
     assert.deepEqual(api.graphView().filters, filters);
     await api.pingWebview();
-    assert.ok(!api.logOutput().join('\n').includes(CANARY), 'the search text reached the log');
+    assert.ok(!findSecretPiece(api.logOutput().join('\n')), 'the search text reached the log');
 
     // Leave nothing behind for the tests that follow.
     assert.equal(send('webview/saveGraphView', { view: 'graph', moved: [] }).accepted, true);
@@ -147,11 +148,15 @@ describe('walking skeleton', () => {
     assert.ok(folder, 'no workspace folder is open');
     const everything = (): string =>
       JSON.stringify([api.scanStatus(), api.scanResults()]) + api.logOutput().join('\n');
-    const secrets = ['OUTBOUNDLENS_CANARY', CANARY];
     const assertClean = (when: string, extra: readonly string[] = []): void => {
       const shown = everything();
-      for (const secret of [...secrets, ...extra])
-        assert.ok(!shown.includes(secret), `${secret} reached a status, result or log ${when}`);
+      const piece = findSecretPiece(shown);
+      assert.ok(
+        piece === undefined,
+        `a piece of the secret (${piece ?? ''}) reached a status, result or log ${when}`,
+      );
+      for (const name of extra)
+        assert.ok(!shown.includes(name), `${name} reached a status, result or log ${when}`);
     };
 
     // A partial result: the fixture holds one deliberately broken file.
@@ -201,6 +206,54 @@ describe('walking skeleton', () => {
     }
   });
 
+  it('shows hostile repository content as text and stays responsive (F9, FR-007)', async () => {
+    const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
+    assert.ok(folder, 'no workspace folder is open');
+    // The hostile repository is copied inside the open one for the length of the scan.
+    const copy = join(folder.fsPath, 'hostile-run');
+    cpSync(join(__dirname, '..', '..', '..', 'tests', 'fixtures', 'hostile'), copy, {
+      recursive: true,
+    });
+    try {
+      await vscode.commands.executeCommand('outboundLens.scan');
+      await api.whenScanFinished();
+      assert.ok(
+        ['complete', 'partial'].includes(api.scanStatus().state),
+        'the scan did not finish',
+      );
+
+      const held = JSON.stringify(api.scanResults());
+      // The strings are held as data, in the fields they came from, never changed into anything else.
+      // The analyzer masks a key that looks like markup or script; the strings that pass are held as
+      // data, in the fields they came from, never changed into anything else.
+      for (const kept of [
+        '__proto__',
+        'webview/requestScan',
+        'safe\u202eexe.txt',
+        'pay\u200bment',
+      ]) {
+        assert.ok(held.includes(JSON.stringify(kept).slice(1, -1)), `${kept} was not held`);
+      }
+      assert.ok(held.includes('hostile-run'), 'the copied repository was not scanned');
+      // The panel still answers after receiving them.
+      await api.pingWebview();
+
+      const log = api.logOutput().join('\n');
+      for (const payload of [
+        'window.__outboundlensCorpusRan',
+        '<script',
+        'onerror',
+        'hostile.invalid',
+      ]) {
+        assert.ok(!log.includes(payload), `the log holds ${payload}`);
+      }
+      assert.ok(!findSecretPiece(log), 'a piece of the planted secret reached the log');
+      assert.ok(!findSecretPiece(held), 'a piece of the planted secret reached the results');
+    } finally {
+      rmSync(copy, { recursive: true, force: true });
+    }
+  });
+
   it('adds no network use or dependency in the lifecycle code (FR-020)', () => {
     const extension = vscode.extensions.getExtension(EXTENSION_ID);
     assert.ok(extension);
@@ -236,6 +289,6 @@ describe('walking skeleton', () => {
     });
     const log = api.logOutput().join('\n');
     assert.ok(log.length > 0, 'nothing was logged');
-    assert.ok(!log.includes(CANARY), 'the canary appears in the log');
+    assert.ok(!findSecretPiece(log), 'a piece of the canary appears in the log');
   });
 });

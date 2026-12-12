@@ -112,7 +112,8 @@ describe('graph nodes', () => {
     expect(far).toHaveLength(401);
     expect(far.every((n) => n.classList.contains('graph-node-far'))).toBe(true);
     expect(far.every((n) => n.textContent === '')).toBe(true);
-  });
+    // Draws 400 nodes in a simulated browser: about 2 s alone, over 5 s when the whole suite shares the machine.
+  }, 20_000);
 
   it('opens a large graph with its names showing, not shrunk to fit', async () => {
     shown(many());

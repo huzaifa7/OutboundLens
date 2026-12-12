@@ -205,4 +205,60 @@ describe('MessageRouter (Webview → Host)', () => {
     router.route(pong);
     expect(logs.join('\n')).not.toContain('abcdefghijklmnop');
   });
+  describe('the size ceiling (contracts/message-limits.md)', () => {
+    const CEILING = 1024 * 1024;
+    const padded = (size: number) => ({ ...ready, extra: 'x'.repeat(size) });
+
+    it('refuses a message over 1 MiB as too_large, before its shape is looked at', () => {
+      const { router, handlers, logs } = setup();
+      // The message would also fail the schema; the reason shows the size was judged first.
+      const outcome = router.route(padded(CEILING + 1));
+
+      expect(outcome).toEqual({ accepted: false, reason: 'too_large' });
+      expect(handlers.ready).not.toHaveBeenCalled();
+      expect(logs).toHaveLength(1);
+      expect(logs[0]).toMatch(
+        /^webview\.message_rejected \{"type":"webview\/ready","reason":"too_large"\}$/,
+      );
+    });
+
+    it('logs the type and the reason and nothing from the payload', () => {
+      const { router, logs } = setup();
+
+      router.route({ ...padded(CEILING), payload: { secret: CANARY } });
+
+      expect(logs.join('\n')).not.toContain(CANARY);
+      expect(logs.join('\n')).not.toContain('xxxxxxxx');
+    });
+
+    it('still judges a message just under the ceiling by its shape', () => {
+      const { router, handlers } = setup();
+
+      expect(router.route(padded(CEILING - 1024))).toEqual({ accepted: false, reason: 'schema' });
+      expect(handlers.ready).not.toHaveBeenCalled();
+    });
+
+    it('refuses a message that cannot be written out, without throwing', () => {
+      const { router, handlers } = setup();
+      const cycle: Record<string, unknown> = { ...ready };
+      cycle['self'] = cycle;
+
+      expect(router.route(cycle)).toEqual({ accepted: false, reason: 'schema' });
+      expect(handlers.ready).not.toHaveBeenCalled();
+    });
+
+    it('still accepts the largest message the panel can send: a saved view of 5,000 moved nodes', () => {
+      const { router, handlers } = setup();
+      const moved = Array.from({ length: 5000 }, (_, index) => ({
+        id: index.toString(16).padStart(32, '0'),
+        x: -99999.5,
+        y: 99999.5,
+      }));
+
+      const outcome = router.route({ ...saveGraphView, payload: { view: 'graph', moved } });
+
+      expect(outcome.accepted).toBe(true);
+      expect(handlers.saveGraphView).toHaveBeenCalledTimes(1);
+    });
+  });
 });

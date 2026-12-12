@@ -345,6 +345,8 @@ export function GraphCanvas({
           nodes={nodes}
           edges={edges}
           nodeTypes={NODE_TYPES}
+          // The library marks this element as an application; it needs a name of its own (finding H-003).
+          aria-label="Graph canvas"
           defaultViewport={first ?? openingView(positions.values(), room.width, room.height)}
           minZoom={MIN_ZOOM}
           maxZoom={MAX_ZOOM}

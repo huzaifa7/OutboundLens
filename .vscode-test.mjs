@@ -25,7 +25,9 @@ const lifecycleWorkspace = generateLifecycleFixture(
 );
 
 const common = {
-  version: 'stable',
+  // The newest stable VS Code, or the one named here: CI runs the suites again on the minimum the
+  // extension supports (Feature 9, spec FR-025).
+  version: process.env.OUTBOUNDLENS_VSCODE_VERSION ?? 'stable',
   extensionDevelopmentPath: 'src/extension',
   launchArgs: [
     '--disable-extensions',

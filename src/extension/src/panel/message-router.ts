@@ -42,7 +42,23 @@ export interface WebviewMessageHandlers {
   saveGraphView(message: WebviewSaveGraphView): void;
 }
 
-export type RejectionReason = 'not_object' | 'type_not_allowed' | 'schema' | 'protocol_version';
+/**
+ * The most serialised text one message from the Webview may hold (contracts/message-limits.md). The
+ * largest valid message, a saved view of 5,000 moved nodes, is a fraction of it.
+ */
+export const MAX_MESSAGE_CHARACTERS = 1024 * 1024;
+
+export type RejectionReason =
+  'not_object' | 'type_not_allowed' | 'schema' | 'protocol_version' | 'too_large';
+
+/** The length of the message written out, or undefined when it cannot be written out at all. */
+function serialisedLength(value: unknown): number | undefined {
+  try {
+    return JSON.stringify(value).length;
+  } catch {
+    return undefined;
+  }
+}
 
 export type RouteOutcome =
   | { accepted: true; type: WebviewToHostMessage['type'] }
@@ -69,6 +85,10 @@ export class MessageRouter {
     if (!(WEBVIEW_TO_HOST_TYPES as readonly unknown[]).includes(type)) {
       return this.reject(type, 'type_not_allowed');
     }
+    // The size comes before the shape, so an oversized message costs one length check, not a schema walk.
+    const length = serialisedLength(raw);
+    if (length === undefined) return this.reject(type, 'schema');
+    if (length > MAX_MESSAGE_CHARACTERS) return this.reject(type, 'too_large');
     if (!validateWebviewMessage(raw)) return this.reject(type, 'schema');
     if (protocolMajor(raw.protocolVersion) !== protocolMajor(PROTOCOL_VERSION)) {
       return this.reject(type, 'protocol_version');

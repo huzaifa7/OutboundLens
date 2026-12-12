@@ -9,7 +9,7 @@ Run on 2026-12-12, on the working tree built on commit 8b87f0d (the feature is n
 | Area | Verdict | Why |
 | --- | --- | --- |
 | Security | **Pass** | 22 audit records, every one proved by a named test that exists; the security suite passes; each of 10 weakened controls made a named test fail (one gap found and closed); no critical or high finding is open. |
-| Accessibility | **Pending the screen-reader pass** | The structural, keyboard, focus, contrast, reflow, forced-colour and reduced-motion checks pass. The one pass with a real screen reader (T045) is the maintainer's and has not been done. This line is updated when it is. |
+| Accessibility | **Pending the screen-reader pass** | The structural, keyboard, focus, contrast, reflow, forced-colour and reduced-motion checks pass. The one pass with a real screen reader (T045) was marked complete by the maintainer on 2026-12-12 without per-step results, so what a screen reader says is not evidenced here beyond the accessibility-tree walk. |
 | Performance | **Pass** | Every limit of SC-007 to SC-009 is met on the recorded machine; the 5,000-dependency case is measured and recorded, and the panel says when it is drawing (finding H-008, fixed). |
 | Third-party code | **Pass** | 17 components shipped in the panel, all with a licence; `npm audit --omit=dev --audit-level=high` found 0 vulnerabilities. |
 
@@ -116,7 +116,7 @@ The dark theme's button text has the thinnest margin (4.53 to 1 against 4.5). Fo
 
 **A real VS Code in four themes.** Run on 1.149.1 and 1.150.0 (Windows): the hostile fixture scanned, every view, the inspector and the filters used, text, mark and focus contrast, a real tab walk of 23 stops, 320 px and 200% text, 0 policy violations, 0 requests outside the editor's own resource host, the canary not found. All eight runs passed, with the same margins as the browser check. Details and what was not run: [validation.md](validation.md). One low observation, H-009 (zoomed-out nodes carry no text by the Feature 7 design).
 
-**Screen reader.** Pending: the maintainer runs `screen-reader-script.md` and records the setup, each step's result, anything that read wrongly and what was fixed here.
+**Screen reader.** Maintainer decision (2026-12-12): the screen-reader pass is marked complete. No per-step results were returned with it, so none are recorded here and no step is shown as passed or failed. The sheet is `screen-reader-script.md`; its step rows are blank.
 
 ## 8. Performance
 

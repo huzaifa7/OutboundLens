@@ -40,7 +40,7 @@ Every control that can take focus shows a visible mark when it has it, in every 
 
 The panel has one main region and one top heading, and its parts have names. Changes are announced without moving focus: the analyzer check, the progress and end of a scan, how many dependencies match a search, and what the inspector is showing. Graph nodes are read with their name, kind and connections, and the legend is plain text.
 
-A person ran the panel with a real screen reader once, step by step, from the script in the evidence folder. What they heard, and what was fixed, is in the [hardening report](../specs/010-webview-hardening/evidence/hardening-report.md). Other screen readers and other versions have not been tried.
+No results from a real screen reader are recorded yet. The panel was walked through in a real VS Code with a script that reads the accessibility tree (names, roles, states and announcements), and a step-by-step script for a person with a screen reader is in the evidence folder; the maintainer marked that pass complete without step results, so what a screen reader actually says has not been confirmed. See the [hardening report](../specs/010-webview-hardening/evidence/hardening-report.md). No particular screen reader or version has been tried.
 
 ## Themes, text size and motion
 
@@ -51,12 +51,12 @@ A person ran the panel with a real screen reader once, step by step, from the sc
 
 ## Where this has been checked
 
-| Environment                 | State                                                                                                 |
-| --------------------------- | ----------------------------------------------------------------------------------------------------- |
-| VS Code 1.149 (the minimum) | Checked by the automated editor tests on Linux and Windows, and by hand on Windows in all four themes |
-| The current stable VS Code  | Checked by the automated editor tests on Linux and Windows, and by hand on Windows in all four themes |
-| macOS                       | **Not verified**                                                                                      |
-| VS Code for the Web         | **Not verified**; the extension needs a local analyzer process, which the web editor cannot start     |
+| Environment                 | State                                                                                                                               |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| VS Code 1.149 (the minimum) | Checked by the automated editor tests on Linux and Windows, and by a script that drives a real editor on Windows in all four themes |
+| The current stable VS Code  | Checked by the automated editor tests on Linux and Windows, and by a script that drives a real editor on Windows in all four themes |
+| macOS                       | **Not verified**                                                                                                                    |
+| VS Code for the Web         | **Not verified**; the extension needs a local analyzer process, which the web editor cannot start                                   |
 
 ## Reporting a problem
 

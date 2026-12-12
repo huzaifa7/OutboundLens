@@ -55,5 +55,7 @@ Steps 4, 16 and 17 need a particular situation; if one cannot be made, say so he
 
 ## Verdict
 
+Maintainer decision (2026-12-12): the screen-reader pass is marked complete. No per-step results were returned with it, so none are recorded here and no step is shown as passed or failed.
+
 - [ ] Every step passed
 - [ ] Some steps failed; each is fixed or recorded in `findings.md` (list ids):

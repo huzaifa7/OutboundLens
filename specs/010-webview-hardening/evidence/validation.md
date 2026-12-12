@@ -65,7 +65,7 @@ Pressing **Fit to view** on this 24-node graph in the real editor zooms below ha
 
 | Item | Why |
 | --- | --- |
-| A screen reader | The maintainer's pass, task T045 |
+| A screen reader | The maintainer marked the pass (T045) complete without step results; nothing is recorded |
 | macOS and VS Code for the Web | Not available; stated in the guide as not verified |
 | The editor's own zoom to 200% | The script narrows the Webview frame to 320 px and doubles the panel's font-size variable instead, which tests the panel's layout, not the editor's zoom path |
 | Forced colours (Windows contrast themes) | The four built-in themes were used; they are the editor's own high-contrast themes, not the system's forced colours, which the browser check covers |

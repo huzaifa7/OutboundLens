@@ -76,7 +76,7 @@ The graph drew in 2.1 s. Interactions took between about 0.1 s and 1.5 s. The pa
 
 The figures in the table above wait until the line has gone, so they measure the whole drawing and not only its first frame. The earlier run of the same command, before this change, on the same machine: drawn 4170 ms, select 3223 ms worst, longest main-thread tasks 2.3 s, 4.3 s and 6.3 s. Part of that gap may be the state of the machine on the day, not only the change; the measures were not interleaved.
 
-The panel is not the editor: VS Code runs a Webview in its own process, so the editor window was not held. That is the design of the editor and is **not yet confirmed on a real editor with 5,000 dependencies**; the real-editor pass of T044 looks at it. No mode, cap or warning is added (FR-023).
+The panel is not the editor: VS Code runs a Webview in its own process, so the editor window was not held. That is the design of the editor and was **seen in a real editor at 5,000 dependencies (T044): the editor window's longest wait was 46 ms on 1.150.0 and 7 ms on 1.149.1, while the panel's own was about 1.9 s** (T044). No mode, cap or warning is added (FR-023).
 
 ## Changed for speed
 

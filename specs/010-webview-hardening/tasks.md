@@ -204,7 +204,7 @@ Entity and field names in the form `Audit record.kind` refer to the tables in [d
 - [X] T044 Try it in real VS Code in the four themes, as in Feature 8: scan `FIX/hostile/` and a canary fixture, use every view, the inspector and the filters, and check contrast, focus marks, 320 px and 200% text; read `docs/security-and-accessibility.md` as a newcomer and confirm it says what the product protects, that it sends nothing out, and how to use it by keyboard (spec SC-013); record each result, and anything not run, in `EV/validation.md`
 - [X] T045 Hand `EV/screen-reader-script.md` to the maintainer for the manual pass with a real screen reader; record the returned sheet in the report; for each failure fix it with a test or record an exception, and repeat the affected steps. This task is complete only when the sheet is returned and every failure on it has an outcome (spec FR-031); it cannot be done without the maintainer
 - [X] T046 Draft the update to the Notion "OutboundLens Architecture" page for the hardening (the audit-as-tests approach, the message size ceiling, the minimum-version check, the supported environments), show it to the maintainer and write it once they approve; the feature is not finished until the page is updated
-- [ ] T047 Fill in the verdict lines of `EV/hardening-report.md`, confirm no critical or high finding is open (spec SC-011), tick the checklist in `checklists/requirements.md`, and confirm the report, guide and ADR agree with what was built
+- [X] T047 Fill in the verdict lines of `EV/hardening-report.md`, confirm no critical or high finding is open (spec SC-011), tick the checklist in `checklists/requirements.md`, and confirm the report, guide and ADR agree with what was built
 
 ---
 

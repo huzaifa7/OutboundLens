@@ -4,12 +4,12 @@ Feature 9. Written from the suite's audit records and the recorded measurements.
 
 ## 1. Verdict
 
-Run on 2026-12-12, on the working tree built on commit 8b87f0d (the feature is not committed yet).
+Run on 2026-12-12, on the working tree built on commit 8b87f0d (committed afterwards on branch `010-webview-hardening`).
 
 | Area | Verdict | Why |
 | --- | --- | --- |
 | Security | **Pass** | 22 audit records, every one proved by a named test that exists; the security suite passes; each of 10 weakened controls made a named test fail (one gap found and closed); no critical or high finding is open. |
-| Accessibility | **Pending the screen-reader pass** | The structural, keyboard, focus, contrast, reflow, forced-colour and reduced-motion checks pass. The one pass with a real screen reader (T045) was marked complete by the maintainer on 2026-12-12 without per-step results, so what a screen reader says is not evidenced here beyond the accessibility-tree walk. |
+| Accessibility | **Pass on automated and scripted checks; no real screen-reader evidence** | The structural, keyboard, focus, contrast, reflow, forced-colour and reduced-motion checks pass. The one pass with a real screen reader (T045) was marked complete by the maintainer on 2026-12-12 without per-step results, so what a screen reader says is not evidenced here beyond the accessibility-tree walk. The maintainer accepted release on that basis (2026-12-12). |
 | Performance | **Pass** | Every limit of SC-007 to SC-009 is met on the recorded machine; the 5,000-dependency case is measured and recorded, and the panel says when it is drawing (finding H-008, fixed). |
 | Third-party code | **Pass** | 17 components shipped in the panel, all with a licence; `npm audit --omit=dev --audit-level=high` found 0 vulnerabilities. |
 
@@ -47,7 +47,7 @@ Every kind of message and every place text from the repository is shown. `tests/
 | show.review | Names and paths of projects needing review | plain-text rendering; the reasons are fixed words | tests/security/render-hostile.test.tsx: has the text of %s as text | none |
 | show.inspector | Masked values, setting paths, file paths, source strings, containing types and members | plain-text rendering of masked values; the value is masked by the analyzer first | tests/security/render-hostile.test.tsx: draws the same elements and attribute names as its benign twin<br>tests/security/render-hostile.test.tsx: has the text of %s as text | none |
 | show.status-and-notice | Scan state, progress, diagnostic messages, the out-of-date notice, the time of the scan | plain-text rendering; one live region announces each change | tests/security/render-hostile.test.tsx: draws the same elements and attribute names as its benign twin<br>tests/security/render-hostile.test.tsx: adds no element, handler, link or style from data | none |
-| show.spoken | The descriptions read aloud for nodes, built from labels and counts | plain strings given to `aria-label`; never markup | tests/security/render-hostile.test.tsx: has the text of %s as text | What a real screen reader says is checked by hand (T045), not here. |
+| show.spoken | The descriptions read aloud for nodes, built from labels and counts | plain strings given to `aria-label`; never markup | tests/security/render-hostile.test.tsx: has the text of %s as text | What a real screen reader says is not checked here; no manual pass results are recorded (T045). |
 | show.filter-and-search | The developer's own search text, and a hostile one from a held view | a controlled text field; shown as a value, never as markup | tests/security/render-hostile.test.tsx: draws the same elements and attribute names as its benign twin | none |
 | show.folder-name | The workspace folder name | plain-text rendering | tests/security/render-hostile.test.tsx: has the text of %s as text | none |
 | show.log | Log lines (host side): types, ids and reason codes only | metadata-only logging and the redactor | tests/extension-unit/message-router.test.ts: logging type and reason only<br>tests/security/messages-both-ways.test.ts: panel to host: the router refuses every mutant | none |
@@ -65,9 +65,9 @@ Every gap a test showed. No critical or high finding is open. Severity is critic
 | H-005 | low | every view (motion) | The style sheet had no `prefers-reduced-motion` block. It declared no animation, so nothing moved, but nothing guarded a later change. | fixed: guard block in `styles.css`. Test: `tests/security/reduced-motion.test.ts`. |
 | H-006 | medium | `show.graph.nodes` (attribution link) | The graph library's attribution link was pale grey (2.85 to 1 on white) on a pale panel, below the 4.5 to 1 needed for text in the light theme. | fixed: the link takes the theme's link colour and editor background in `graph.css`. Check: `measure-graph.ts --themes` (red before, clean in all four themes). |
 | H-007 | medium | every view (title) | At 320 px wide with text at 200%, the one-word title "OutboundLens" was wider than the panel and made the page scroll sideways (387 px). | fixed: `overflow-wrap: anywhere` on the title in `styles.css`. Check: `measure-graph.ts --themes` (reflow at 320 px and 200%). |
-| H-008 | medium | `show.graph.*` at 5,000 dependencies | The panel's main thread was held for 2.3 s (drawing), 4.3 s (inspector) and 6.3 s (filter or search) at 5,000 dependencies, and while it was held it could not show that it was busy (spec FR-023 says it must). The editor is not held (the Webview has its own process), not yet confirmed on a real editor. | fixed: from 500 nodes a change is drawn after the panel has painted a "Drawing the graph" status, and drawn in short pieces (`DeferredCanvas` in `GraphView.tsx`). Said after 63 ms at 5,000 dependencies; longest hold now 1.0 to 1.4 s. Checks: `graph-busy.test.tsx`, and `measure-graph.ts --busy` (fails if the line is later than 1 s). No mode, cap or warning is added. |
+| H-008 | medium | `show.graph.*` at 5,000 dependencies | The panel's main thread was held for 2.3 s (drawing), 4.3 s (inspector) and 6.3 s (filter or search) at 5,000 dependencies, and while it was held it could not show that it was busy (spec FR-023 says it must). The editor is not held (the Webview has its own process), confirmed on a real editor at 5,000 dependencies (T044). | fixed: from 500 nodes a change is drawn after the panel has painted a "Drawing the graph" status, and drawn in short pieces (`DeferredCanvas` in `GraphView.tsx`). Said after 63 ms at 5,000 dependencies; longest hold now 1.0 to 1.4 s. Checks: `graph-busy.test.tsx`, and `measure-graph.ts --busy` (fails if the line is later than 1 s). No mode, cap or warning is added. |
 | H-009 | low | `show.graph.nodes` (zoomed out) | Below a zoom of 0.5 (reached by **Fit to view** on this 24-node fixture in a real editor) nodes drop their text, and a dependency's category is then told by fill colour and shape only, until the node is pointed at, focused or selected and its label appears. | no change: this is the Feature 7 decision (FR-027); the legend, the list and the inspector name the category in words, and the label shows on hover, focus and selection. Maintainer decision (2026-12-12): keep as recorded; no word or letter is added to a far node. |
-| H-010 | low | `show.graph` (large graph, busy status) | The "Drawing the graph…" line was added to the page together with its text and removed about a third of a second later, so a screen reader would probably not announce it (found by the accessibility-tree walk, step 19). | fixed: the words now go to an always-present, visually hidden status region in the panel ("Drawing the graph. This can take a few seconds.", then "Graph drawn."); the visible line is plain text. Checked in a real editor by `scripts/a11y-pass.ts` (said, then "Graph drawn." 792 ms later) and in `graph-busy.test.tsx`. A person still listens for it in T045. |
+| H-010 | low | `show.graph` (large graph, busy status) | The "Drawing the graph…" line was added to the page together with its text and removed about a third of a second later, so a screen reader would probably not announce it (found by the accessibility-tree walk, step 19). | fixed: the words now go to an always-present, visually hidden status region in the panel ("Drawing the graph. This can take a few seconds.", then "Graph drawn."); the visible line is plain text. Checked in a real editor by `scripts/a11y-pass.ts` (said, then "Graph drawn." 792 ms later) and in `graph-busy.test.tsx`. No person has listened for it (T045 returned no results). |
 
 ## 5. Messages
 
@@ -163,7 +163,7 @@ Machine, date and method are in [performance.md](performance.md). The worst of 5
 | stress, 5,000 dependencies | check-host | 11 ms | 32 ms | none | recorded |
 | stress, 5,000 dependencies | check-panel | 11 ms | 12 ms | none | recorded |
 
-Every limit passed. The 5,000-dependency size has no pass or fail time. The editor was not held, because a Webview runs in its own process; this is by the editor's design and not yet seen on a real editor with 5,000 dependencies. The panel's own main thread was held for 1.0 s to 1.4 s at most there (2.3 s to 6.3 s before the fix of finding H-008), and the panel says it is drawing within 63 ms of results arriving.
+Every limit passed. The 5,000-dependency size has no pass or fail time. The editor was not held, because a Webview runs in its own process; this is by the editor's design and was seen in a real editor at 5,000 dependencies (T044): the editor window's longest wait was 46 ms on 1.150.0 and 7 ms on 1.149.1, while the panel's own was about 1.9 s. The panel's own main thread was held for 1.0 s to 1.4 s at most there (2.3 s to 6.3 s before the fix of finding H-008), and the panel says it is drawing within 63 ms of results arriving.
 
 ## 9. Third-party code
 
@@ -197,7 +197,7 @@ Shipped in the panel (`node scripts/third-party.ts`):
 | --- | --- |
 | macOS | Outside the supported environments of this feature |
 | VS Code for the Web | The extension needs a local analyzer process |
-| What a real screen reader says | Needs the maintainer's pass (T045); the script is ready |
+| What a real screen reader says | Not evidenced: the maintainer marked the pass (T045) complete without step results; the script is ready if it is run later |
 | A person reading the guide cold (SC-013) | Not done; the guide was read against its three questions by the author's side only ([validation.md](validation.md)) |
 | macOS, and the editor's own zoom to 200% | Not run; the panel was narrowed to 320 px and its text doubled instead |
 | Contrast of the editor's own chrome around the panel | Not part of the panel |

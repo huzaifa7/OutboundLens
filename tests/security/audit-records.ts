@@ -198,7 +198,8 @@ export const AUDIT_RECORDS: readonly AuditRecord[] = [
     source: 'The descriptions read aloud for nodes, built from labels and counts',
     madeSafeBy: 'plain strings given to `aria-label`; never markup',
     provedBy: [{ file: RENDER, test: 'has the text of %s as text' }],
-    notChecked: 'What a real screen reader says is checked by hand (T045), not here.',
+    notChecked:
+      'What a real screen reader says is not checked here; no manual pass results are recorded (T045).',
   },
   {
     kind: 'text-sink',

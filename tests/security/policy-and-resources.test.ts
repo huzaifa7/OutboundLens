@@ -99,7 +99,7 @@ describe('the nonce and the page (FR-001)', () => {
 
   it('puts the nonce on the one script, with no inline body', () => {
     const html = page();
-    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi)];
     expect(scripts).toHaveLength(1);
     expect(scripts[0]?.[1]).toContain('nonce="n0nce-n0nce-n0nce-n0nce"');
     expect(scripts[0]?.[2]).toBe('');

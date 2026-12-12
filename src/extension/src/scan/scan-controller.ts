@@ -44,6 +44,8 @@ export interface ScanControllerDeps {
   showProgress?: (cancel: () => void) => ScanNotification;
   /** Where one scan's file fingerprints are collected; replaced in tests. */
   fingerprints?: (startedAt: number) => Pick<FileFingerprints, 'add' | 'of'>;
+  /** The clock; replaced in tests. */
+  now?: () => Date;
 }
 
 /** A held finding, with what is needed to open its files. None of it goes to the Webview. */
@@ -113,6 +115,16 @@ export class ScanController {
   private readonly deps: ScanControllerDeps;
   private readonly listeners = new Set<ScanListener>();
   private current: ScanStatusPayload = { state: 'idle' };
+  /** The status as the scan reported it, before the age and the mark are added to it. */
+  private base: ScanStatusPayload = { state: 'idle' };
+  /** When the held results were produced (data-model.md Results age). Absent when there are none. */
+  private resultsAt: string | undefined;
+  /** The workspace is known to have changed since the held results were produced. */
+  private outOfDate = false;
+  /** A relevant change was reported while the running scan was reading files. */
+  private changedDuringScan = false;
+  /** Every file and folder path the held results point at, per workspace folder, lower-cased. Built when asked. */
+  private paths: Set<string>[] | undefined;
   /** What the Webview shows. */
   private held: Results;
   /** What the running scan has found, while earlier results are still held. */
@@ -181,13 +193,16 @@ export class ScanController {
   /** Scans all workspace folders; resolves when the scan ends. While one runs, joins it. */
   start(): Promise<void> {
     if (this.running) {
-      this.publishStatus(this.current);
+      this.publishStatus(this.base);
       return this.running.done;
     }
     const folders = this.deps.workspaceFolders().slice(0, MAX_FOLDERS);
     if (folders.length === 0) {
       this.held = this.noResults([]);
+      this.paths = undefined;
       this.earlier = false;
+      this.resultsAt = undefined;
+      this.outOfDate = false;
       this.publishStatus({ state: 'no_workspace' });
       this.publishResults(this.results());
       return Promise.resolve();
@@ -196,7 +211,13 @@ export class ScanController {
     const { applications, dependencies } = this.held.attribution;
     this.earlier = applications.length + dependencies.length > 0;
     this.incoming = this.earlier ? this.noResults(folders) : undefined;
-    if (!this.earlier) this.held = this.noResults(folders);
+    if (!this.earlier) {
+      this.held = this.noResults(folders);
+      this.paths = undefined;
+      this.resultsAt = undefined;
+      this.outOfDate = false;
+    }
+    this.changedDuringScan = false;
 
     const abort = new AbortController();
     this.publishStatus({ state: 'running' });
@@ -207,6 +228,53 @@ export class ScanController {
     );
     this.running = { done, abort };
     return done;
+  }
+
+  /**
+   * Whether the held results point at this file, or at anything inside this folder, given as a path
+   * inside the workspace folder. It is how a deleted or moved folder is told from one that no result
+   * depends on, once it is gone and cannot be looked at. Nothing leaves the host.
+   */
+  resultsUse(workspaceFolder: number, relativePath: string): boolean {
+    this.paths ??= this.indexPaths();
+    const key = relativePath.replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase();
+    return this.paths[workspaceFolder]?.has(key) ?? false;
+  }
+
+  private indexPaths(): Set<string>[] {
+    const index: Set<string>[] = [];
+    const add = (workspaceFolder: number, path: string | undefined): void => {
+      if (path === undefined) return;
+      const set = (index[workspaceFolder] ??= new Set());
+      const parts = path.replaceAll('\\', '/').split('/');
+      for (let end = 1; end <= parts.length; end++)
+        set.add(parts.slice(0, end).join('/').toLowerCase());
+    };
+    const { findings, sourceFindings, attribution } = this.held;
+    for (const finding of findings) add(finding.workspaceFolder, finding.location.filePath);
+    for (const finding of sourceFindings) {
+      add(finding.workspaceFolder, finding.location.filePath);
+      add(finding.workspaceFolder, finding.declaredAt?.filePath);
+    }
+    for (const application of attribution.applications) {
+      add(application.workspaceFolder, application.projectPath);
+    }
+    for (const project of attribution.reviewProjects)
+      add(project.workspaceFolder, project.projectPath);
+    return index;
+  }
+
+  /**
+   * Notes that the workspace has changed in a way that could alter a scan (research R4). The results
+   * are not touched and no scan starts: the status only gains the mark, once, and a scan that replaces
+   * the results clears it. A change while a scan reads files also marks that scan's results, because
+   * the file may have changed after it was read.
+   */
+  markOutOfDate(): void {
+    if (this.running) this.changedDuringScan = true;
+    if (this.resultsAt === undefined || this.outOfDate) return;
+    this.outOfDate = true;
+    this.publishStatus(this.base);
   }
 
   /**
@@ -243,12 +311,17 @@ export class ScanController {
       outcome = { kind: 'failed', diagnostic: analyzerDiagnostic('analyzer.exit_nonzero') };
     }
 
+    this.paths = undefined;
     this.running = undefined;
     notification?.close();
     const incoming = this.incoming;
     this.incoming = undefined;
+    const changed = this.changedDuringScan;
+    this.changedDuringScan = false;
     switch (outcome.kind) {
       case 'completed':
+        this.resultsAt = this.stamp();
+        this.outOfDate = changed;
         if (incoming) {
           this.held = incoming;
           this.earlier = false;
@@ -258,13 +331,49 @@ export class ScanController {
         this.publishStatus({ state: outcome.summary.state, summary: outcome.summary });
         break;
       case 'cancelled':
+        this.keepWhatWasFound(changed);
         this.publishStatus({ state: 'cancelled' });
         break;
       case 'failed':
+        this.keepWhatWasFound(changed);
         this.publishStatus({ state: 'failed', diagnostic: outcome.diagnostic });
         this.deps.onDiagnostic?.(outcome.diagnostic);
         break;
     }
+  }
+
+  /**
+   * A scan that did not finish leaves earlier results as they were, with their time. With none, what
+   * it had found is shown, and is dated now.
+   */
+  private keepWhatWasFound(changed: boolean): void {
+    if (!this.earlier && this.resultsAt === undefined && this.hasResults()) {
+      this.resultsAt = this.stamp();
+    }
+    if (changed && this.resultsAt !== undefined) this.outOfDate = true;
+  }
+
+  private hasResults(): boolean {
+    const { findings, sourceFindings, attribution, diagnostics } = this.held;
+    return (
+      findings.length +
+        sourceFindings.length +
+        attribution.applications.length +
+        attribution.dependencies.length +
+        diagnostics.length >
+      0
+    );
+  }
+
+  /** The time as the contract states it: ISO 8601, UTC, to the second. */
+  private stamp(): string {
+    return this.now()
+      .toISOString()
+      .replace(/\.\d{3}Z$/, 'Z');
+  }
+
+  private now(): Date {
+    return (this.deps.now ?? (() => new Date()))();
   }
 
   /** Keeps what a batch brings and passes it on. */
@@ -278,6 +387,7 @@ export class ScanController {
       unassigned: batch.unassigned ?? [],
     };
     const target = this.incoming ?? this.held;
+    if (!this.incoming) this.paths = undefined;
     this.fingerprint(target, [...findings, ...sourceFindings]);
     target.findings.push(...findings);
     target.sourceFindings.push(...sourceFindings);
@@ -313,7 +423,15 @@ export class ScanController {
   }
 
   private publishStatus(payload: ScanStatusPayload): void {
-    this.current = this.earlier ? { ...payload, showingEarlierResults: true } : payload;
+    this.base = payload;
+    this.current = {
+      ...payload,
+      ...(this.resultsAt === undefined || payload.state === 'no_workspace'
+        ? {}
+        : { resultsAt: this.resultsAt }),
+      ...(this.outOfDate && this.resultsAt !== undefined ? { outOfDate: true as const } : {}),
+      ...(this.earlier ? { showingEarlierResults: true as const } : {}),
+    };
     for (const listener of this.listeners) listener.status(this.current);
   }
 

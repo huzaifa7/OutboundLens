@@ -6,6 +6,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { defineConfig } from '@vscode/test-cli';
+import { generateLifecycleFixture } from './tests/fixtures/lifecycle/generate.mjs';
 
 const CANARY = 'OUTBOUNDLENS_CANARY_SECRET_9f3c';
 
@@ -16,6 +17,11 @@ mkdirSync(join(userDataDir, 'User'), { recursive: true });
 writeFileSync(
   join(userDataDir, 'User', 'settings.json'),
   JSON.stringify({ 'chat.disableAIFeatures': true }),
+);
+
+// The large workspace of the lifecycle suite (cancellation, responsiveness, file changes): generated once.
+const lifecycleWorkspace = generateLifecycleFixture(
+  resolve(import.meta.dirname, '.vscode-test', 'lifecycle-workspace'),
 );
 
 const common = {
@@ -44,6 +50,14 @@ export default defineConfig([
     label: 'extension-navigation',
     files: 'out/editor-tests/extension-navigation/**/*.test.cjs',
     workspaceFolder: 'tests/extension-navigation/reference.code-workspace',
+  },
+  {
+    ...common,
+    // Scans a large generated workspace, so that a scan lasts long enough to cancel and to time.
+    label: 'extension-lifecycle',
+    files: 'out/editor-tests/extension-lifecycle/**/*.test.cjs',
+    workspaceFolder: lifecycleWorkspace,
+    mocha: { ...common.mocha, timeout: 180_000 },
   },
   {
     ...common,

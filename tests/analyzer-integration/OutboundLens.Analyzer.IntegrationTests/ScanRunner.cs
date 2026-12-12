@@ -76,7 +76,7 @@ internal static class ScanRunner
         var process = Process.Start(start) ?? throw new InvalidOperationException("dotnet did not start");
         var request = JsonSerializer.Serialize(new
         {
-            protocolVersion = "1.7",
+            protocolVersion = "1.8",
             id = Id,
             method,
             @params = new { workspaceFolders = folders.Select(path => new { path }) },

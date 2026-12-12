@@ -63,7 +63,7 @@ const summary: ScanSummary = {
 };
 
 const line = (body: object, id = ID): string =>
-  `${JSON.stringify({ protocolVersion: '1.7', id, ...body })}\n`;
+  `${JSON.stringify({ protocolVersion: '1.8', id, ...body })}\n`;
 
 const batchLine = line({ batch: { findings: [finding], diagnostics: [] } });
 const progressLine = line({ progress });
@@ -109,7 +109,7 @@ function harness(
       },
       signal,
     );
-  return { scan, children, killTree, logs, received };
+  return { scan, client, children, killTree, logs, received };
 }
 
 const output =
@@ -131,7 +131,7 @@ describe('AnalyzerClient.scan', () => {
 
     const request = JSON.parse(h.children[0]?.written.join('') ?? '') as AnalyzerRequest;
     expect(request).toEqual({
-      protocolVersion: '1.7',
+      protocolVersion: '1.8',
       id: ID,
       method: 'scanWorkspace',
       params: { workspaceFolders: [{ path: FOLDER }] },
@@ -339,6 +339,15 @@ describe('AnalyzerClient.scan attribution', () => {
 const silent = (): void => undefined;
 
 describe('AnalyzerClient.scan cancellation', () => {
+  it('says which analyzer process was started, so that a test can check none is left', async () => {
+    const h = harness(output(batchLine));
+    expect(h.client.lastProcessId()).toBeUndefined();
+
+    await h.scan();
+
+    expect(h.client.lastProcessId()).toBe(4242);
+  });
+
   it('kills the process tree and keeps what had arrived', async () => {
     const h = harness((child) => {
       child.stdout(batchLine);

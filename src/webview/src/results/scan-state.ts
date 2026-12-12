@@ -76,9 +76,43 @@ function counts(view: ScanView): string {
 /** Said when a newer scan did not finish, so what is shown is older than the status. */
 export const EARLIER_RESULTS_TEXT = 'Showing the results of an earlier scan.';
 
-/** The sentence announced when the scan state changes. */
+/** Said while the results may be out of date; the notice is not a button, Scan workspace is the refresh. */
+export const OUT_OF_DATE_TEXT =
+  'The workspace has changed since this scan, so these results may be out of date. Scan the workspace to refresh.';
+
+/** A time in the developer's own locale: the time alone if it is today, the date too if not. */
+function formatTime(iso: string, now = new Date()): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const today = date.toDateString() === now.toDateString();
+  return today
+    ? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+    : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+/** When the results shown are from, when they are the latest scan's. */
+export function ageText({ status }: ScanView): string | undefined {
+  if (status.resultsAt === undefined || status.showingEarlierResults) return undefined;
+  return `Results from a scan at ${formatTime(status.resultsAt)}.`;
+}
+
+/** Said when a newer scan did not finish, so what is shown is older than the status. */
+export function earlierText({ status }: ScanView): string | undefined {
+  if (!status.showingEarlierResults) return undefined;
+  return status.resultsAt === undefined
+    ? EARLIER_RESULTS_TEXT
+    : `Showing the results of an earlier scan, from ${formatTime(status.resultsAt)}.`;
+}
+
+/** The sentence announced when the scan state changes, with the notice when it applies. */
 export function announcement(view: ScanView): string {
+  const said = stateAnnouncement(view);
+  return view.status.outOfDate ? `${said} ${OUT_OF_DATE_TEXT}` : said;
+}
+
+function stateAnnouncement(view: ScanView): string {
   const { status } = view;
+  const earlier = earlierText(view) ?? EARLIER_RESULTS_TEXT;
   switch (status.state) {
     case 'idle':
       return 'Not scanned yet.';
@@ -92,14 +126,10 @@ export function announcement(view: ScanView): string {
       return `Scan finished with problems, so results may be incomplete: ${counts(view)}.`;
     case 'cancelled':
       return status.showingEarlierResults
-        ? `Scan cancelled. ${EARLIER_RESULTS_TEXT}`
+        ? `Scan cancelled. ${earlier}`
         : `Scan cancelled: ${counts(view)} found before it stopped.`;
     case 'failed':
-      return [
-        'Scan failed.',
-        status.diagnostic?.message,
-        status.showingEarlierResults && EARLIER_RESULTS_TEXT,
-      ]
+      return ['Scan failed.', status.diagnostic?.message, status.showingEarlierResults && earlier]
         .filter(Boolean)
         .join(' ');
     case 'no_workspace':

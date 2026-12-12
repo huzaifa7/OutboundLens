@@ -619,6 +619,14 @@ export interface ScanStatusPayload {
    * The results the Webview holds are from an earlier scan than this status describes.
    */
   showingEarlierResults?: true;
+  /**
+   * When the results the Webview holds were produced (ISO 8601, UTC).
+   */
+  resultsAt?: string;
+  /**
+   * The workspace has changed since the results were produced, so they may be out of date. Only ever true.
+   */
+  outOfDate?: true;
 }
 export interface WebviewSaveGraphView {
   /**

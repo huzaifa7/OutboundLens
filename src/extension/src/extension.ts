@@ -14,6 +14,7 @@ import { editorColumn } from './scan/editor-column.ts';
 import { changedSince, realPath } from './scan/file-fingerprints.ts';
 import { createSourceOpener, type ShowOptions } from './scan/open-source.ts';
 import { ScanController, type ScanNotification } from './scan/scan-controller.ts';
+import { watchWorkspaceChanges } from './scan/workspace-changes.ts';
 import type { OutboundLensTestApi } from './test-api.ts';
 
 export type { OutboundLensTestApi } from './test-api.ts';
@@ -216,7 +217,64 @@ export function activate(context: vscode.ExtensionContext): OutboundLensTestApi 
     OutboundLensPanel.show(context.extensionUri, session, router, logger);
   };
 
+  // A running scan stops when the extension is turned off or the window closes (FR-013).
+  const shutdown = (): void => {
+    scan.cancel();
+  };
+  // The results may be out of date after a change the scan would notice; no scan starts (FR-002, FR-003).
   context.subscriptions.push(
+    watchWorkspaceChanges({
+      folders: () =>
+        (vscode.workspace.workspaceFolders ?? [])
+          .filter((folder) => folder.uri.scheme === 'file')
+          .map((folder) => ({ path: folder.uri.fsPath })),
+      watch: (folderPath, pattern, onEvent) => {
+        const watcher = vscode.workspace.createFileSystemWatcher(
+          new vscode.RelativePattern(vscode.Uri.file(folderPath), pattern),
+        );
+        const listeners = [
+          watcher.onDidCreate((uri) => {
+            onEvent(uri.fsPath);
+          }),
+          watcher.onDidChange((uri) => {
+            onEvent(uri.fsPath);
+          }),
+          watcher.onDidDelete((uri) => {
+            onEvent(uri.fsPath);
+          }),
+        ];
+        return {
+          dispose: () => {
+            for (const listener of listeners) listener.dispose();
+            watcher.dispose();
+          },
+        };
+      },
+      watchRemovals: (folderPath, onEvent) => {
+        const watcher = vscode.workspace.createFileSystemWatcher(
+          new vscode.RelativePattern(vscode.Uri.file(folderPath), '**'),
+          true,
+          true,
+          false,
+        );
+        const listener = watcher.onDidDelete((uri) => {
+          onEvent(uri.fsPath);
+        });
+        return {
+          dispose: () => {
+            listener.dispose();
+            watcher.dispose();
+          },
+        };
+      },
+      resultsUse: (folderIndex, relativePath) => scan.resultsUse(folderIndex, relativePath),
+      onFoldersChanged: (listener) => vscode.workspace.onDidChangeWorkspaceFolders(listener),
+      markOutOfDate: () => {
+        scan.markOutOfDate();
+      },
+      stopScan: shutdown,
+    }),
+    { dispose: shutdown },
     vscode.commands.registerCommand('outboundLens.open', openPanel),
     vscode.commands.registerCommand('outboundLens.scan', () => {
       openPanel();
@@ -240,10 +298,12 @@ export function activate(context: vscode.ExtensionContext): OutboundLensTestApi 
     scanResults: () => scan.results(),
     injectRawWebviewMessage: (raw) => router.route(raw),
     logOutput: () => [...captured],
+    analyzerProcessId: () => client.lastProcessId(),
+    shutdown,
     activationMs: () => activationMs,
   };
 }
 
 export function deactivate(): void {
-  // Nothing to release: analyzer processes are per request and end with it.
+  // Nothing to release here: a running scan is cancelled by a disposable on the subscriptions.
 }

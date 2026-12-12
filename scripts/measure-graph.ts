@@ -269,7 +269,7 @@ function literal(value: unknown): string {
 /** Page code that hands the results to the Webview as the extension would. */
 function deliver(size: Size): string {
   const message = (type: string, payload: unknown): string =>
-    `window.postMessage(${literal({ protocolVersion: '1.7', type, payload })}, '*');`;
+    `window.postMessage(${literal({ protocolVersion: '1.8', type, payload })}, '*');`;
   return (
     message('host/scanResults', results(size)) +
     message('host/scanStatus', {

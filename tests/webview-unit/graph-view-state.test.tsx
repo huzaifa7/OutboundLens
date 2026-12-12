@@ -126,7 +126,7 @@ describe('what the graph remembers', () => {
 
     act(() => {
       app.vscode.deliver({
-        protocolVersion: '1.7',
+        protocolVersion: '1.8',
         type: 'host/graphView',
         payload: { view: 'graph', moved: [] },
       });

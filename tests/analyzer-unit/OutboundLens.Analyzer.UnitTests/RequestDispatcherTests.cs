@@ -24,23 +24,23 @@ public sealed class RequestDispatcherTests
 
         Assert.Null(response.Error);
         Assert.Equal(Id, response.Id);
-        Assert.Equal("1.7", response.ProtocolVersion);
+        Assert.Equal("1.8", response.ProtocolVersion);
         var result = Assert.IsType<HealthResult>(response.Result);
         Assert.True(result.Placeholder);
         Assert.Equal("ok", result.Status);
         Assert.Equal("0.1.0", result.AnalyzerVersion);
         Assert.Equal("10.0.0", result.RuntimeVersion);
-        Assert.Equal(["1.7"], result.SupportedProtocolVersions);
+        Assert.Equal(["1.8"], result.SupportedProtocolVersions);
         Assert.Empty(result.Capabilities);
     }
 
     [Fact]
     public void A_later_minor_version_of_the_same_major_is_accepted()
     {
-        var response = Dispatch(Request(version: "1.7"));
+        var response = Dispatch(Request(version: "1.8"));
 
         Assert.NotNull(response.Result);
-        Assert.Equal("1.7", response.ProtocolVersion);
+        Assert.Equal("1.8", response.ProtocolVersion);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class RequestDispatcherTests
     {
         var error = AssertError(Dispatch(Request(version: "2.0")), ErrorCodes.UnsupportedProtocolVersion, Id);
 
-        Assert.Equal(["1.7"], error.Data?.SupportedVersions);
+        Assert.Equal(["1.8"], error.Data?.SupportedVersions);
     }
 
     [Theory]
@@ -167,7 +167,7 @@ public sealed class RequestDispatcherTests
         var error = Assert.IsType<AnalyzerError>(response.Error);
         Assert.Equal(code, error.Code);
         Assert.Equal(id, response.Id);
-        Assert.Equal("1.7", response.ProtocolVersion);
+        Assert.Equal("1.8", response.ProtocolVersion);
         Assert.InRange(error.Message.Length, 1, 500);
         return error;
     }

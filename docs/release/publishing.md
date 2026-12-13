@@ -1,37 +1,33 @@
 # Publishing a release
 
-For the maintainer. Nothing here is automated, and no workflow in this repository publishes, tags or creates a release.
+For the maintainer. Pushing a version tag starts the **Publish** workflow ([ADR 0012](../adr/0012-publish-on-tag.md)). It builds and tests the tagged commit, waits for your approval, and publishes that same package.
 
 **Publish nothing until every row of the [release checklist](release-checklist.md) is done, or what is open is accepted in [known issues](../known-issues.md) with your name and the date.**
 
-Never put a token, a password or an account detail in the repository, in a workflow, in an issue or in a command that is saved.
+Never put a token, a password or an account detail in the repository, in a workflow, in an issue or in a command that is saved. The workflow needs none.
 
-## What you need
+## Set up once
 
-| Item                                                                                                                                   | Where it lives                                                                                     |
-| -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| A Marketplace publisher with the ID in `src/extension/package.json` (`publisher`)                                                      | Your account on the Visual Studio Marketplace                                                      |
-| A way to upload: the Marketplace's publisher page in a browser, or a personal access token with only the **Marketplace: Manage** scope | A password manager. Create a token for this release, give it a short life and revoke it afterwards |
-| Rights to create tags and releases on the repository                                                                                   | Your GitHub account                                                                                |
+1. **GitHub environment.** In the repository's **Settings > Environments**, create `marketplace`. Add yourself as a required reviewer, and limit deployments to tags matching `v*`. Do this before the first tag: GitHub creates a missing environment with no protection.
+2. **Trusted publishing.** Sign in to the publisher `huzaifa-dev`: <https://marketplace.visualstudio.com/manage/publishers/huzaifa-dev>. It must match `publisher` in `src/extension/package.json`. Open **Trusted Publishing**, and create a policy with repository owner `huzaifa7`, repository `OutboundLens`, workflow `publish.yml` and environment `marketplace`.
 
 ## Before the release
 
-1. Merge the release branch into `main`.
-2. Create the feedback labels: `npm run provision:github -- --dry-run`, read the plan, then run it without `--dry-run`.
-3. In GitHub Actions, run **release-candidate** by hand with the commit on `main` as `revision`. All its jobs must pass.
-4. Record the run in the checklist rows it settles, and close the known issues it settles.
-5. Read [the register](../../specs/011-packaging-initial-release/evidence/open-items.md) and the known issues, sign the register, and accept or fix what is open.
-6. Run `npm run release:check`. It must pass.
+1. Set the version and its `CHANGELOG.md` entry, and merge everything into `main`.
+2. Create the feedback labels if they are missing: `npm run provision:github -- --dry-run`, read the plan, then run it without `--dry-run`.
+3. Read [the register](../../specs/011-packaging-initial-release/evidence/open-items.md) and the known issues, and accept or fix what is open.
+4. Run `npm run release:check`. It must pass.
 
 ## Publish
 
-1. Sign in to the publisher `huzaifa-dev`: <https://marketplace.visualstudio.com/manage/publishers/huzaifa-dev>. It must match `publisher` in `src/extension/package.json`.
-2. Download the package, its manifest and `SHA256SUMS` from the release-candidate run. Do not rebuild.
-3. Check the file: `sha256sum -c SHA256SUMS`.
-4. Publish that file, either by uploading it on the publisher page or with `npx @vscode/vsce publish --packagePath outboundlens-0.1.0.vsix` and the token given when asked. It is published with the **Preview** badge.
-5. Tag the same commit `v0.1.0` and push the tag.
-6. Create the GitHub release for the tag: attach the same package, its manifest, `SHA256SUMS` and the third-party list, and use the entry of `CHANGELOG.md` as its notes. Mark it as a pre-release.
-7. Revoke the token.
+1. Tag the commit on `main` with the version, and push the tag: `git tag v0.1.0` then `git push origin v0.1.0`.
+2. In GitHub Actions, wait for the **Publish** run to reach the `publish` job. It stops there for your approval. The candidate's jobs must all have passed.
+3. Approve the deployment to `marketplace`. The package is published with the **Preview** badge. This cannot be undone.
+4. Create the GitHub release for the tag: attach the run's package, its manifest, `SHA256SUMS` and the third-party list, and use the entry of `CHANGELOG.md` as its notes. Mark it as a pre-release.
+
+## By hand, if the workflow cannot publish
+
+Run **release-candidate** for the commit, download the package and `SHA256SUMS`, check them with `sha256sum -c SHA256SUMS`, and upload that file on the publisher page. Do not rebuild. Then tag the same commit.
 
 ## If something is wrong afterwards
 

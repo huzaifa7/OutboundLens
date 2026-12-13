@@ -1,10 +1,16 @@
-# Release candidate (Feature 10, spec FR-005 and FR-006, contracts/release-commands.md). Run by hand
-# for one revision: it builds that revision twice and compares the packages, then installs the
+# Release candidate (Feature 10, spec FR-005 and FR-006, contracts/release-commands.md). Run by hand,
+# or by the publish workflow, for one revision: it builds that revision twice and compares the packages, then installs the
 # package into an empty profile on both systems and both editors. It publishes nothing: the
 # artifacts are for the maintainer to review (FR-027).
 name: Release candidate
 
 on:
+  workflow_call:
+    inputs:
+      revision:
+        description: The commit, tag or branch to build
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       revision:

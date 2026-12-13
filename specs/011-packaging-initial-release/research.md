@@ -74,7 +74,7 @@ Decisions for Feature 10. Each was checked against the repository on 2026-12-12.
 3. **No-network run (Linux)**: the clean-install check also runs inside an empty network namespace (`unshare -rn`). The scan must still complete, which shows that nothing needed the network.
 4. **Source and package**: the existing no-egress source test, plus a check that the published analyzer does not reference the networking assemblies (`System.Net.Http`, `System.Net.Sockets`) other than as pulled in by the runtime.
 
-**The editor's own traffic (finding R-008)**: VS Code reads from `main.vscode-cdn.net` at startup with or without the extension. The check makes that host unresolvable for the editor's network stack and keeps the rule for every process.
+**The editor's own traffic (finding R-008)**: VS Code reads from `main.vscode-cdn.net` at startup with or without the extension. The check makes that host unresolvable for the editor's network stack and keeps the rule for every process. On Linux the editor also downloads its spell-check dictionary from `redirector.gvt1.com` (finding R-011), handled the same way.
 
 **Honest limit**: sampling can miss a connection shorter than the sample interval; layer 3 and the source checks cover that gap, and the report states it.
 

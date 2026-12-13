@@ -5,6 +5,7 @@ import {
   parseNetTcp,
   parseSample,
   parseSs,
+  processHistory,
   processTree,
   readConnections,
 } from '../../scripts/lib/connections.ts';
@@ -98,6 +99,19 @@ describe('which processes are the editor’s', () => {
 
   it('takes the processes of the profile and all their children', () => {
     expect([...processTree(processes, [10])].sort()).toEqual([10, 11, 13]);
+  });
+
+  it('keeps a process that was handed to another parent when its own parent ended', () => {
+    const history = processHistory();
+    history.add([
+      { pid: 10, parent: 1, command: 'editor' },
+      { pid: 11, parent: 10, command: 'extension host' },
+      { pid: 13, parent: 11, command: 'analyzer' },
+    ]);
+    // The editor is closing: its child now belongs to process 1.
+    history.add([{ pid: 11, parent: 1, command: 'extension host' }]);
+    expect([...processTree(history.all(), [10])].sort()).toEqual([10, 11, 13]);
+    expect(history.command(11)).toBe('extension host');
   });
 
   it('gives the connections of those processes only', () => {

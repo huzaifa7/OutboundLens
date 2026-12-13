@@ -26,12 +26,13 @@ import {
 import {
   connectionsOf,
   isLocal,
+  processHistory,
   processTree,
   watchSystem,
   type Connection,
 } from './lib/connections.ts';
 import { searchLogs } from './lib/diagnostic-output.ts';
-import { listProcesses, type ProcessInfo } from './lib/processes.ts';
+import { listProcesses } from './lib/processes.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SAMPLE = path.join(ROOT, 'samples', 'shop-demo');
@@ -60,12 +61,15 @@ const QUIET = {
 };
 
 /**
- * The one host the editor itself reads from at startup, with or without OutboundLens (finding
- * R-008). It is made unresolvable for the editor's own network stack, so that every connection the
- * check then sees is one to explain. The extension host and the analyzer are not affected.
+ * The hosts the editor itself reads from at startup, with or without OutboundLens: its own content
+ * host (finding R-008) and, on Linux, the Chromium spell-check dictionary (finding R-011). They are
+ * made unresolvable for the editor's own network stack, so that every connection the check then sees
+ * is one to explain. The extension host and the analyzer are not affected.
  */
-const EDITOR_HOST = 'main.vscode-cdn.net';
-const EDITOR_ARGS = [`--host-resolver-rules=MAP ${EDITOR_HOST} ~NOTFOUND`];
+const EDITOR_HOSTS = ['main.vscode-cdn.net', 'redirector.gvt1.com'];
+export const EDITOR_ARGS = [
+  `--host-resolver-rules=${EDITOR_HOSTS.map((host) => `MAP ${host} ~NOTFOUND`).join(', ')}`,
+];
 
 /** Forgets the last session's editors and layout: a restored split would squeeze the panel. */
 async function forgetSession(root: string): Promise<void> {
@@ -86,11 +90,11 @@ function watchNetwork(root: string): () => Promise<string> {
   // Connections that leave the machine, and the processes seen: they are matched at the end, so
   // that the connections can be sampled far more often than the processes can be listed.
   const outward = new Map<string, Connection>();
-  const seen = new Map<number, ProcessInfo>();
+  const seen = processHistory();
   let samples = 0;
   const stopSampling = watchSystem(({ connections, processes }) => {
     samples += 1;
-    for (const found of processes) seen.set(found.pid, found);
+    seen.add(processes);
     for (const connection of connections) {
       const { pid, remote, port } = connection;
       if (!isLocal(remote)) outward.set(`${String(pid)} ${remote}:${String(port)}`, connection);
@@ -98,7 +102,7 @@ function watchNetwork(root: string): () => Promise<string> {
   });
   return async () => {
     await stopSampling();
-    const processes = [...seen.values()];
+    const processes = seen.all();
     const roots = processes
       .filter((p) => p.pid !== process.pid && p.command.toLowerCase().includes(marker))
       .map((p) => p.pid);
@@ -108,7 +112,7 @@ function watchNetwork(root: string): () => Promise<string> {
     const left = connectionsOf([...outward.values()], tree);
     if (left.length > 0) {
       const describe = ({ pid, remote, port }: Connection): string =>
-        `${remote}:${String(port)} from ${String(pid)} ${seen.get(pid)?.command.slice(-120) ?? ''}`;
+        `${remote}:${String(port)} from ${String(pid)} ${seen.command(pid)?.slice(-120) ?? ''}`;
       throw new Error(left.map(describe).join('; '));
     }
     if (!processes.some((p) => tree.has(p.pid) && p.command.includes('OutboundLens.Analyzer')))
@@ -117,7 +121,7 @@ function watchNetwork(root: string): () => Promise<string> {
     return (
       `${String(samples)} samples in ${seconds.toFixed(0)} s (one each ` +
       `${(seconds / samples).toFixed(1)} s), none with a connection that leaves the machine; ` +
-      `the editor's own ${EDITOR_HOST} was blocked`
+      `the editor's own ${EDITOR_HOSTS.join(' and ')} were blocked`
     );
   };
 }

@@ -68,6 +68,29 @@ export function processTree(
   return tree;
 }
 
+/**
+ * Every parent a process was ever seen with. A process whose parent ends is handed to another one
+ * (on Linux, to process 1), and it must not leave the tree for that: its connections still count.
+ */
+export function processHistory(): {
+  add(processes: readonly ProcessInfo[]): void;
+  all(): ProcessInfo[];
+  command(pid: number): string | undefined;
+} {
+  const links = new Map<string, ProcessInfo>();
+  const commands = new Map<number, string>();
+  return {
+    add: (processes) => {
+      for (const found of processes) {
+        links.set(`${String(found.pid)} ${String(found.parent)}`, found);
+        commands.set(found.pid, found.command);
+      }
+    },
+    all: () => [...links.values()],
+    command: (pid) => commands.get(pid),
+  };
+}
+
 export const connectionsOf = (
   connections: readonly Connection[],
   processes: ReadonlySet<number>,

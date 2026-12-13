@@ -11,6 +11,7 @@ import {
   type InstallDeps,
   type Step,
 } from '../../scripts/clean-install.ts';
+import { EDITOR_ARGS } from '../../scripts/clean-install-checks.ts';
 import { editorArguments } from '../../scripts/editor-pass.ts';
 
 /** The clean-install check (Feature 10, spec FR-008, FR-009, FR-011; contracts/release-commands.md). */
@@ -260,5 +261,13 @@ describe('the no-network run', () => {
     });
     expect(await main(argv, f.deps, f.print)).toBe(0);
     expect(f.commands).not.toEqual([]);
+  });
+});
+
+describe("the editor's own traffic (findings R-008 and R-011)", () => {
+  it('makes exactly the hosts a bare editor reads at startup unresolvable, and nothing else', () => {
+    expect(EDITOR_ARGS).toEqual([
+      '--host-resolver-rules=MAP main.vscode-cdn.net ~NOTFOUND, MAP redirector.gvt1.com ~NOTFOUND',
+    ]);
   });
 });

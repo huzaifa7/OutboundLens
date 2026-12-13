@@ -33,3 +33,7 @@ The first run failed: the editor connected to two addresses on port 443. An edit
 - Anything Linux or macOS does differently: only Windows was run here.
 
 The run with the network removed would cover the first two. It needs Linux (`--no-network`) and is left to the release-candidate workflow.
+
+## A second request of the editor's own, on Linux
+
+The first release-candidate run showed it (finding R-011): at startup Chromium downloads its spell-check dictionary from `redirector.gvt1.com`, with or without OutboundLens. A bare VS Code 1.150.0 in a Linux container, its network log on, asked for `main.vscode-cdn.net` and that dictionary and nothing else; with both hosts made unresolvable it made no connection. The check blocks both.

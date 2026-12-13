@@ -1,21 +1,21 @@
 # Release readiness, 0.1.0
 
-Filled on 2026-12-13 (T071). **Not ready to publish.** What can be shown on one Windows machine passes. What needs the release-candidate workflow, a new person or the maintainer is still open.
+Filled on 2026-12-13 (T071), updated the same day after the release-candidate workflow (T073). **Not ready to publish until the maintainer has decided the open items and signed the register.**
 
-All figures here are local: Windows 11, an elevated session, the uncommitted tree of branch `011-packaging-initial-release`. Nothing has been published, tagged or released.
+The candidate is the package of [release-candidate run 49137747345](https://github.com/huzaifa7/OutboundLens/actions/runs/49137747345) on commit `642bf7f524200eca6c47fd645a575344cd4fafb4`, `sha256 195d1361fd4fd758ad59fa2b8a73fa090764cce6e3e3727abfb856bec6b02395`. All four jobs and the verdict job passed. Nothing has been published, tagged or released.
 
 ## Verdicts
 
 | Area | Verdict | Evidence | Not done |
 | --- | --- | --- | --- |
-| Package | **Passes locally.** 21 allowed entries, 4.0 MB of 15, no PDB, no machine path, third-party notices | [reproducibility](reproducibility.md), [validation](validation.md) | A manifest naming a commit: the tree is uncommitted |
-| Reproducibility | **Shown locally, not in CI.** Two checkouts in different folders gave identical bytes, on an earlier tree of this feature | [reproducibility](reproducibility.md) | The comparison in the workflow (SC-003, T073); two different machines or operating systems |
-| Clean install | **Passes on Windows** with VS Code 1.149.1 and 1.150.0, 27 of 27 steps each | [clean install](clean-install.md) | Linux, both versions (SC-001, T073) |
+| Package | **Passes.** 21 allowed entries, 4.2 MB of 15, no PDB, no machine path, third-party notices, a manifest naming the commit | [reproducibility](reproducibility.md) | Nothing |
+| Reproducibility | **Passes.** Two checkouts gave identical packages in the workflow (SC-003) | [reproducibility](reproducibility.md) | Builds on two different operating systems |
+| Clean install | **Passes** on Linux and Windows with VS Code 1.149.1 and 1.150.0 (SC-001) | [clean install](clean-install.md) | Finding R-012 is not solved: it did not occur in this run |
 | Documentation | **Passes its checks.** Lists are bound to the code, links and pictures resolve | [drift drill](doc-drift-drill.md), [validation](validation.md) | A new person with a stopwatch (SC-005, T046); a person looking at the four pictures |
-| Privacy and network | **Passes on Windows.** No connection leaves the machine over every view and action; no secret in the logs | [network inspection](network-inspection.md) | The scan with the network removed, which needs Linux (T052, T073). Sampling can miss a connection shorter than a second |
-| Security and dependencies | **No critical or high finding open.** One approved low exception in a test tool, never shipped | [validation](validation.md), [findings](findings.md) | Alerts were read for `main`; this branch gets CodeQL and dependency review on its pull request |
-| Release state | **Records consistent, register unsigned.** `release:check` fails on the signature only | [checklist](../../../docs/release/release-checklist.md), [register](open-items.md) | The signature (T064); the Marketplace publisher; acceptance or closing of the open known issues |
-| Feedback | **Forms written**, blank issues off, private security route on | [forms](../../../.github/ISSUE_TEMPLATE/config.yml) | The labels `defect`, `limitation` and `request` do not exist yet (`provision:github`); the forms appear only after the merge |
+| Privacy and network | **Passes.** No connection leaves the machine over every view and action, no secret in the logs, and it works with the network removed on Linux | [network inspection](network-inspection.md) | Sampling can miss a very short connection on Windows |
+| Security and dependencies | **No critical or high finding open.** One approved low exception in a test tool, never shipped | [validation](validation.md), [findings](findings.md) | Nothing |
+| Release state | **Records consistent, register unsigned.** `release:check` fails on the signature only | [checklist](../../../docs/release/release-checklist.md), [register](open-items.md) | The signature (T064); the decision on R-012; acceptance or closing of the open known issues |
+| Feedback | **Ready.** Forms on `main`, their four labels exist, blank issues off, private security route on | [forms](../../../.github/ISSUE_TEMPLATE/config.yml) | Nothing |
 
 ## Open findings and owners
 
@@ -23,14 +23,14 @@ Every finding of this feature ([findings.md](findings.md)) is fixed or worked ar
 
 - R-008: the editor's own request at startup is blocked inside the check.
 - R-010: which process held the test's folder was not identified.
+- R-012 (open, low): opening evidence on VS Code 1.149.1 on Linux can leave the keyboard on the panel.
 
 Everything else open is a [known issue](../../../docs/known-issues.md), owned by the maintainer. None is critical or high.
 
 ## What the maintainer does next
 
-1. Look at the four pictures in `docs/media/`, read [the register](open-items.md) and sign it.
-2. Commit, open the pull request and merge it.
-3. Run `npm run provision:github -- --dry-run`, then without `--dry-run`.
-4. Run the **release-candidate** workflow on `main` (T073) and record its run address here and in the checklist.
-5. Have someone new follow the quick start (T046).
-6. Follow [publishing](../../../docs/release/publishing.md) when the checklist is complete.
+1. Decide R-012: accept it as a known issue, have it investigated further, or require VS Code 1.150 or later.
+2. Look at the four pictures in `docs/media/`.
+3. Have someone new follow the quick start (T046), or accept that it has not been done.
+4. Accept or close the open known issues, then read [the register](open-items.md) and sign it.
+5. Run `npm run release:check`; then follow [publishing](../../../docs/release/publishing.md) with the package of the run above and tag commit `642bf7f`.

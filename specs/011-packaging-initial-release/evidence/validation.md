@@ -49,11 +49,11 @@ Read on 2026-12-13 with `gh api` (read-only):
 | --- | --- |
 | `repos/huzaifa7/OutboundLens`, visibility | `public` |
 | `repos/huzaifa7/OutboundLens/private-vulnerability-reporting` | `{"enabled":true}` |
-| `repos/huzaifa7/OutboundLens/labels` | `question` exists; `defect`, `limitation` and `request` do not yet |
+| `repos/huzaifa7/OutboundLens/labels` | `defect`, `limitation`, `request` and `question` exist (the first three created by `provision:github` on 2026-12-13) |
 
 ## Not run
 
-- `release:install --no-network` (T052): it needs Linux. The option, its refusal on Windows and the restart inside a network namespace are unit-tested; the run itself has never happened and is left to the release-candidate workflow (T073). T052 stays open until then.
+- Nothing of T052 any more: `release:install --no-network` ran and passed on both editor versions in [release-candidate run 49137747345](https://github.com/huzaifa7/OutboundLens/actions/runs/49137747345).
 
 ## Why
 

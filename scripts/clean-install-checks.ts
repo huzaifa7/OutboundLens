@@ -350,7 +350,7 @@ export async function runChecks(context: CheckContext): Promise<Step[]> {
   const installed = await steps.run('install into an empty profile', async () => {
     await context.install();
     const folder = readdirSync(folders.extensions).find((name) =>
-      name.startsWith('outboundlens.outboundlens-'),
+      name.startsWith('huzaifa-dev.outboundlens-'),
     );
     if (folder === undefined) throw new Error('The extension folder is not there');
     return folder;
@@ -400,7 +400,7 @@ export async function runChecks(context: CheckContext): Promise<Step[]> {
   // The last scan is of the fixture with the planted secret, with the most detailed log there is.
   await steps.run('the diagnostic output holds no secret', async () => {
     await panelSays(
-      { ...launchOptions, extraArgs: [...EDITOR_ARGS, '--log=outboundlens.outboundlens:trace'] },
+      { ...launchOptions, extraArgs: [...EDITOR_ARGS, '--log=huzaifa-dev.outboundlens:trace'] },
       theme,
       HOSTILE,
       'Scan complete',

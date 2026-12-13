@@ -3,7 +3,7 @@
   "displayName": "OutboundLens",
   "description": "Shows which external dependencies each deployable .NET application in a repository talks to, with source evidence. Analysis runs locally.",
   "version": "0.1.0",
-  "publisher": "outboundlens",
+  "publisher": "huzaifa-dev",
   "license": "Apache-2.0",
   "private": true,
   "preview": true,

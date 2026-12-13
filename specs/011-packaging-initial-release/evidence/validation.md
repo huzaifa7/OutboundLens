@@ -37,6 +37,10 @@ On 2026-12-13, Windows 11, on the uncommitted tree.
 | `dotnet list package --vulnerable --include-transitive` | No vulnerable package |
 | Open Dependabot, code-scanning and secret-scanning alerts (`gh api`, read-only; these describe `main`, not this branch) | 0, 0, 0 |
 
+## Marketplace publisher
+
+On 2026-12-13 the maintainer gave their publisher: <https://marketplace.visualstudio.com/publishers/huzaifa-dev>. That page answered 200, and a made-up publisher name answered 404. That the publisher belongs to the maintainer is their statement; it cannot be seen from the repository.
+
 ## Repository settings
 
 Read on 2026-12-13 with `gh api` (read-only):

@@ -25,7 +25,7 @@ Never put a token, a password or an account detail in the repository, in a workf
 
 ## Publish
 
-1. Create or confirm the publisher: <https://marketplace.visualstudio.com/manage>. If the ID is not available, change `publisher` in `src/extension/package.json`, then start again from a new release candidate.
+1. Sign in to the publisher `huzaifa-dev`: <https://marketplace.visualstudio.com/manage/publishers/huzaifa-dev>. It must match `publisher` in `src/extension/package.json`.
 2. Download the package, its manifest and `SHA256SUMS` from the release-candidate run. Do not rebuild.
 3. Check the file: `sha256sum -c SHA256SUMS`.
 4. Publish that file, either by uploading it on the publisher page or with `npx @vscode/vsce publish --packagePath outboundlens-0.1.0.vsix` and the token given when asked. It is published with the **Preview** badge.

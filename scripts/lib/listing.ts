@@ -17,6 +17,8 @@ const REQUIRED: [string, RegExp][] = [
   ['the required editor version', /VS Code 1\.149/],
   ['the required runtime', /\.NET 10/],
   ['that it is off in Restricted Mode', /Restricted Mode/],
+  ['the supported operating systems', /Windows and Linux/],
+  ['that macOS is not verified', /macOS/],
   ['that it does not run in virtual workspaces', /virtual workspaces/i],
   ['that it does not run in VS Code for the Web', /for the Web/],
   ['a link to the privacy page', /\]\([^)]*docs\/privacy\.md[^)]*\)/],

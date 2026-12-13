@@ -104,6 +104,6 @@ describe('listing information', () => {
 
   it('cannot be published to npm, and keeps its publisher', () => {
     expect(listing()['private']).toBe(true);
-    expect(listing()['publisher']).toBe('outboundlens');
+    expect(listing()['publisher']).toBe('huzaifa-dev');
   });
 });

@@ -31,11 +31,11 @@ Decisions for Feature 10. Each was checked against the repository on 2026-12-12.
 
 ## R3. Package metadata and listing
 
-**Decision**: Extend `src/extension/package.json` with `preview: true`, `keywords`, `icon`, `galleryBanner`, `bugs`, `homepage`, and a `categories` value of `Visualization`. Keep `publisher` as `outboundlens` and `private: true` (the `vsce` version in use does not refuse to package or publish a private manifest).
+**Decision**: Extend `src/extension/package.json` with `preview: true`, `keywords`, `icon`, `galleryBanner`, `bugs`, `homepage`, and a `categories` value of `Visualization`. Set `publisher` to `huzaifa-dev`, the maintainer's publisher (given 2026-12-13; the plan first assumed `outboundlens`) and `private: true` (the `vsce` version in use does not refuse to package or publish a private manifest).
 
 **Rationale**: `preview: true` is what makes the Marketplace show the Preview badge (clarification of 2026-12-12, FR-007). `bugs.url` points to the issue tracker (FR-025). The icon must be a PNG; the Marketplace does not accept an SVG icon.
 
-**Open outside the repository**: whether a Marketplace publisher named `outboundlens` exists and is owned by the maintainer. The package cannot show this. It is a release-checklist item with the maintainer as owner (FR-027).
+**Settled outside the repository**: the publisher `huzaifa-dev` exists and the maintainer says it is theirs. The package cannot show this. It is a release-checklist item with the maintainer as owner (FR-027).
 
 **Alternatives considered**: A pre-release channel (rejected in the clarification); no `qna` change (the Questions tab is left on; feedback is directed to issues by the listing text).
 

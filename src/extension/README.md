@@ -24,6 +24,7 @@ Then run **OutboundLens: Scan Workspace** on your own repository.
 
 ## Requirements
 
+- Windows and Linux. macOS is not verified: it may work, fail to start or look different.
 - VS Code 1.149 or later.
 - The .NET 10 runtime or later. OutboundLens uses `dotnet` from `PATH`, or the user setting `outboundLens.dotnetPath`.
 

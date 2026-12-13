@@ -30,6 +30,8 @@ describe('the listing page', () => {
     ['restricted mode', /Restricted Mode/g],
     ['virtual workspaces', /virtual workspaces/gi],
     ['the web editor', /for the Web/g],
+    ['the supported operating systems', /Windows and Linux/g],
+    ['that macOS is not verified', /macOS/g],
     ['the privacy page', /docs\/privacy\.md/g],
     ['the supported page', /docs\/supported\.md/g],
     ['the issue tracker', /\/issues/g],

@@ -210,7 +210,7 @@ export async function main(
       root,
       folders,
       install: () => cli(['--install-extension', path.resolve(options.vsix), '--force']),
-      uninstall: () => cli(['--uninstall-extension', 'outboundlens.outboundlens']),
+      uninstall: () => cli(['--uninstall-extension', 'huzaifa-dev.outboundlens']),
       installed: () => editorCli(['--list-extensions']),
     });
     for (const step of steps) {

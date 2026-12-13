@@ -11,7 +11,7 @@ Run on 2026-12-13 on Windows 11 with `npm run release:install`, against the buil
 | Planted secret in any file of the profile's `logs` folder | none (136 files) | none (142 files) |
 | Networking modules or calls in the source and in `dist/extension.js` | none | none |
 | Networking libraries referenced by the analyzer's assemblies | none | none |
-| Scan with the network removed | **not run** | **not run** |
+| Scan with the network removed (Linux, [release-candidate run 49137747345](https://github.com/huzaifa7/OutboundLens/actions/runs/49137747345)) | passed | passed |
 
 ## What was watched
 
@@ -30,9 +30,9 @@ The first run failed: the editor connected to two addresses on port 443. An edit
 - A connection of a process that lives for less than one sample and is not a child that was ever listed.
 - A connection to `main.vscode-cdn.net` made through the editor's network service; the product has no code that asks for it.
 - UDP traffic, including name look-ups, which the connection list does not show.
-- Anything Linux or macOS does differently: only Windows was run here.
+- Anything macOS does differently: Windows and Linux were run.
 
-The run with the network removed would cover the first two. It needs Linux (`--no-network`) and is left to the release-candidate workflow.
+The run with the network removed covers the first two on Linux, and passed. Earlier runs, on Windows, were judged while the check kept only the last parent of each process (finding R-013, fixed); the four jobs of the run above were judged after the fix.
 
 ## A second request of the editor's own, on Linux
 

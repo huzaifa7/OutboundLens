@@ -10,7 +10,13 @@ The package is installed by the editor's own command line into an empty extensio
 | --- | --- | --- | --- | --- |
 | 2026-12-13 | Windows 11 | 1.149.1 (minimum) | Default Dark Modern | 27 of 27 steps passed |
 | 2026-12-13 | Windows 11 | 1.150.0 (current stable) | Default Dark Modern | 27 of 27 steps passed |
-| | Linux | 1.149.1 and current stable | | Not run: waits for the release workflow |
+| 2026-12-13 | Ubuntu (GitHub runner) | 1.149.1 (minimum) | Default Dark Modern | 27 of 27, and 27 of 27 with no network |
+| 2026-12-13 | Ubuntu (GitHub runner) | 1.150.0 (current stable) | Default Dark Modern | 27 of 27, and 27 of 27 with no network |
+| 2026-12-13 | Windows (GitHub runner) | 1.149.1 and 1.150.0 | Default Dark Modern | 27 of 27 on each |
+
+The runner rows are [release-candidate run 49137747345](https://github.com/huzaifa7/OutboundLens/actions/runs/49137747345), on commit `642bf7f`: one package (`sha256 195d1361fd4fd758ad59fa2b8a73fa090764cce6e3e3727abfb856bec6b02395`, 4,205,357 bytes) built by the workflow and installed by all four jobs.
+
+The first run ([49130004473](https://github.com/huzaifa7/OutboundLens/actions/runs/49130004473)) failed on Linux at the connection check (finding R-011). One step, opening evidence, has failed at times with VS Code 1.149.1 on Linux, in that first run and in a local container, and not in this run (finding R-012, open).
 
 ## Steps
 
@@ -27,6 +33,6 @@ None of these was a fault in the product.
 
 ## Limits
 
-- The editor ran elevated (Administrator) on this machine.
+- On the Windows machine of the first rows the editor ran elevated (Administrator).
 - The runtime message gives the requirements address as text. The panel renders no links, by design since Feature 9, and that was not changed.
 - Disabling the extension is not checked separately from uninstalling it (spec FR-011).

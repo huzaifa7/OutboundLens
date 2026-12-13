@@ -9,4 +9,3 @@ Limitations and requests meant for the next release, each with the version it wa
 | request    | Reword the status after a cancelled scan so it can be followed aloud. | 0.1.0          | [KI-003](known-issues.md) |
 | limitation | macOS is not verified.                                                | 0.1.0          | [KI-015](known-issues.md) |
 | limitation | No new person has tried the quick start.                              | 0.1.0          | [KI-016](known-issues.md) |
-| limitation | No clean install on Linux has been run.                               | 0.1.0          | [KI-020](known-issues.md) |

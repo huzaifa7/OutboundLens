@@ -59,3 +59,7 @@ Not covered: two builds on different machines or operating systems. The release-
 The two-checkout comparison above was run before the later changes of this feature (the listing page, and read accessors in the analyzer). The final package (T069) is 4,199,204 bytes with 21 entries, `sha256 bbb6e59f34696c7ea06c1c9f80d325b168bf9b36821bdf94f911d9116988d3b3`, and passes `package:verify`. Its two-checkout comparison is the release-candidate workflow's (T073).
 
 The icon was redrawn afterwards, on 2026-12-13. The package with the new icon is 4,205,309 bytes, `sha256 0d04bed7a9afb217254f463452b3d31baf8c66eeff4a53527c9f6edeb039e8b4`, and passes `package:verify`; the clean install was not run again for it.
+
+## In the release workflow
+
+[release-candidate run 49137747345](https://github.com/huzaifa7/OutboundLens/actions/runs/49137747345), 2026-12-13, commit `642bf7f524200eca6c47fd645a575344cd4fafb4`: the build job built the package from two checkouts, and the comparison passed (spec SC-003). The candidate is 4,205,357 bytes, 21 entries, 19 third-party components, `sha256 195d1361fd4fd758ad59fa2b8a73fa090764cce6e3e3727abfb856bec6b02395`; `SHA256SUMS` of the downloaded bundle verifies. This is the package to publish.

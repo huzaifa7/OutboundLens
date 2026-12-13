@@ -1,0 +1,46 @@
+name: Limitation
+description: Something OutboundLens does not find, show or support.
+title: 'limitation: '
+labels: [limitation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Never include source code, secrets (keys, passwords, tokens, connection strings) or internal addresses (host names, URLs, IP addresses of your systems). Describe the shape of the problem with made-up values, or use the sample in `samples/shop-demo/`.
+
+        A security problem does not belong here: [report it privately](https://github.com/huzaifa7/OutboundLens/security/advisories/new) (see SECURITY.md).
+  - type: input
+    id: product-version
+    attributes:
+      label: OutboundLens version
+      placeholder: '0.1.0'
+    validations:
+      required: true
+  - type: input
+    id: editor-version
+    attributes:
+      label: VS Code version and operating system
+      placeholder: 1.150.0, Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Colour theme
+      options: [Light, Dark, High contrast dark, High contrast light, Another theme]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, and where the result falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What is missing
+      description: What it does not find, show or support.
+    validations:
+      required: true

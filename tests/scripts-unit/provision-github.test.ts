@@ -306,6 +306,27 @@ describe('provision:github CLI (FR-001 to FR-004)', () => {
     expect(out(lines)).toMatch(/^FAIL\s+private-vulnerability-reporting: .*Feature not available/m);
   });
 
+  it('creates a missing feedback label, and tolerates one GitHub made by default', async () => {
+    const { code, lines, runner } = await provision(
+      governedState({ labels: ['defect', 'request', 'question'] }),
+      localGit(),
+    );
+    expect(code).toBe(0);
+    expect(out(lines)).toMatch(/^created\s+label: limitation/m);
+    const posts = runner.mutatingCalls();
+    expect(posts).toHaveLength(1);
+    expect(JSON.parse(posts[0]?.input ?? '{}')).toMatchObject({ name: 'limitation' });
+
+    const taken = await provision(governedState({ labels: [] }), localGit(), [], (r) =>
+      r.on(
+        'gh',
+        ['api', '--method', 'POST', 'repos/octo/OutboundLens/labels'],
+        httpError(422, 'Validation Failed: already_exists'),
+      ),
+    );
+    expect(taken.code).toBe(0);
+  });
+
   it('--dry-run prints the plan and makes zero mutating calls (g)', async () => {
     const { code, lines, runner } = await provision(
       governedState({ exists: false }),

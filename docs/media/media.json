@@ -1,0 +1,8 @@
+{
+  "sample": "6563bae68e95753912f8b79271002e36648f06056b61b4d4a1ffde3ad434669a",
+  "panel": {
+    "script": "174ac35108ced585cc74aafca724f55fec88fcd172a4f66406c9eba39236d662",
+    "style": "dc1fe47ec4e24f57ef127b7e64dabdc2d1cb4e38cf41c1ffd93bea9c97549f51"
+  },
+  "pictures": ["graph-dark.png", "graph-light.png", "inspector-dark.png", "list-dark.png"]
+}

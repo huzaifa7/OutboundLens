@@ -169,6 +169,9 @@ async function execute(
     case 'codeql-default-setup':
       await client.disableCodeScanningDefaultSetup(owner, name);
       return;
+    case 'label':
+      await client.createLabel(owner, name, step.detail);
+      return;
   }
 }
 
@@ -237,7 +240,7 @@ export async function runProvision(
       enableGate: args.flags.has('--enable-code-scanning-gate'),
     };
     if (origin === 'other') {
-      const result = planProvisioning({ ...base, remote: null, actionsAppId: 0 });
+      const result = planProvisioning({ ...base, remote: null, actionsAppId: 0, labels: [] });
       if (result.kind === 'abort') throw new Stop(result.exitCode, result.reason);
     }
 
@@ -257,7 +260,12 @@ export async function runProvision(
     }
 
     // 5. Plan, then apply.
-    const result = planProvisioning({ ...base, remote, actionsAppId: await client.actionsAppId() });
+    const result = planProvisioning({
+      ...base,
+      remote,
+      actionsAppId: await client.actionsAppId(),
+      labels: repository === null ? [] : await client.listLabels(owner, name),
+    });
     if (result.kind === 'abort') throw new Stop(result.exitCode, result.reason);
     if (dryRun) print(`Dry run for ${owner}/${name}: nothing will be changed.`);
     for (const step of result.steps) {

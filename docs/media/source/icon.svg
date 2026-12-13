@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- A lens on an application (square) and the three outside services it depends on (circles). -->
+  <rect width="256" height="256" rx="48" fill="#14202e" />
+  <path d="M170 170 L216 216" stroke="#e8eef5" stroke-width="28" stroke-linecap="round" />
+  <circle cx="112" cy="112" r="82" fill="#1d3044" stroke="#e8eef5" stroke-width="14" />
+  <path d="M80 112 L140 70 M80 112 L156 112 M80 112 L140 154" stroke="#8fa9c4" stroke-width="10" stroke-linecap="round" />
+  <rect x="52" y="88" width="48" height="48" rx="10" fill="#4c9aff" />
+  <circle cx="142" cy="69" r="16" fill="#ffb454" />
+  <circle cx="159" cy="112" r="16" fill="#5fd39a" />
+  <circle cx="142" cy="155" r="16" fill="#c99bff" />
+</svg>

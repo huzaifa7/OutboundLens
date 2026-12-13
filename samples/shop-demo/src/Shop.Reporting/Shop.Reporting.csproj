@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The output type comes from the build, so these settings do not show what this project is. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>$(ReportingOutputType)</OutputType>
+  </PropertyGroup>
+</Project>

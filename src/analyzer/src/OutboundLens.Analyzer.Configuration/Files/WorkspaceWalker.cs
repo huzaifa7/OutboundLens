@@ -22,6 +22,14 @@ internal static partial class WorkspaceWalker
         "bin", "obj", "publish", "artifacts", "TestResults", "node_modules", "packages", "vendor", ".git", ".vs", ".vscode", ".idea",
     };
 
+    private static readonly string[] _generatedNameMarkers = [".g.", ".generated."];
+
+    /// <summary>Read by the documentation check.</summary>
+    internal static IReadOnlyCollection<string> ExcludedDirectoryNames => _excludedDirectories;
+
+    /// <summary>Read by the documentation check.</summary>
+    internal static IReadOnlyList<string> GeneratedNameMarkers => _generatedNameMarkers;
+
     [GeneratedRegex("^appsettings(\\.(?<variant>.+))?\\.json\\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SettingsFileName();
 
@@ -120,8 +128,7 @@ internal static partial class WorkspaceWalker
 
     private static ConfigFile? Match(FileInfo file, string relativePath)
     {
-        if (file.Name.Contains(".g.", StringComparison.OrdinalIgnoreCase)
-            || file.Name.Contains(".generated.", StringComparison.OrdinalIgnoreCase))
+        if (_generatedNameMarkers.Any(marker => file.Name.Contains(marker, StringComparison.OrdinalIgnoreCase)))
         {
             return null;
         }

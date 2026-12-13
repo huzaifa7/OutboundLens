@@ -58,6 +58,24 @@ Then open the folder in VS Code and press **F5** (**Run OutboundLens**). In the 
 
 On Linux, run the whole suite with `xvfb-run -a npm test`.
 
+## Release commands
+
+| Command                                                                 | What it does                                                                                                                                                                                                              |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run release:install -- --vsix <file> --version <v> [--no-network]` | Installs the package into an empty profile of that VS Code build and uses it, watching for connections, secrets in logs and leftover processes. `--no-network` is for Linux only                                          |
+| `npm run release:manifest`                                              | Writes the manifest of the package in `artifacts/`: every entry with its size and checksum, and the third-party list. It refuses an uncommitted tree unless `--allow-dirty` is given, and then marks the revision `local` |
+| `npm run release:reproduce -- <folderA> <folderB>`                      | Compares the packages built in two checkouts of the same revision: same entries, same bytes, same manifest                                                                                                                |
+| `npm run release:check`                                                 | Checks that the release records agree with each other and with the repository. It fails until the maintainer has signed the register. Exit codes: 0 consistent, 1 mismatch, 2 input missing                               |
+| `npm run release:media`                                                 | Retakes the pictures of the listing page from the sample. Look at each one before committing it                                                                                                                           |
+| `npm run release:icon`                                                  | Regenerates the extension icon                                                                                                                                                                                            |
+
+## Release flow
+
+1. Change the version in `src/extension/package.json`, then make the root `package.json`, `CHANGELOG.md`, the listing page, the checklist and the known issues agree (`release:check` names what differs).
+2. `npm run build && npm run package && npm run package:verify && npm run release:manifest && npm run release:check`.
+3. Merge, then run the **release-candidate** workflow by hand on the commit on `main`. It builds the package twice from two checkouts, compares them, and installs that one package on Linux and Windows with the minimum and the current VS Code. It has read-only permission and publishes nothing.
+4. The maintainer settles the [release checklist](release/release-checklist.md) and follows [publishing](release/publishing.md).
+
 ## Folder map
 
 | Path                           | Responsibility                                                                                                                                                                                                       |
@@ -77,7 +95,9 @@ On Linux, run the whole suite with `xvfb-run -a npm test`.
 | `tests/scripts-unit/`          | Vitest tests for the scripts and for repository policy (workflows, dependencies, fixtures, manifest, scope)                                                                                                          |
 | `tests/fixtures/`              | Sample .NET repositories used as analysis inputs. They contain synthetic data only, are isolated from the build, and are excluded from CodeQL, Dependabot, ESLint and Prettier.                                      |
 | `scripts/`                     | Repository automation: prerequisite checks, aggregate commands, contract generation, packaging, and GitHub provisioning and verification                                                                             |
-| `.github/workflows/`           | CI, CodeQL and dependency review                                                                                                                                                                                     |
+| `.github/workflows/`           | CI, CodeQL, dependency review and the manual release candidate                                                                                                                                                       |
+| `.github/ISSUE_TEMPLATE/`      | The feedback forms                                                                                                                                                                                                   |
+| `samples/shop-demo/`           | A made-up .NET repository to try OutboundLens on                                                                                                                                                                     |
 | `.github/dependabot.yml`       | Dependency update automation                                                                                                                                                                                         |
 | `docs/`                        | Developer, governance and decision documentation (`adr/`, `governance/`)                                                                                                                                             |
 | `specs/`, `.specify/`          | Spec Kit artefacts: specification, plan, tasks and evidence                                                                                                                                                          |

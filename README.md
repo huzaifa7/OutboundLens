@@ -2,7 +2,7 @@
 
 OutboundLens is a Visual Studio Code extension that shows which external dependencies (HTTP APIs, databases, messaging, caches, storage) each deployable .NET application in a repository talks to, with source evidence for every claim. Analysis runs locally; no repository data leaves the machine.
 
-**Status:** Feature 5, the dependency graph. **OutboundLens: Scan Workspace** finds the external destinations named in .NET configuration and production C# code, with secrets masked, and shows them as a graph of applications and their dependencies, with the same results as a list.
+**Status:** an early release, 0.1.0, with the Preview marker. **OutboundLens: Scan Workspace** finds the external destinations named in .NET configuration and production C# code, with secrets masked, and shows them as a graph of applications and their dependencies, with the same results as a list. Each dependency opens to its evidence, and you can search and filter. What it reads and where it stops is in [what is supported](docs/supported.md).
 
 ## Quick start
 
@@ -20,6 +20,12 @@ Press **F5** (**Run OutboundLens**) in VS Code, then run **OutboundLens: Scan Wo
 
 ## Documentation
 
+- [What is supported](docs/supported.md): repositories, configuration formats, exclusions, what is detected, categories, limits and measured sizes
+- [Privacy](docs/privacy.md): what runs locally, what is stored and logged, and what leaves your machine (nothing)
+- [Reporting a problem](docs/reporting-problems.md): the diagnostic output, what to remove before sharing it, and where to report
+- [Known issues](docs/known-issues.md): what it does not do, or has not been shown to do, in this release
+- [Next release](docs/next-release.md): the limitations and requests meant for it
+- [Release checklist](docs/release/release-checklist.md) and [publishing](docs/release/publishing.md): what must be true before a release, and the maintainer's steps
 - [The dependency graph](docs/dependency-graph.md): how to read it, what a line means, the controls and the limitations
 - [The dependency inspector](docs/dependency-inspector.md): all the evidence for a dependency, who has it, and opening it in the editor
 - [Scanning, refreshing and out-of-date results](docs/analysis-lifecycle.md): when a scan happens, how to refresh and cancel, and what the panel says about the age of the results
@@ -31,7 +37,7 @@ Press **F5** (**Run OutboundLens**) in VS Code, then run **OutboundLens: Scan Wo
 - [Security and accessibility of the panel](docs/security-and-accessibility.md): what protects you from hostile repository text, using the panel by keyboard, themes, and where it was checked
 - [Developer setup, commands and folder map](docs/development.md)
 - [Repository governance](docs/repository-governance.md): branch policy, required checks, review policy, provisioning
-- [Architecture decision records](docs/adr/), starting with [ADR 0001: analyzer packaging](docs/adr/0001-analyzer-packaging.md)
+- [Architecture decision records](docs/adr/), starting with [ADR 0001: analyzer packaging](docs/adr/0001-analyzer-packaging.md); how releases are built and judged is in [ADR 0011](docs/adr/0011-packaging-and-release.md)
 - [Engineering governance](docs/governance/): constitution-linked architecture and engineering standards
 - [Dependency register](docs/dependencies.md)
 - [Security policy](SECURITY.md)

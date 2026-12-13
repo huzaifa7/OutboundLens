@@ -48,6 +48,14 @@ Either one blocks merging through the ruleset's `code_scanning` rule, once the g
 
 Dependabot checks npm, NuGet and GitHub Actions weekly (fixtures excluded) and groups minor and patch updates. Its pull requests are treated like any other: they must pass the same three required checks, they are **never auto-merged**, and they cannot bypass protection. A maintainer reviews and merges them. Dependabot pull requests are untrusted code for CI purposes (FR-016), and F0 workflows use no repository secrets at all.
 
+### Release candidate workflow
+
+`.github/workflows/release-candidate.yml` is started by hand with a revision. It is not a required check and does not change the ruleset. It has `contents: read` only, uses no secret, and never publishes, tags or creates a release. Publishing is the maintainer's, as described in [publishing](release/publishing.md).
+
+### Feedback labels and forms
+
+Feedback goes to the issue tracker through one form for each kind, in `.github/ISSUE_TEMPLATE/`: `defect`, `limitation`, `request` and `question`. Each form applies the label of its kind; blank issues are off, and security problems go to private reporting. Provisioning creates the labels that are missing and changes no other label. A limitation or request the current release will not address is added to [next release](next-release.md).
+
 ### Security settings
 
 Vulnerability alerts, automated security updates, secret scanning with push protection, and private vulnerability reporting are enabled (FR-005, FR-010, FR-010b). Security issues are reported privately, as described in [SECURITY.md](../SECURITY.md).
@@ -94,6 +102,7 @@ Provisioning never pushes to a remote that already has commits on `main`; on a r
 2. Set `main` as the default branch.
 3. Create or update the `main-protection` ruleset, immediately after the push (FR-004).
 4. Enable vulnerability alerts, automated security fixes, secret scanning with push protection, and private vulnerability reporting; set the CodeQL default setup to `not-configured` (the advanced workflow is used instead).
+5. Create the feedback labels that are missing: `defect`, `limitation`, `request`, `question`.
 
 Each step prints `created`, `updated`, `unchanged` or `skipped`. `--dry-run` prints `would create` / `would update` and changes nothing.
 

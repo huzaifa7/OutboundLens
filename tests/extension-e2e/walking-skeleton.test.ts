@@ -250,7 +250,8 @@ describe('walking skeleton', () => {
       assert.ok(!findSecretPiece(log), 'a piece of the planted secret reached the log');
       assert.ok(!findSecretPiece(held), 'a piece of the planted secret reached the results');
     } finally {
-      rmSync(copy, { recursive: true, force: true });
+      // Windows can hold a just-scanned folder for a moment (the editor's watcher, the indexer).
+      rmSync(copy, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     }
   });
 

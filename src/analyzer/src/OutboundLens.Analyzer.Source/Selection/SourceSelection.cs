@@ -23,6 +23,13 @@ internal static class SourceSelection
 
     private static readonly string[] _testNamespaces = ["Xunit", "NUnit.Framework", "Microsoft.VisualStudio.TestTools.UnitTesting"];
 
+    /// <summary>Read by the documentation check, as are the two below.</summary>
+    internal static IReadOnlyList<string> TestDirectoryNames => _testDirectoryNames;
+
+    internal static IReadOnlyList<string> TestDirectorySuffixes => _testDirectorySuffixes;
+
+    internal static IReadOnlyList<string> GeneratedSuffixes => _generatedSuffixes;
+
     /// <summary>
     /// For each project, the files to analyse as part of it. Each file appears once: with the production
     /// project whose folder it is in or, if that is left out, the first production project that includes it.

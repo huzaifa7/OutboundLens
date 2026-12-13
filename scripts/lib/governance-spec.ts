@@ -99,3 +99,6 @@ export function gatedRuleset(actionsAppId: number = GITHUB_ACTIONS_APP_ID): Rule
 /** RemoteRepository.name rule (data-model.md §1.1). */
 export const REPOSITORY_NAME_PATTERN = /^[A-Za-z0-9._-]{1,100}$/;
 export const DEFAULT_REPOSITORY_NAME = 'OutboundLens';
+
+/** One label per kind of feedback; the issue forms in .github/ISSUE_TEMPLATE/ apply them. */
+export const FEEDBACK_KINDS = ['defect', 'limitation', 'request', 'question'] as const;

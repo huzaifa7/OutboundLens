@@ -79,3 +79,31 @@ describe('extension manifest policy', () => {
     expect(scripts['lint']).toContain('--max-warnings 0');
   });
 });
+
+/** What the Marketplace listing needs (Feature 10, spec FR-002 and FR-007). */
+describe('listing information', () => {
+  const listing = (): Record<string, unknown> =>
+    JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, unknown>;
+  const repository = 'https://github.com/huzaifa7/OutboundLens';
+
+  it('marks the release as a Preview', () => {
+    expect(listing()['preview']).toBe(true);
+  });
+
+  it('has the fields the listing shows', () => {
+    const m = listing();
+    for (const field of ['name', 'displayName', 'publisher', 'description', 'version', 'license'])
+      expect(m[field], field).toEqual(expect.any(String));
+    expect(m['keywords']).toEqual(expect.arrayContaining(['dependencies', '.NET']));
+    expect(m['categories']).toEqual(['Visualization']);
+    expect(m['icon']).toBe('media/icon.png');
+    expect(m['galleryBanner']).toMatchObject({ color: expect.any(String) as string });
+    expect(m['bugs']).toEqual({ url: `${repository}/issues` });
+    expect(m['homepage']).toBe(`${repository}#readme`);
+  });
+
+  it('cannot be published to npm, and keeps its publisher', () => {
+    expect(listing()['private']).toBe(true);
+    expect(listing()['publisher']).toBe('outboundlens');
+  });
+});

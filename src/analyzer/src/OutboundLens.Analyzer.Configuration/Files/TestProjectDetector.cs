@@ -18,6 +18,9 @@ internal static class TestProjectDetector
         "Microsoft.NET.Test.Sdk", "xunit", "xunit.v3", "NUnit", "MSTest.TestFramework",
     };
 
+    /// <summary>Read by the documentation check.</summary>
+    internal static IReadOnlyCollection<string> TestPackages => _testPackages;
+
     /// <param name="file">A project file.</param>
     /// <param name="workspaceRoot">Shared files are looked for no higher than this folder.</param>
     public static bool IsTestProject(FileInfo file, string workspaceRoot)

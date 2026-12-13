@@ -41,6 +41,8 @@ Thumbs.db
 # Claude Code local settings
 .claude/settings.local.json
 src/extension/LICENSE
+src/extension/CHANGELOG.md
+src/extension/THIRD-PARTY-NOTICES.md
 
 # A fixture needs a build-output folder to show that it is not scanned
 !tests/fixtures/source-discovery/Excluded/bin/

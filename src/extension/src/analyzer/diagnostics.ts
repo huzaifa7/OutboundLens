@@ -12,8 +12,12 @@ export type AnalyzerDiagnosticCode =
 const INSTALL_HINT =
   'Install the .NET 10 runtime (or later) from https://dotnet.microsoft.com/download, or set the user setting outboundLens.dotnetPath to the absolute path of dotnet.';
 
+/** The listing page's requirements section, written out: the panel renders no links. */
+export const REQUIREMENTS_URL =
+  'https://github.com/huzaifa7/OutboundLens/blob/main/src/extension/README.md#requirements';
+
 const MESSAGES: Record<AnalyzerDiagnosticCode, string> = {
-  'analyzer.runtime_not_found': `No .NET 10 or later runtime was found. ${INSTALL_HINT}`,
+  'analyzer.runtime_not_found': `No .NET 10 or later runtime was found. ${INSTALL_HINT} Requirements: ${REQUIREMENTS_URL}`,
   'analyzer.start_failed': `The OutboundLens analyzer could not be started. ${INSTALL_HINT}`,
   'analyzer.exit_nonzero':
     'The OutboundLens analyzer stopped without a valid response. See the OutboundLens output channel for details.',

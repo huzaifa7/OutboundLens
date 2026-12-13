@@ -4,8 +4,12 @@
 !package.json
 !README.md
 !LICENSE
+!CHANGELOG.md
+!THIRD-PARTY-NOTICES.md
+!media/icon.png
 !dist/extension.js
 !dist/webview/*.js
 !dist/webview/*.css
 !dist/webview/*.LEGAL.txt
-!dist/analyzer/**
+!dist/analyzer/*.dll
+!dist/analyzer/*.json

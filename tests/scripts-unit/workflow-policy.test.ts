@@ -352,3 +352,74 @@ describe('clean-checkout.yml (SC-005, quickstart.md §3)', () => {
     expect(script).not.toContain('${{');
   });
 });
+
+describe('release-candidate.yml (Feature 10, spec FR-006, contracts/release-commands.md)', () => {
+  const workflow = (): Yaml => readYaml('.github/workflows/release-candidate.yml');
+  const job = (name: string): Yaml => jobs(workflow())[name] ?? {};
+  const script = (name: string): string =>
+    steps(job(name))
+      .map((s) => runOf(s))
+      .join('\n');
+
+  it('runs by hand only, with the revision as its one input', () => {
+    const on = triggers(workflow());
+    expect(Object.keys(on)).toEqual(['workflow_dispatch']);
+    expect(Object.keys(asRecord(asRecord(on['workflow_dispatch'])['inputs']))).toEqual([
+      'revision',
+    ]);
+  });
+
+  it('can read the contents and nothing else', () => {
+    expect(permissionEntries(workflow())).toEqual([['<top>', { contents: 'read' }]]);
+  });
+
+  it('builds the revision twice, compares the two and uploads the package', () => {
+    const checkouts = steps(job('build'))
+      .filter((s) => String(s['uses']).startsWith('actions/checkout@'))
+      .map((s) => asRecord(s['with']));
+    expect(checkouts).toHaveLength(2);
+    expect(new Set(checkouts.map((c) => c['path'])).size).toBe(2);
+    for (const checkout of checkouts) {
+      expect(checkout['ref']).toBe('${{ inputs.revision }}');
+      expect(checkout['persist-credentials']).toBe(false);
+    }
+    for (const command of [
+      'SOURCE_DATE_EPOCH=',
+      'npm run package',
+      'npm run package:verify',
+      'npm run release:manifest',
+      'npm run release:reproduce',
+      'sha256sum',
+    ]) {
+      expect(script('build'), command).toContain(command);
+    }
+    expect(script('build')).not.toContain('--allow-dirty');
+  });
+
+  it('installs that package on both systems and on both editors', () => {
+    const install = job('clean-install');
+    expect(install['needs']).toEqual(['build']);
+    const strategy = asRecord(install['strategy']);
+    expect(strategy['fail-fast']).toBe(false);
+    expect(asRecord(strategy['matrix'])).toEqual({
+      os: ['ubuntu-latest', 'windows-latest'],
+      editor: ['minimum', 'current'],
+    });
+    expect(script('clean-install')).toContain('npm run release:install');
+    expect(script('clean-install')).not.toContain('npm run package');
+    expect(script('clean-install')).toContain('--no-network');
+  });
+
+  it('ends in a verdict that fails with any job, and publishes nothing', () => {
+    expect(job('verdict')['needs']).toEqual(['build', 'clean-install']);
+    expect(job('verdict')['if']).toBe('always()');
+    const text = workflowText('release-candidate.yml');
+    expect(text).not.toMatch(/vsce\s+publish|ovsx|gh\s+release|git\s+push|git\s+tag/);
+  });
+
+  it('never puts the typed revision into a script', () => {
+    for (const name of ['build', 'clean-install', 'verdict']) {
+      expect(script(name), name).not.toContain('inputs.revision');
+    }
+  });
+});

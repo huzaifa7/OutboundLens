@@ -78,4 +78,4 @@ These were open when they were written and were settled by later work, so they h
 
 The maintainer signs when they have read this file and accept it as complete, replacing the two placeholders.
 
-Signed complete: <name>, <date>
+Signed complete: huzaifa, 2026-12-13

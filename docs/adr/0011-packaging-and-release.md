@@ -1,6 +1,6 @@
 # ADR 0011: Packaging and the initial release
 
-- **Status:** Accepted
+- **Status:** Accepted; publishing by hand is replaced by [ADR 0012](0012-publish-on-tag.md)
 - **Date:** 2026-12-13
 - **Feature:** F10, Packaging, documentation and initial release ([plan](../../specs/011-packaging-initial-release/plan.md), [research](../../specs/011-packaging-initial-release/research.md))
 

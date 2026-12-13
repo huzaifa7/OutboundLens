@@ -18,8 +18,11 @@ import {
 const REQUIRED_WORKFLOWS = ['ci.yml', 'codeql.yml', 'dependency-review.yml'];
 const PINNED_USES = /^\s*(?:-\s+)?uses:\s*[\w.-]+\/[\w./-]+@[0-9a-f]{40}\s+#\s*v\d+\.\d+\.\d+\s*$/;
 
-/** The only write permission any workflow may hold, and where (FR-016). */
-const ALLOWED_WRITES: Record<string, string[]> = { 'codeql.yml': ['security-events'] };
+/** The only write permissions any workflow may hold, and where (FR-016, ADR 0012). */
+const ALLOWED_WRITES: Record<string, string[]> = {
+  'codeql.yml': ['security-events'],
+  'publish.yml': ['id-token'],
+};
 
 function permissionEntries(workflow: Yaml): [string, Yaml | string][] {
   const entries: [string, Yaml | string][] = [['<top>', workflow['permissions'] as Yaml | string]];
@@ -59,7 +62,8 @@ describe('workflow policy: every workflow', () => {
         .split(/\r?\n/)
         .filter((l) => /^\s*(?:-\s+)?uses:/.test(l));
       expect(lines.length).toBeGreaterThan(0);
-      expect(lines.filter((l) => !PINNED_USES.test(l))).toEqual([]);
+      // A workflow of this repository (./) comes from the same commit and has nothing to pin.
+      expect(lines.filter((l) => !PINNED_USES.test(l) && !/uses:\s*\.\//.test(l))).toEqual([]);
       expect(
         usesValues(workflow).filter((u) => !u.startsWith('./') && !/@[0-9a-f]{40}$/.test(u)),
       ).toEqual([]);
@@ -361,12 +365,12 @@ describe('release-candidate.yml (Feature 10, spec FR-006, contracts/release-comm
       .map((s) => runOf(s))
       .join('\n');
 
-  it('runs by hand only, with the revision as its one input', () => {
+  it('runs by hand or from the publish workflow, with the revision as its one input', () => {
     const on = triggers(workflow());
-    expect(Object.keys(on)).toEqual(['workflow_dispatch']);
-    expect(Object.keys(asRecord(asRecord(on['workflow_dispatch'])['inputs']))).toEqual([
-      'revision',
-    ]);
+    expect(Object.keys(on).sort()).toEqual(['workflow_call', 'workflow_dispatch']);
+    for (const trigger of Object.values(on)) {
+      expect(Object.keys(asRecord(asRecord(trigger)['inputs']))).toEqual(['revision']);
+    }
   });
 
   it('can read the contents and nothing else', () => {
@@ -421,5 +425,50 @@ describe('release-candidate.yml (Feature 10, spec FR-006, contracts/release-comm
     for (const name of ['build', 'clean-install', 'verdict']) {
       expect(script(name), name).not.toContain('inputs.revision');
     }
+  });
+});
+
+describe('publish.yml (ADR 0012)', () => {
+  const workflow = (): Yaml => readYaml('.github/workflows/publish.yml');
+  const job = (name: string): Yaml => jobs(workflow())[name] ?? {};
+  const script = (name: string): string =>
+    steps(job(name))
+      .map((s) => runOf(s))
+      .join('\n');
+
+  it('runs on a pushed version tag and nothing else', () => {
+    expect(triggers(workflow())).toEqual({ push: { tags: ['v*'] } });
+  });
+
+  it('refuses a tag that is not the version or not on main, and runs the release check', () => {
+    expect(script('gate')).toContain('"v$VERSION"');
+    expect(script('gate')).toContain('git merge-base --is-ancestor "$GITHUB_SHA" origin/main');
+    expect(script('gate')).toContain('npm run release:check');
+  });
+
+  it('builds and tests the tagged commit with the release-candidate workflow', () => {
+    expect(job('candidate')['needs']).toEqual(['gate']);
+    expect(job('candidate')['uses']).toBe('./.github/workflows/release-candidate.yml');
+    expect(job('candidate')['with']).toEqual({ revision: '${{ github.sha }}' });
+  });
+
+  it('publishes the tested package after approval, without rebuilding or a stored token', () => {
+    const publish = job('publish');
+    expect(publish['needs']).toEqual(['candidate']);
+    expect(publish['environment']).toBe('marketplace');
+    expect(publish['permissions']).toEqual({ contents: 'read', 'id-token': 'write' });
+    const runs = script('publish');
+    expect(runs).toContain('sha256sum --check SHA256SUMS');
+    expect(runs).toContain('vsce publish --oidc --packagePath');
+    expect(runs).toContain('npm ci --ignore-scripts');
+    expect(runs).not.toMatch(/npm run (build|package)|--pat|VSCE_PAT/);
+  });
+
+  it('gives the publishing identity to that one job only', () => {
+    const holders = Object.entries(jobs(workflow()))
+      .filter(([, j]) => asRecord(j['permissions'])['id-token'] === 'write')
+      .map(([name]) => name);
+    expect(holders).toEqual(['publish']);
+    expect(asRecord(workflow()['permissions'])).toEqual({ contents: 'read' });
   });
 });

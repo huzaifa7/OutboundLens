@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import type { HostAnalyzerHealth } from '@outboundlens/contracts';
 import type { OutboundLensTestApi } from '../../src/extension/src/test-api.ts';
 
-export const EXTENSION_ID = 'outboundlens.outboundlens';
+export const EXTENSION_ID = 'huzaifa-dev.outboundlens';
 export const CANARY = 'OUTBOUNDLENS_CANARY_SECRET_9f3c';
 
 /** Opens OutboundLens (activating it) and returns its test API. */

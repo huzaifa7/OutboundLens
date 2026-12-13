@@ -1,6 +1,6 @@
 {
   "name": "outboundlens-monorepo",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "OutboundLens monorepo: VS Code extension, Webview, contracts and .NET analyzer",
   "license": "Apache-2.0",
@@ -41,7 +41,13 @@
     "test:webview-unit": "vitest run --project webview-unit",
     "test:security": "vitest run --project security",
     "package:vsix": "node scripts/package-vsix.ts",
-    "package:verify-vsix": "node scripts/package-verify.ts"
+    "package:verify-vsix": "node scripts/package-verify.ts",
+    "release:manifest": "node scripts/release-manifest.ts",
+    "release:reproduce": "node scripts/release-reproduce.ts",
+    "release:check": "node scripts/release-check.ts",
+    "release:install": "node scripts/clean-install.ts",
+    "release:media": "node scripts/capture-media.ts",
+    "release:icon": "node scripts/make-icon.ts"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",

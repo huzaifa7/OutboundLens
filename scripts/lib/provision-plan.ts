@@ -5,6 +5,7 @@ import {
   gatedRuleset,
   REPOSITORY_NAME_PATTERN,
   type RulesetPayload,
+  FEEDBACK_KINDS,
 } from './governance-spec.ts';
 import {
   hasCodeScanningRule,
@@ -82,7 +83,8 @@ export type StepName =
   | 'automated-security-fixes'
   | 'secret-scanning'
   | 'private-vulnerability-reporting'
-  | 'codeql-default-setup';
+  | 'codeql-default-setup'
+  | 'label';
 
 export type StepOutcome = 'create' | 'update' | 'unchanged' | 'skip';
 
@@ -108,6 +110,8 @@ export interface PlanInput {
   remote: { relation: RemoteRelation; governance: ObservedGovernance } | null;
   enableGate: boolean;
   actionsAppId: number;
+  /** The names of the labels the repository has; empty when it does not exist. */
+  labels: readonly string[];
 }
 
 export type PlanResult =
@@ -271,6 +275,16 @@ export function planProvisioning(input: PlanInput): PlanResult {
       g?.codeScanningDefaultSetup === expectedSecurity.codeScanningDefaultSetup,
       'not-configured (advanced workflow is used)',
     ),
+  );
+
+  // 4. The labels of the feedback forms. Label names are case-insensitive on GitHub.
+  const have = new Set(input.labels.map((label) => label.toLowerCase()));
+  steps.push(
+    ...FEEDBACK_KINDS.map((label): PlannedStep => ({
+      step: 'label',
+      outcome: have.has(label) ? 'unchanged' : 'create',
+      detail: label,
+    })),
   );
   return { kind: 'plan', steps };
 }

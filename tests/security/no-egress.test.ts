@@ -147,6 +147,26 @@ describe('nothing is sent out (FR-012)', () => {
   });
 });
 
+// The source checks above say nothing about what the bundler pulled in, so the built file that ships
+// is read as well (Feature 10, research R7). Needs `npm run build`.
+describe('the built extension that ships (spec FR-009)', () => {
+  const bundle = readFileSync(join('src', 'extension', 'dist', 'extension.js'), 'utf8');
+
+  it('is the built extension', () => {
+    expect(modulesOf(bundle)).toContain('vscode');
+  });
+
+  it('asks for no network module', () => {
+    expect(
+      modulesOf(bundle).filter((m) => NETWORK_MODULES.some((pattern) => pattern.test(m))),
+    ).toEqual([]);
+  });
+
+  it.each(NETWORK_CALLS)('makes no network call with %s', (_name, pattern) => {
+    expect(pattern.exec(bundle)?.[0]).toBeUndefined();
+  });
+});
+
 describe('nothing is stored (FR-010)', () => {
   it.each(STORAGE_WRITES)('has no %s', (_name, pattern) => {
     expect(files.filter(({ text }) => pattern.test(text)).map(({ path }) => path)).toEqual([]);

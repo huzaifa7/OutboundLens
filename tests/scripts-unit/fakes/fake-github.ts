@@ -17,6 +17,8 @@ export interface FakeRepoState {
   rulesets: Record<string, unknown>[];
   codeqlAnalysisOnMain: boolean;
   actionsAppId: number;
+  /** The names of the repository's issue labels. */
+  labels: string[];
 }
 
 export const OWNER = 'octo';
@@ -62,6 +64,7 @@ export function governedState(overrides: Partial<FakeRepoState> = {}): FakeRepoS
     rulesets: [liveRuleset()],
     codeqlAnalysisOnMain: false,
     actionsAppId: 15368,
+    labels: ['bug', 'defect', 'limitation', 'request', 'question'],
     ...overrides,
   };
 }
@@ -140,6 +143,11 @@ export function scriptGitHub(runner: FakeRunner, state: FakeRepoState, login = O
       get(`${repoPath}/code-scanning/analyses?ref=refs/heads/main&tool_name=CodeQL&per_page=1`),
       state.codeqlAnalysisOnMain ? okJson([{ id: 9 }]) : httpError(404, 'no analysis found'),
     );
+  runner.on(
+    'gh',
+    get(`${repoPath}/labels?per_page=100`),
+    okJson(state.labels.map((name) => ({ name }))),
+  );
   for (const ruleset of state.rulesets) {
     runner.on('gh', get(`${repoPath}/rulesets/${String(ruleset['id'])}`), okJson(ruleset));
   }

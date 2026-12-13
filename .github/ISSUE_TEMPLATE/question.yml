@@ -1,0 +1,39 @@
+name: Question
+description: Something about OutboundLens is unclear.
+title: 'question: '
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Never include source code, secrets (keys, passwords, tokens, connection strings) or internal addresses (host names, URLs, IP addresses of your systems). Describe the shape of the problem with made-up values, or use the sample in `samples/shop-demo/`.
+
+        A security problem does not belong here: [report it privately](https://github.com/huzaifa7/OutboundLens/security/advisories/new) (see SECURITY.md).
+  - type: input
+    id: product-version
+    attributes:
+      label: OutboundLens version
+      placeholder: '0.1.0'
+    validations:
+      required: true
+  - type: input
+    id: editor-version
+    attributes:
+      label: VS Code version and operating system
+      placeholder: 1.150.0, Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Colour theme
+      options: [Light, Dark, High contrast dark, High contrast light, Another theme]
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What you want to know, and what you already read.
+    validations:
+      required: true

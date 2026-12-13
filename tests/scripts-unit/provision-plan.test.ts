@@ -41,6 +41,7 @@ function input(overrides: Partial<PlanInput> = {}): PlanInput {
     remote: null,
     enableGate: false,
     actionsAppId: 15368,
+    labels: ['defect', 'limitation', 'request', 'question'],
     ...overrides,
   };
 }
@@ -128,7 +129,7 @@ describe('isIntendedOrigin', () => {
 
 describe('planProvisioning (data-model.md RemoteRepository state machine)', () => {
   it('(a) no remote: create and push, then default branch, then the ruleset immediately after, then security settings', () => {
-    const result = planProvisioning(input());
+    const result = planProvisioning(input({ labels: [] }));
     expect(steps(result).map((s) => [s.step, s.outcome])).toEqual([
       ['repository', 'create'],
       ['default-branch', 'update'],
@@ -138,6 +139,10 @@ describe('planProvisioning (data-model.md RemoteRepository state machine)', () =
       ['secret-scanning', 'update'],
       ['private-vulnerability-reporting', 'update'],
       ['codeql-default-setup', 'update'],
+      ['label', 'create'],
+      ['label', 'create'],
+      ['label', 'create'],
+      ['label', 'create'],
     ]);
     const create = steps(result)[0];
     expect(create?.createFromSource).toBe(true);
@@ -314,6 +319,29 @@ describe('planProvisioning (data-model.md RemoteRepository state machine)', () =
         'secret-scanning',
         'codeql-default-setup',
       ]);
+    });
+  });
+
+  describe('the feedback labels (Feature 10, spec FR-025)', () => {
+    const governed = (labels: string[]): PlanInput =>
+      input({
+        origin: 'intended',
+        remote: { relation: 'behind-or-level', governance: governance() },
+        labels,
+      });
+
+    it('creates only the missing labels and changes nothing else', () => {
+      const result = planProvisioning(governed(['bug', 'Question', 'request']));
+      expect(changes(result).map((s) => [s.step, s.outcome, s.detail])).toEqual([
+        ['label', 'create', 'defect'],
+        ['label', 'create', 'limitation'],
+      ]);
+    });
+
+    it('changes nothing when all four exist', () => {
+      expect(
+        changes(planProvisioning(governed(['defect', 'limitation', 'request', 'question']))),
+      ).toEqual([]);
     });
   });
 

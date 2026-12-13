@@ -17,14 +17,24 @@ internal static class Signals
 
     private const string WorkerSdk = "Microsoft.NET.Sdk.Worker";
 
+    private const string OrchestrationPackage = "Aspire.Hosting.AppHost";
+
+    private const string OrchestrationSdk = "Aspire.AppHost.Sdk";
+
+    private const string FunctionsWorkerPackage = "Microsoft.Azure.Functions.Worker";
+
     private const string LegacyWebProjectType = "{349c5851-65df-11da-9384-00065b232349b}";
+
+    /// <summary>The properties, packages and SDKs the documentation names, read by its check.</summary>
+    internal static IReadOnlyList<string> NamedDeclarations =>
+        [.. _toolSettings, OrchestrationPackage, OrchestrationSdk, .. _automationPackages, .. _functionsPackages, FunctionsWorkerPackage, "AzureFunctionsVersion", "OutputType"];
 
     public static bool IsCompilerComponent(ProjectFacts facts) => IsTrue(facts, "IsRoslynComponent");
 
     public static bool IsPackagedTool(ProjectFacts facts) => IsTrue(facts, "PackAsTool");
 
     public static bool IsOrchestrationHost(ProjectFacts facts) =>
-        IsTrue(facts, "IsAspireHost") || facts.Packages.Contains("Aspire.Hosting.AppHost") || facts.Sdks.Contains("Aspire.AppHost.Sdk");
+        IsTrue(facts, "IsAspireHost") || facts.Packages.Contains(OrchestrationPackage) || facts.Sdks.Contains(OrchestrationSdk);
 
     public static bool IsAutomation(ProjectFacts facts) => _automationPackages.Any(facts.Packages.Contains);
 
@@ -42,7 +52,7 @@ internal static class Signals
     public static bool IsFunctionsApp(ProjectFacts facts) =>
         facts.Property("AzureFunctionsVersion") is { IsUncertain: false, Value.Length: > 0 }
         || _functionsPackages.Any(facts.Packages.Contains)
-        || (facts.Packages.Contains("Microsoft.Azure.Functions.Worker") && (Produces(facts, "Exe") || Produces(facts, "WinExe")));
+        || (facts.Packages.Contains(FunctionsWorkerPackage) && (Produces(facts, "Exe") || Produces(facts, "WinExe")));
 
     public static bool UsesWebSdk(ProjectFacts facts) => _webSdks.Any(facts.Sdks.Contains);
 

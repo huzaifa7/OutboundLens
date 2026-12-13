@@ -199,6 +199,21 @@ export class GitHubClient {
     return Array.isArray(value) && value.length > 0;
   }
 
+  async listLabels(owner: string, name: string): Promise<string[]> {
+    const value = await this.requestJson('GET', `repos/${owner}/${name}/labels?per_page=100`);
+    return Array.isArray(value) ? value.map((entry) => String(asRecord(entry)['name'])) : [];
+  }
+
+  /** A label that is already there is not an error: a new repository has GitHub's own. */
+  async createLabel(owner: string, name: string, label: string): Promise<void> {
+    try {
+      await this.request('POST', `repos/${owner}/${name}/labels`, { name: label });
+    } catch (error) {
+      if (error instanceof GitHubApiError && error.message.includes('already_exists')) return;
+      throw error;
+    }
+  }
+
   async actionsAppId(): Promise<number> {
     const app = asRecord(await this.requestJson('GET', 'apps/github-actions'));
     const id = Number(app['id']);

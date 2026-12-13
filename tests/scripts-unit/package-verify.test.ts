@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { listZipEntries, verifyVsixEntries } from '../../scripts/package-verify.ts';
+import {
+  listZipEntries,
+  MAX_PACKAGE_BYTES,
+  verifyVsix,
+  verifyVsixEntries,
+} from '../../scripts/package-verify.ts';
 import { buildZip } from './lib/zip.ts';
 
 /** VSIX content rules (FR-030, contracts/developer-commands.md `package:verify`). */
@@ -10,6 +15,9 @@ const GOOD = [
   'extension/package.json',
   'extension/readme.md',
   'extension/LICENSE.txt',
+  'extension/changelog.md',
+  'extension/THIRD-PARTY-NOTICES.md',
+  'extension/media/icon.png',
   'extension/dist/extension.js',
   'extension/dist/webview/main.js',
   'extension/dist/webview/main.css',
@@ -43,6 +51,9 @@ describe('verifyVsixEntries', () => {
     'extension/dist/extension.js',
     'extension/dist/analyzer/OutboundLens.Analyzer.dll',
     'extension/LICENSE.txt',
+    'extension/changelog.md',
+    'extension/THIRD-PARTY-NOTICES.md',
+    'extension/media/icon.png',
   ])('requires %s', (missing) => {
     expect(verifyVsixEntries(GOOD.filter((e) => e !== missing))).toEqual([
       `missing: ${missing.replace('.txt', '')}`,
@@ -99,5 +110,75 @@ describe('the panel folder of the package (Feature 9, FR-003)', () => {
 
   it('does not require the legal file (the build writes it only when it has something to say)', () => {
     expect(verifyVsixEntries(GOOD)).toEqual([]);
+  });
+});
+
+describe('what else must not ship (Feature 10, spec FR-003)', () => {
+  it.each([
+    'extension/dist/analyzer/OutboundLens.Analyzer.pdb',
+    'extension/dist/analyzer/notes.txt',
+    'extension/media/screenshot.png',
+    'extension/extra.md',
+  ])('refuses %s, which is not on the allowed list', (entry) => {
+    expect(verifyVsixEntries([...GOOD, entry])).toEqual([expect.stringContaining(entry)]);
+  });
+});
+
+describe('verifyVsix: the content of the package', () => {
+  const expected = { version: '0.1.0', leaks: { userNames: ['jsmith'], folders: [] } };
+  const content = (over: Record<string, string> = {}) =>
+    buildZip(
+      {
+        ...Object.fromEntries(GOOD.map((name) => [name, 'clean'])),
+        'extension/package.json': JSON.stringify({ version: '0.1.0', preview: true }),
+        ...over,
+      },
+      { deflate: true },
+    );
+
+  it('accepts a clean package', () => {
+    expect(verifyVsix(content(), expected)).toEqual([]);
+  });
+
+  it.each(['C:\\agent\\obj\\a.pdb', '/home/someone/a', '/Users/someone/a', 'jsmith'])(
+    'names the entry that holds the machine path %s, though it is compressed',
+    (text) => {
+      const problems = verifyVsix(
+        content({ 'extension/dist/analyzer/OutboundLens.Analyzer.dll': text }),
+        expected,
+      );
+      expect(problems).toEqual([
+        expect.stringContaining('extension/dist/analyzer/OutboundLens.Analyzer.dll'),
+      ]);
+    },
+  );
+
+  it('lets a listed exemption pass, with its reason', () => {
+    const vsix = content({ 'extension/dist/extension.js': '/home/x' });
+    expect(
+      verifyVsix(vsix, {
+        ...expected,
+        exempt: { 'extension/dist/extension.js': 'a documented example' },
+      }),
+    ).toEqual([]);
+  });
+
+  it('fails over the size limit', () => {
+    const big = Buffer.concat([content(), Buffer.alloc(0)]);
+    expect(MAX_PACKAGE_BYTES).toBe(15_728_640);
+    expect(verifyVsix(big, { ...expected, maxBytes: 100 })).toEqual([
+      expect.stringContaining('larger than'),
+    ]);
+  });
+
+  it.each([
+    [{ version: '0.2.0', preview: true }, '0.2.0'],
+    [{ version: '0.1.0' }, 'preview'],
+  ])('reads the manifest inside the package: %o', (manifest, word) => {
+    const problems = verifyVsix(
+      content({ 'extension/package.json': JSON.stringify(manifest) }),
+      expected,
+    );
+    expect(problems).toEqual([expect.stringContaining(word)]);
   });
 });

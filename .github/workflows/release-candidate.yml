@@ -1,0 +1,157 @@
+# Release candidate (Feature 10, spec FR-005 and FR-006, contracts/release-commands.md). Run by hand
+# for one revision: it builds that revision twice and compares the packages, then installs the
+# package into an empty profile on both systems and both editors. It publishes nothing: the
+# artifacts are for the maintainer to review (FR-027).
+name: Release candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: The commit, tag or branch to build
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out (first copy)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.revision }}
+          path: first
+          persist-credentials: false
+
+      - name: Check out (second copy)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.revision }}
+          path: second-copy
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: first/.nvmrc
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: first/global.json
+
+      - name: Take the build date from the commit
+        run: echo "SOURCE_DATE_EPOCH=$(git -C first log -1 --format=%ct)" >> "$GITHUB_ENV"
+
+      - name: Build, package and check both copies
+        run: |
+          for copy in first second-copy; do
+            cd "$GITHUB_WORKSPACE/$copy"
+            npm ci
+            npm run setup:dotnet
+            npm run build
+            npm run package
+            npm run package:verify
+            npm run release:manifest
+          done
+
+      - name: Compare the two packages
+        working-directory: first
+        run: npm run release:reproduce -- "$GITHUB_WORKSPACE/first" "$GITHUB_WORKSPACE/second-copy"
+
+      - name: List third-party components and checksums
+        working-directory: first
+        run: |
+          node scripts/third-party.ts > artifacts/third-party.md
+          cd artifacts
+          sha256sum ./*.vsix ./*.manifest.json third-party.md > SHA256SUMS
+
+      - name: Upload the release candidate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-candidate
+          path: |
+            first/artifacts/*.vsix
+            first/artifacts/*.manifest.json
+            first/artifacts/third-party.md
+            first/artifacts/SHA256SUMS
+          if-no-files-found: error
+
+  clean-install:
+    name: clean-install (${{ matrix.os }}, ${{ matrix.editor }})
+    needs: [build]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        editor: [minimum, current]
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.revision }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download the release candidate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-candidate
+          path: candidate
+
+      - name: Install into an empty profile and use it (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run release:install -- --vsix candidate/*.vsix --version ${{ matrix.editor }}
+
+      # Ubuntu restricts the namespaces of ordinary users; this runner is thrown away afterwards.
+      - name: Allow an unprivileged network namespace (Linux)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: The same again with no network at all (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run release:install -- --vsix candidate/*.vsix --version ${{ matrix.editor }} --no-network
+
+      - name: Install into an empty profile and use it (Windows)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: npm run release:install -- --vsix candidate/*.vsix --version ${{ matrix.editor }}
+
+  verdict:
+    name: verdict
+    needs: [build, clean-install]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to have passed
+        env:
+          BUILD: ${{ needs.build.result }}
+          INSTALL: ${{ needs['clean-install'].result }}
+        run: |
+          echo "build: $BUILD, clean-install: $INSTALL"
+          test "$BUILD" = success && test "$INSTALL" = success

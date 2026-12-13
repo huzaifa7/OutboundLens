@@ -393,7 +393,7 @@ function deliver(size: Size, payload: unknown = results(size)): string {
   );
 }
 
-function findBrowser(): string {
+export function findBrowser(): string {
   const candidates = [
     process.env.OUTBOUNDLENS_BROWSER,
     'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',

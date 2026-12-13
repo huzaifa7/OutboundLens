@@ -10,4 +10,13 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
+  <!--
+    The published analyzer carries no path of the machine that built it (Feature 10, research R1):
+    the repository root is written as /_/, with or without a Git checkout. Test projects keep real
+    paths, which their failure messages need.
+  -->
+  <PropertyGroup Condition="$(MSBuildProjectDirectory.Replace('\', '/').Contains('/src/analyzer/'))">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
 </Project>

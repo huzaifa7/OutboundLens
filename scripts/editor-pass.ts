@@ -63,15 +63,21 @@ function findEditor(): string {
   return path.join(folder, newest, 'Code.exe');
 }
 
-function versionOf(editor: string): string {
+/** The editor's `resources/app`: beside the executable, or one folder down (Windows archives). */
+export function appFolder(editor: string): string {
   const folder = path.dirname(editor);
-  const inner = readdirSync(folder).find((name) =>
-    existsSync(path.join(folder, name, 'resources', 'app', 'package.json')),
-  );
+  const found = ['', ...readdirSync(folder)]
+    .map((name) => path.join(folder, name, 'resources', 'app'))
+    .find((app) => existsSync(path.join(app, 'package.json')));
+  if (found === undefined) throw new Error(`No VS Code application beside ${editor}`);
+  return found;
+}
+
+export function versionOf(editor: string): string {
   return (
-    JSON.parse(
-      readFileSync(path.join(folder, inner ?? '', 'resources', 'app', 'package.json'), 'utf8'),
-    ) as { version: string }
+    JSON.parse(readFileSync(path.join(appFolder(editor), 'package.json'), 'utf8')) as {
+      version: string;
+    }
   ).version;
 }
 
@@ -199,7 +205,16 @@ export class Session implements Driver {
 
 function stop(child: ChildProcess): void {
   if (child.pid === undefined) return;
-  spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+  if (process.platform === 'win32') {
+    spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+  } else {
+    // The editor was started as the leader of its own process group.
+    try {
+      process.kill(-child.pid, 'SIGKILL');
+    } catch {
+      // Already gone.
+    }
+  }
 }
 
 export interface Editor {
@@ -208,7 +223,8 @@ export interface Editor {
   /** What the panel logged or tried to fetch, from the moment it was attached. */
   notes: { console: string[]; requests: string[]; violations: string[] };
   shot(file: string): Promise<void>;
-  close(): Promise<void>;
+  /** Closes the editor; false when it had to be killed although `quit` was asked for. */
+  close(): Promise<boolean>;
 }
 
 // The editor's own local resource host serves the extension's files from disk; nothing is fetched
@@ -216,9 +232,87 @@ export interface Editor {
 const ALLOWED_REQUEST =
   /^(vscode-webview|vscode-resource|data|blob|about):|^https:\/\/file\+\.vscode-resource\.vscode-cdn\.net\/.*\/dist\/webview\/main\.(js|css)$/;
 
-export async function launch(themeName: string, workspace: string | undefined): Promise<Editor> {
-  const editor = findEditor();
-  const profile = await mkdtemp(path.join(tmpdir(), 'outboundlens-pass-'));
+export interface LaunchOptions {
+  /** The editor's executable; the newest in `.vscode-test` when absent. */
+  editor?: string;
+  /** A folder the caller owns and removes, for the user data. A throwaway one when absent. */
+  profile?: string;
+  /** Load the extension installed in `extensions`, not the development tree. */
+  installed?: boolean;
+  extensions?: string;
+  settings?: Record<string, unknown>;
+  /** More arguments for the editor. */
+  extraArgs?: readonly string[];
+  /** Variables set over this process's own for the editor. */
+  env?: Record<string, string>;
+  /** Ask the editor to close and wait for it, so that what it leaves running can be seen. */
+  quit?: boolean;
+}
+
+/** The arguments the editor is started with. */
+export function editorArguments({
+  profile,
+  workspace,
+  installed = false,
+  extensions = path.join(profile, 'extensions'),
+}: {
+  profile: string;
+  workspace?: string | undefined;
+  installed?: boolean;
+  extensions?: string | undefined;
+}): string[] {
+  return [
+    `--user-data-dir=${path.join(profile, 'data')}`,
+    `--extensions-dir=${extensions}`,
+    '--remote-debugging-port=0',
+    ...(installed
+      ? []
+      : [
+          `--extensionDevelopmentPath=${path.join(ROOT, 'src', 'extension')}`,
+          '--disable-extensions',
+        ]),
+    '--skip-welcome',
+    '--skip-release-notes',
+    '--disable-updates',
+    '--new-window',
+    // Continuous-integration machines on Linux have no sandbox helper.
+    ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+    ...(workspace === undefined ? [] : [workspace]),
+  ];
+}
+
+export interface Workbench {
+  workbench: Session;
+  key(code: string, vk: number, modifiers?: number, text?: string): Promise<void>;
+  /** Runs `OutboundLens: Open` and attaches to the panel's page. */
+  openPanel(): Promise<Editor>;
+  close(): Promise<boolean>;
+}
+
+export async function launch(
+  themeName: string,
+  workspace: string | undefined,
+  options: LaunchOptions = {},
+): Promise<Editor> {
+  const opened = await launchWorkbench(themeName, workspace, options);
+  try {
+    return await opened.openPanel();
+  } catch (error) {
+    await opened.close();
+    throw error;
+  }
+}
+
+export async function launchWorkbench(
+  themeName: string,
+  workspace: string | undefined,
+  options: LaunchOptions = {},
+): Promise<Workbench> {
+  const editor = options.editor ?? findEditor();
+  const owned = options.profile === undefined;
+  const profile = options.profile ?? (await mkdtemp(path.join(tmpdir(), 'outboundlens-pass-')));
+  // A port file left by an earlier launch of the same profile would be read in place of the new one.
+  await rm(path.join(profile, 'data', 'DevToolsActivePort'), { force: true });
   const settings = path.join(profile, 'data', 'User');
   await mkdir(settings, { recursive: true });
   await writeFile(
@@ -232,29 +326,45 @@ export async function launch(themeName: string, workspace: string | undefined): 
       'update.mode': 'none',
       'security.workspace.trust.enabled': false,
       'chat.disableAIFeatures': true,
+      'extensions.autoUpdate': false,
+      'extensions.autoCheckUpdates': false,
+      ...options.settings,
     }),
   );
   const child = spawn(
     editor,
     [
-      `--user-data-dir=${path.join(profile, 'data')}`,
-      `--extensions-dir=${path.join(profile, 'extensions')}`,
-      '--remote-debugging-port=0',
-      `--extensionDevelopmentPath=${path.join(ROOT, 'src', 'extension')}`,
-      '--disable-extensions',
-      '--skip-welcome',
-      '--skip-release-notes',
-      '--disable-updates',
-      '--new-window',
-      ...(workspace === undefined ? [] : [workspace]),
+      ...(options.extraArgs ?? []),
+      ...editorArguments({
+        profile,
+        workspace,
+        installed: options.installed ?? false,
+        extensions: options.extensions,
+      }),
     ],
-    { stdio: 'ignore' },
+    {
+      stdio: 'ignore',
+      detached: process.platform !== 'win32',
+      env: { ...process.env, ...options.env },
+    },
   );
-  const close = async (cdp?: Cdp): Promise<void> => {
+  const exited = new Promise<boolean>((resolve) => {
+    child.once('exit', () => {
+      resolve(true);
+    });
+  });
+  const close = async (cdp?: Cdp): Promise<boolean> => {
+    let byItself = !options.quit;
+    if (options.quit && cdp) {
+      await cdp.send('Browser.close', {}, undefined, 5_000).catch(() => undefined);
+      byItself = await Promise.race([exited, sleep(30_000, false, { ref: false })]);
+    }
     cdp?.close();
-    stop(child);
+    if (!options.quit || !byItself) stop(child);
     await sleep(1500);
-    await rm(profile, { recursive: true, force: true, maxRetries: 8 }).catch(() => undefined);
+    if (owned)
+      await rm(profile, { recursive: true, force: true, maxRetries: 8 }).catch(() => undefined);
+    return byItself;
   };
   let cdp: Cdp | undefined;
   try {
@@ -288,85 +398,91 @@ export async function launch(themeName: string, workspace: string | undefined): 
       await sleep(250);
     }
     await sleep(2500);
-    const key = async (type: string, code: string, vk: number, text?: string): Promise<void> => {
+    const key = async (code: string, vk: number, modifiers = 0, text?: string): Promise<void> => {
+      const event = { key: code, code, windowsVirtualKeyCode: vk, modifiers };
       await workbench.send('Input.dispatchKeyEvent', {
-        type,
-        key: code,
-        code,
-        windowsVirtualKeyCode: vk,
+        ...event,
+        type: text === undefined ? 'rawKeyDown' : 'keyDown',
         ...(text === undefined ? {} : { text }),
       });
+      await workbench.send('Input.dispatchKeyEvent', { ...event, type: 'keyUp' });
     };
-    await key('rawKeyDown', 'F1', 112);
-    await key('keyUp', 'F1', 112);
-    await sleep(1200);
-    await workbench.send('Input.insertText', { text: 'OutboundLens: Open' });
-    await sleep(1000);
-    await key('keyDown', 'Enter', 13, '\r');
-    await key('keyUp', 'Enter', 13);
 
-    const panel = await attach(
-      (t) => t.type === 'iframe' && /vscode-webview:.*index\.html/.test(t.url),
-    );
-    const notes: Editor['notes'] = { console: [], requests: [], violations: [] };
-    await panel.send('Runtime.enable');
-    await panel.send('Log.enable');
-    await panel.send('Network.enable');
-    await panel.send('Page.enable');
-    const tree = (await panel.send('Page.getFrameTree')) as {
-      frameTree: { frame: { id: string } };
-    };
-    const rootFrame = tree.frameTree.frame.id;
-    // The panel's own page is the frame inside the editor's frame for the Webview.
-    for (let attempt = 0; attempt < 240 && panel.contextId === undefined; attempt += 1) {
-      for (const event of cdp.events) {
-        if (event.method !== 'Runtime.executionContextCreated' || event.sessionId !== panel.id)
-          continue;
-        const context = (
-          event.params as {
-            context: { id: number; auxData?: { frameId?: string; isDefault?: boolean } };
-          }
-        ).context;
-        if (context.auxData?.isDefault && context.auxData.frameId !== rootFrame)
-          panel.contextId = context.id;
-      }
-      if (panel.contextId === undefined) await sleep(250);
-    }
-    if (panel.contextId === undefined)
-      throw new Error('The panel page was not found inside the Webview frame.');
-    // Collect what the panel logs and requests, from here on.
-    const collect = (): void => {
-      for (const event of cdp?.events.splice(0) ?? []) {
-        if (event.sessionId !== panel.id) continue;
-        const params = event.params ?? {};
-        if (event.method === 'Network.requestWillBeSent') {
-          const { url } = params.request as { url: string };
-          if (!ALLOWED_REQUEST.test(url)) notes.requests.push(url);
-        } else if (event.method === 'Runtime.consoleAPICalled') {
-          const args = params.args as { value?: string | number | boolean; description?: string }[];
-          notes.console.push(args.map((a) => String(a.value ?? a.description ?? '')).join(' '));
-        } else if (event.method === 'Log.entryAdded') {
-          const entry = params.entry as { level: string; text: string };
-          if (/Content Security Policy|Refused to/i.test(entry.text))
-            notes.violations.push(entry.text);
-          else if (entry.level === 'error') notes.console.push(entry.text);
+    const browser = cdp;
+    const openPanel = async (): Promise<Editor> => {
+      await key('F1', 112);
+      await sleep(1200);
+      await workbench.send('Input.insertText', { text: 'OutboundLens: Open' });
+      await sleep(1000);
+      await key('Enter', 13, 0, '\r');
+
+      const panel = await attach(
+        (t) => t.type === 'iframe' && /vscode-webview:.*index\.html/.test(t.url),
+      );
+      const notes: Editor['notes'] = { console: [], requests: [], violations: [] };
+      await panel.send('Runtime.enable');
+      await panel.send('Log.enable');
+      await panel.send('Network.enable');
+      await panel.send('Page.enable');
+      const tree = (await panel.send('Page.getFrameTree')) as {
+        frameTree: { frame: { id: string } };
+      };
+      const rootFrame = tree.frameTree.frame.id;
+      // The panel's own page is the frame inside the editor's frame for the Webview.
+      for (let attempt = 0; attempt < 240 && panel.contextId === undefined; attempt += 1) {
+        for (const event of browser.events) {
+          if (event.method !== 'Runtime.executionContextCreated' || event.sessionId !== panel.id)
+            continue;
+          const context = (
+            event.params as {
+              context: { id: number; auxData?: { frameId?: string; isDefault?: boolean } };
+            }
+          ).context;
+          if (context.auxData?.isDefault && context.auxData.frameId !== rootFrame)
+            panel.contextId = context.id;
         }
+        if (panel.contextId === undefined) await sleep(250);
       }
+      if (panel.contextId === undefined)
+        throw new Error('The panel page was not found inside the Webview frame.');
+      // Collect what the panel logs and requests, from here on.
+      const collect = (): void => {
+        for (const event of cdp?.events.splice(0) ?? []) {
+          if (event.sessionId !== panel.id) continue;
+          const params = event.params ?? {};
+          if (event.method === 'Network.requestWillBeSent') {
+            const { url } = params.request as { url: string };
+            if (!ALLOWED_REQUEST.test(url)) notes.requests.push(url);
+          } else if (event.method === 'Runtime.consoleAPICalled') {
+            const args = params.args as {
+              value?: string | number | boolean;
+              description?: string;
+            }[];
+            notes.console.push(args.map((a) => String(a.value ?? a.description ?? '')).join(' '));
+          } else if (event.method === 'Log.entryAdded') {
+            const entry = params.entry as { level: string; text: string };
+            if (/Content Security Policy|Refused to/i.test(entry.text))
+              notes.violations.push(entry.text);
+            else if (entry.level === 'error') notes.console.push(entry.text);
+          }
+        }
+      };
+      const timer = setInterval(collect, 200);
+      return {
+        workbench,
+        panel,
+        notes,
+        async shot(file: string) {
+          const reply = await workbench.send('Page.captureScreenshot', { format: 'png' });
+          await writeFile(file, Buffer.from((reply as { data: string }).data, 'base64'));
+        },
+        async close() {
+          clearInterval(timer);
+          return close(cdp);
+        },
+      };
     };
-    const timer = setInterval(collect, 200);
-    return {
-      workbench,
-      panel,
-      notes,
-      async shot(file: string) {
-        const reply = await workbench.send('Page.captureScreenshot', { format: 'png' });
-        await writeFile(file, Buffer.from((reply as { data: string }).data, 'base64'));
-      },
-      async close() {
-        clearInterval(timer);
-        await close(cdp);
-      },
-    };
+    return { workbench, key, openPanel, close: () => close(cdp) };
   } catch (error) {
     await close(cdp);
     throw error;
@@ -521,7 +637,13 @@ async function passForTheme(theme: ThemeName, themeName: string, version: string
     await clickButton(panel, 'Graph');
     await sleep(800);
     problems.push(...(await checkFocus(panel, theme, base)));
-    const stops = await walkFocus(panel);
+    let stops = await walkFocus(panel);
+    if (stops.length === 0) {
+      // The keys went to the editor around the panel: a real click gives the panel the keyboard.
+      await click(panel, 'h1');
+      stops = await walkFocus(panel);
+    }
+    if (stops.length === 0) fail('the tab walk reached nothing: no key arrived in the panel');
     facts.push(`tab stops: ${stops.map((stop) => stop.where).join(' > ')}`);
 
     // The List view, and back.

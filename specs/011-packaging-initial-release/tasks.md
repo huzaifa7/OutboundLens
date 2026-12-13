@@ -207,7 +207,7 @@ Names such as `ReleaseManifest.revision` refer to the tables in [data-model.md](
 - [X] T061 [P] [US6] Write the four issue forms and `config.yml` in `GH/ISSUE_TEMPLATE/` (T056 passes), and write `docs/next-release.md` seeded from the known-issues list; add the four labels to `SCR/provision-github.ts` (T057 passes) without running it
 - [X] T062 [US6] Write the document half of `SCR/release-check.ts` (the rules of T055 and T056), make them pass; add the README links to `docs/known-issues.md`, `docs/next-release.md` and `docs/release/` (deferred from T038) and rerun `SCT/docs-links.test.ts`; run `npm run release:check` and fix what it reports
 - [X] T063 [US6] Write `docs/release/publishing.md`: the maintainer's steps to publish (create or confirm the publisher, create a token, publish the package from the release candidate, tag, create the public release) with the accounts and secrets each needs **described but never stored**, and the rule that nothing is published until the checklist is complete; link it from the checklist
-- [ ] T064 [US6] **Maintainer sign-off of the register** (the sign-off line of `OpenItem` in [release-documents.md](contracts/release-documents.md)): ask the maintainer to read `EV/open-items.md` and sign it complete with their name and the date; do not sign it yourself
+- [X] T064 [US6] **Maintainer sign-off of the register** (the sign-off line of `OpenItem` in [release-documents.md](contracts/release-documents.md)): ask the maintainer to read `EV/open-items.md` and sign it complete with their name and the date; do not sign it yourself
 
 **Checkpoint**: both documents exist and agree with the evidence; the register is waiting for the maintainer's signature.
 

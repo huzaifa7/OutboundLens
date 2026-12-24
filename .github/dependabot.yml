@@ -28,6 +28,9 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'mocha'
         update-types: ['version-update:semver-major']
+      # - @types/vscode is pinned at or below the minimum VS Code in engines.vscode (FR-027a): raise
+      #   the two together by hand.
+      - dependency-name: '@types/vscode'
       - dependency-name: 'jsdom'
         update-types: ['version-update:semver-major']
 

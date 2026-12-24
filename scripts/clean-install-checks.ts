@@ -28,6 +28,7 @@ import {
   isLocal,
   processHistory,
   processTree,
+  repeatUntilSeen,
   watchSystem,
   type Connection,
 } from './lib/connections.ts';
@@ -84,7 +85,10 @@ async function forgetSession(root: string): Promise<void> {
  * Watches the connections of every process of the editor that uses `root`, until stopped. The
  * result fails when a connection leaves the machine, and when nothing could be watched.
  */
-function watchNetwork(root: string): () => Promise<string> {
+function watchNetwork(root: string): {
+  sawAnalyzer: () => boolean;
+  stop: () => Promise<string>;
+} {
   const marker = root.toLowerCase();
   const started = Date.now();
   // Connections that leave the machine, and the processes seen: they are matched at the end, so
@@ -100,7 +104,9 @@ function watchNetwork(root: string): () => Promise<string> {
       if (!isLocal(remote)) outward.set(`${String(pid)} ${remote}:${String(port)}`, connection);
     }
   });
-  return async () => {
+  const isAnalyzer = (command: string): boolean => command.includes('OutboundLens.Analyzer');
+  const sawAnalyzer = (): boolean => seen.all().some((p) => isAnalyzer(p.command));
+  const stop = async (): Promise<string> => {
     await stopSampling();
     const processes = seen.all();
     const roots = processes
@@ -115,7 +121,7 @@ function watchNetwork(root: string): () => Promise<string> {
         `${remote}:${String(port)} from ${String(pid)} ${seen.command(pid)?.slice(-120) ?? ''}`;
       throw new Error(left.map(describe).join('; '));
     }
-    if (!processes.some((p) => tree.has(p.pid) && p.command.includes('OutboundLens.Analyzer')))
+    if (!processes.some((p) => tree.has(p.pid) && isAnalyzer(p.command)))
       throw new Error('The analyzer was never seen, so its connections were not watched');
     const seconds = (Date.now() - started) / 1000;
     return (
@@ -124,6 +130,7 @@ function watchNetwork(root: string): () => Promise<string> {
       `the editor's own ${EDITOR_HOSTS.join(' and ')} were blocked`
     );
   };
+  return { sawAnalyzer, stop };
 }
 
 class Steps {
@@ -196,7 +203,13 @@ async function openEvidence(editor: Editor): Promise<string> {
 }
 
 /** Activation, scan, graph, inspector, source evidence, search and filter (spec FR-009). */
-async function corePath(steps: Steps, options: LaunchOptions, theme: string): Promise<void> {
+async function corePath(
+  steps: Steps,
+  options: LaunchOptions,
+  theme: string,
+  /** Given while the connections are watched: the scan is repeated until this is true. */
+  sawAnalyzer: () => boolean = () => true,
+): Promise<void> {
   let editor: Editor | undefined;
   await steps.run('activation and the open command', async () => {
     await forgetSession(options.profile ?? '');
@@ -211,7 +224,12 @@ async function corePath(steps: Steps, options: LaunchOptions, theme: string): Pr
     await sleep(600);
   };
   try {
-    if (!(await steps.run('scan', () => scanToGraph(running)))) return;
+    const scanned = await steps.run('scan', async () => {
+      const found = await scanToGraph(running);
+      await repeatUntilSeen(sawAnalyzer, () => scanToGraph(running));
+      return found;
+    });
+    if (!scanned) return;
     await steps.run('select a node and open the inspector', async () => {
       await click(running.panel, '.react-flow__node-dependency .graph-node');
       await until(
@@ -360,9 +378,9 @@ export async function runChecks(context: CheckContext): Promise<Step[]> {
     return folder;
   });
   if (!installed) return steps.list;
-  const stopWatching = watchNetwork(root);
-  await corePath(steps, launchOptions, theme);
-  await steps.run('no connection leaves the machine', stopWatching);
+  const network = watchNetwork(root);
+  await corePath(steps, launchOptions, theme, network.sawAnalyzer);
+  await steps.run('no connection leaves the machine', network.stop);
 
   const again = new Steps('after installing again: ');
   const reinstalled = await again.run('install over the first install', async () => {

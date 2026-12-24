@@ -22,4 +22,4 @@ Feature 10 stopped at a release candidate, with publishing left to the maintaine
 
 - The environment and the Marketplace policy are set up once, by hand ([publishing](../release/publishing.md)). Without the environment's reviewer, a tag would publish with no approval.
 - One workflow may request an identity token; the policy test allows that in `publish.yml` only.
-- Not yet shown: a run of this workflow. The first tag is its first test.
+- First run: [0.1.0 was published](https://github.com/huzaifa7/OutboundLens/actions/runs/51587140423) on 2026-12-24, which was also the extension's first publication.

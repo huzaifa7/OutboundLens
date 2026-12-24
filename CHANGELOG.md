@@ -2,7 +2,7 @@
 
 All notable changes to OutboundLens are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - 2026-12-13
+## [0.1.0] - 2026-12-24
 
 An early release, marked **Preview**. It is meant for trying OutboundLens and telling us where it is wrong or unclear.
 

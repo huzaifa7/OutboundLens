@@ -11,6 +11,7 @@ import { HostSession } from './panel/host-session.ts';
 import { MessageRouter } from './panel/message-router.ts';
 import { OutboundLensPanel } from './panel/panel.ts';
 import { editorColumn } from './scan/editor-column.ts';
+import { settleFocus } from './scan/focus-settle.ts';
 import { changedSince, realPath } from './scan/file-fingerprints.ts';
 import { createSourceOpener, type ShowOptions } from './scan/open-source.ts';
 import { ScanController, type ScanNotification } from './scan/scan-controller.ts';
@@ -115,6 +116,17 @@ function createEditorShower() {
     }
     const editor = await vscode.window.showTextDocument(document, options);
     if (beside) besideColumn = editor.viewColumn;
+    // VS Code 1.149 can give the keyboard back to the panel a moment later (finding R-012).
+    if (!keepFocus)
+      void settleFocus(editor.viewColumn, OutboundLensPanel.column(), {
+        activeColumn: () => vscode.window.tabGroups.activeTabGroup.viewColumn,
+        showAgain: () =>
+          vscode.window.showTextDocument(document, {
+            ...options,
+            ...(editor.viewColumn === undefined ? {} : { viewColumn: editor.viewColumn }),
+          }),
+        wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+      }).catch(() => undefined);
   };
 }
 

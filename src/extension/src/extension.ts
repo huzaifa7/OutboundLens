@@ -94,12 +94,19 @@ function showScanProgress(cancel: () => void): ScanNotification {
 function createEditorShower() {
   /** The column the inspector last opened a file in, which it uses again. */
   let besideColumn: vscode.ViewColumn | undefined;
-  return async (
+  /** Counts what was asked for, so that an earlier file is not brought back over it. */
+  let asked = 0;
+  const forget = (): void => {
+    asked += 1;
+  };
+  const show = async (
     document: vscode.TextDocument,
     line: number,
     column: number,
     { beside, keepFocus }: ShowOptions,
   ): Promise<void> => {
+    forget();
+    const mine = asked;
     const cursor = new vscode.Position(line, column);
     const options: vscode.TextDocumentShowOptions = {
       selection: new vscode.Range(cursor, cursor),
@@ -126,8 +133,10 @@ function createEditorShower() {
             ...(editor.viewColumn === undefined ? {} : { viewColumn: editor.viewColumn }),
           }),
         wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+        stale: () => mine !== asked,
       }).catch(() => undefined);
   };
+  return { show, forget };
 }
 
 /** A notification that may offer to scan again. Settles when it is dismissed. */
@@ -185,11 +194,12 @@ export function activate(context: vscode.ExtensionContext): OutboundLensTestApi 
     onDiagnostic,
     showProgress: showScanProgress,
   });
+  const editorShower = createEditorShower();
   const sourceOpener = createSourceOpener<vscode.TextDocument>({
     results: scan,
     editor: {
       openTextDocument: (path) => vscode.workspace.openTextDocument(vscode.Uri.file(path)),
-      showTextDocument: createEditorShower(),
+      showTextDocument: editorShower.show,
     },
     realPath,
     fileChanged: changedSince,
@@ -226,6 +236,7 @@ export function activate(context: vscode.ExtensionContext): OutboundLensTestApi 
   });
   const router = new MessageRouter(session, logger);
   const openPanel = (): void => {
+    editorShower.forget();
     OutboundLensPanel.show(context.extensionUri, session, router, logger);
   };
 

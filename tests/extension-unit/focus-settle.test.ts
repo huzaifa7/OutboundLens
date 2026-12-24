@@ -6,9 +6,10 @@ import { settleFocus } from '../../src/extension/src/scan/focus-settle.ts';
  * file has opened beside it (finding R-012). The file is shown again, once the panel's group has
  * been seen to take over; nothing else is touched.
  */
-function setup(activeAfter: (number | undefined)[]) {
+function setup(activeAfter: (number | undefined)[], staleAfter = Infinity) {
   const log: string[] = [];
   let check = 0;
+  let waits = 0;
   const run = (file: number | undefined, panel: number | undefined) =>
     settleFocus(file, panel, {
       activeColumn: () => activeAfter[Math.min(check++, activeAfter.length - 1)],
@@ -16,7 +17,9 @@ function setup(activeAfter: (number | undefined)[]) {
         log.push('show');
         return Promise.resolve();
       },
+      stale: () => waits > staleAfter,
       wait: (ms) => {
+        waits += 1;
         log.push(`wait ${String(ms)}`);
         return Promise.resolve();
       },
@@ -59,5 +62,11 @@ describe('keeping the keyboard in the file that was opened', () => {
     const { log, run } = setup([1, 1]);
     expect(await run(1, 1)).toBe(0);
     expect(log).toEqual([]);
+  });
+
+  it('stops once something else was opened or OutboundLens was asked for', async () => {
+    const { log, run } = setup([1, 1], 0);
+    expect(await run(2, 1)).toBe(0);
+    expect(log).toEqual(['wait 200']);
   });
 });

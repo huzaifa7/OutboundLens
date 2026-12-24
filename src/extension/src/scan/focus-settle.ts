@@ -8,13 +8,16 @@ export interface FocusDeps {
   /** Shows the file again, asking for the keyboard. */
   showAgain(): PromiseLike<unknown>;
   wait(ms: number): PromiseLike<void>;
+  /** Whether something else has been opened, or OutboundLens asked for, since this file was. */
+  stale(): boolean;
 }
 
 /**
  * VS Code 1.149 can make the group of the OutboundLens panel the active one again a moment after a
  * file has opened beside it, so the keyboard does not stay with the file (finding R-012, KI-021).
  * Looks twice, 200 ms apart, and shows the file again each time the panel's group is the active one.
- * A group the person moved to is left alone. Returns how many times the file was shown again.
+ * A group the person moved to is left alone, and it stops once something else was opened or
+ * OutboundLens was asked for. Returns how many times the file was shown again.
  */
 export async function settleFocus(
   fileColumn: number | undefined,
@@ -25,6 +28,7 @@ export async function settleFocus(
   let again = 0;
   for (let look = 0; look < LOOKS; look += 1) {
     await deps.wait(GAP_MS);
+    if (deps.stale()) break;
     if (deps.activeColumn() !== panelColumn) continue;
     await deps.showAgain();
     again += 1;

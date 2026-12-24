@@ -91,6 +91,23 @@ export function processHistory(): {
   };
 }
 
+/**
+ * Does `again` until `seen`, at most `tries` times; returns how many times it did. A process that
+ * starts and ends between two samples is missed, so whatever starts it is done once more.
+ */
+export async function repeatUntilSeen(
+  seen: () => boolean,
+  again: () => Promise<unknown>,
+  tries = 10,
+): Promise<number> {
+  let repeats = 0;
+  while (repeats < tries && !seen()) {
+    await again();
+    repeats += 1;
+  }
+  return repeats;
+}
+
 export const connectionsOf = (
   connections: readonly Connection[],
   processes: ReadonlySet<number>,

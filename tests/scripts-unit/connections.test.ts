@@ -7,6 +7,7 @@ import {
   parseSs,
   processHistory,
   processTree,
+  repeatUntilSeen,
   readConnections,
 } from '../../scripts/lib/connections.ts';
 
@@ -120,5 +121,33 @@ describe('which processes are the editor’s', () => {
       { pid: 20, remote: '93.184.216.34', port: 443 },
     ];
     expect(connectionsOf(all, processTree(processes, [10]))).toEqual([all[0]]);
+  });
+});
+
+/** A scan of a small folder can start and end between two looks at the processes. */
+describe('doing it again until the process has been seen', () => {
+  const run = async (seenAfter: number, tries?: number) => {
+    let done = 0;
+    const repeats = await repeatUntilSeen(
+      () => done >= seenAfter,
+      () => {
+        done += 1;
+        return Promise.resolve();
+      },
+      tries,
+    );
+    return { done, repeats };
+  };
+
+  it('does nothing when it was seen the first time', async () => {
+    expect(await run(0)).toEqual({ done: 0, repeats: 0 });
+  });
+
+  it('stops as soon as it has been seen', async () => {
+    expect(await run(2)).toEqual({ done: 2, repeats: 2 });
+  });
+
+  it('gives up after ten more times, leaving the check to fail', async () => {
+    expect(await run(99)).toEqual({ done: 10, repeats: 10 });
   });
 });
